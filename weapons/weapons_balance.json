@@ -1,0 +1,322 @@
+{
+  "grades": {
+    "C": {
+      "label": "일반 (생활·임시 무기)",
+      "total_drop_rate_pct": 45.0
+    },
+    "B": {
+      "label": "고급 (실용 공구·스포츠)",
+      "total_drop_rate_pct": 27.0
+    },
+    "A": {
+      "label": "희귀 (전문 장비·특수 근접)",
+      "total_drop_rate_pct": 15.0
+    },
+    "S": {
+      "label": "영웅 (중화기 근접·권총)",
+      "total_drop_rate_pct": 8.0
+    },
+    "SS": {
+      "label": "전설 (전동·산탄·기관단총)",
+      "total_drop_rate_pct": 4.0
+    },
+    "SSS": {
+      "label": "신화 (군용 주력 총기)",
+      "total_drop_rate_pct": 1.0
+    }
+  },
+  "units": {
+    "attack": "1회 타격/발사 기본 피해량",
+    "speed": "초당 공격 횟수 (APS, 높을수록 빠름)",
+    "range": "공격 사거리 (px 기준, 근접 50~90 / 총기 260~650)",
+    "drop_rate_pct": "드랍 확률 (%, 전체 합계 100.0%)"
+  },
+  "weapons": [
+    {
+      "id": "17_tactical_flashlight",
+      "name": "전술 손전등",
+      "grade": "C",
+      "category": "근접",
+      "attack": 12,
+      "speed": 1.5,
+      "range": 50,
+      "drop_rate_pct": 9.0,
+      "file": "weapons/17_tactical_flashlight.png"
+    },
+    {
+      "id": "08_frying_pan",
+      "name": "무쇠 프라이팬",
+      "grade": "C",
+      "category": "근접",
+      "attack": 14,
+      "speed": 1.1,
+      "range": 55,
+      "drop_rate_pct": 9.0,
+      "file": "weapons/08_frying_pan.png"
+    },
+    {
+      "id": "07_golf_club",
+      "name": "골프채",
+      "grade": "C",
+      "category": "근접",
+      "attack": 15,
+      "speed": 1.2,
+      "range": 75,
+      "drop_rate_pct": 9.0,
+      "file": "weapons/07_golf_club.png"
+    },
+    {
+      "id": "16_hockey_stick",
+      "name": "하키 스틱",
+      "grade": "C",
+      "category": "근접",
+      "attack": 16,
+      "speed": 1.15,
+      "range": 85,
+      "drop_rate_pct": 9.0,
+      "file": "weapons/16_hockey_stick.png"
+    },
+    {
+      "id": "01_wooden_plank",
+      "name": "못 박힌 각목",
+      "grade": "C",
+      "category": "근접",
+      "attack": 18,
+      "speed": 0.95,
+      "range": 70,
+      "drop_rate_pct": 9.0,
+      "file": "weapons/01_wooden_plank.png"
+    },
+    {
+      "id": "05_kitchen_knife",
+      "name": "식칼",
+      "grade": "B",
+      "category": "근접",
+      "attack": 22,
+      "speed": 1.6,
+      "range": 50,
+      "drop_rate_pct": 4.5,
+      "file": "weapons/05_kitchen_knife.png"
+    },
+    {
+      "id": "09_hammer",
+      "name": "장도리",
+      "grade": "B",
+      "category": "근접",
+      "attack": 24,
+      "speed": 1.25,
+      "range": 55,
+      "drop_rate_pct": 4.5,
+      "file": "weapons/09_hammer.png"
+    },
+    {
+      "id": "02_aluminum_bat",
+      "name": "알루미늄 야구방망이",
+      "grade": "B",
+      "category": "근접",
+      "attack": 26,
+      "speed": 1.15,
+      "range": 75,
+      "drop_rate_pct": 4.5,
+      "file": "weapons/02_aluminum_bat.png"
+    },
+    {
+      "id": "13_shovel",
+      "name": "야전삽",
+      "grade": "B",
+      "category": "근접",
+      "attack": 27,
+      "speed": 1.1,
+      "range": 75,
+      "drop_rate_pct": 4.5,
+      "file": "weapons/13_shovel.png"
+    },
+    {
+      "id": "18_steel_pipe",
+      "name": "밸브 쇠파이프",
+      "grade": "B",
+      "category": "근접",
+      "attack": 28,
+      "speed": 1.0,
+      "range": 80,
+      "drop_rate_pct": 4.5,
+      "file": "weapons/18_steel_pipe.png"
+    },
+    {
+      "id": "04_pipe_wrench",
+      "name": "파이프 렌치",
+      "grade": "B",
+      "category": "근접",
+      "attack": 30,
+      "speed": 0.9,
+      "range": 65,
+      "drop_rate_pct": 4.5,
+      "file": "weapons/04_pipe_wrench.png"
+    },
+    {
+      "id": "11_police_baton",
+      "name": "삼단봉",
+      "grade": "A",
+      "category": "근접",
+      "attack": 31,
+      "speed": 1.55,
+      "range": 65,
+      "drop_rate_pct": 2.5,
+      "file": "weapons/11_police_baton.png"
+    },
+    {
+      "id": "03_crowbar",
+      "name": "쇠지렛대",
+      "grade": "A",
+      "category": "근접",
+      "attack": 34,
+      "speed": 1.15,
+      "range": 70,
+      "drop_rate_pct": 2.5,
+      "file": "weapons/03_crowbar.png"
+    },
+    {
+      "id": "19_fire_extinguisher",
+      "name": "소화기",
+      "grade": "A",
+      "category": "근접/특수",
+      "attack": 36,
+      "speed": 1.05,
+      "range": 90,
+      "drop_rate_pct": 2.5,
+      "file": "weapons/19_fire_extinguisher.png"
+    },
+    {
+      "id": "10_machete",
+      "name": "마체테",
+      "grade": "A",
+      "category": "근접",
+      "attack": 38,
+      "speed": 1.35,
+      "range": 70,
+      "drop_rate_pct": 2.5,
+      "file": "weapons/10_machete.png"
+    },
+    {
+      "id": "12_bolt_cutter",
+      "name": "볼트 커터",
+      "grade": "A",
+      "category": "근접",
+      "attack": 40,
+      "speed": 0.95,
+      "range": 75,
+      "drop_rate_pct": 2.5,
+      "file": "weapons/12_bolt_cutter.png"
+    },
+    {
+      "id": "15_pickaxe",
+      "name": "곡괭이",
+      "grade": "A",
+      "category": "근접",
+      "attack": 42,
+      "speed": 0.85,
+      "range": 80,
+      "drop_rate_pct": 2.5,
+      "file": "weapons/15_pickaxe.png"
+    },
+    {
+      "id": "01_pistol",
+      "name": "권총",
+      "grade": "S",
+      "category": "총기",
+      "attack": 45,
+      "speed": 1.7,
+      "range": 350,
+      "drop_rate_pct": 2.0,
+      "file": "weapons/01_pistol.png"
+    },
+    {
+      "id": "04_revolver",
+      "name": "리볼버",
+      "grade": "S",
+      "category": "총기",
+      "attack": 48,
+      "speed": 1.3,
+      "range": 320,
+      "drop_rate_pct": 2.0,
+      "file": "weapons/04_revolver.png"
+    },
+    {
+      "id": "06_fire_axe",
+      "name": "소방 도끼",
+      "grade": "S",
+      "category": "근접",
+      "attack": 55,
+      "speed": 1.0,
+      "range": 85,
+      "drop_rate_pct": 2.0,
+      "file": "weapons/06_fire_axe.png"
+    },
+    {
+      "id": "20_sledgehammer",
+      "name": "오함마",
+      "grade": "S",
+      "category": "근접",
+      "attack": 72,
+      "speed": 0.7,
+      "range": 85,
+      "drop_rate_pct": 2.0,
+      "file": "weapons/20_sledgehammer.png"
+    },
+    {
+      "id": "14_chainsaw",
+      "name": "전기톱",
+      "grade": "SS",
+      "category": "근접",
+      "attack": 68,
+      "speed": 2.2,
+      "range": 75,
+      "drop_rate_pct": 1.6,
+      "file": "weapons/14_chainsaw.png"
+    },
+    {
+      "id": "05_smg",
+      "name": "기관단총",
+      "grade": "SS",
+      "category": "총기",
+      "attack": 38,
+      "speed": 3.5,
+      "range": 380,
+      "drop_rate_pct": 1.2,
+      "file": "weapons/05_smg.png"
+    },
+    {
+      "id": "02_shotgun",
+      "name": "펌프액션 샷건",
+      "grade": "SS",
+      "category": "총기",
+      "attack": 110,
+      "speed": 0.85,
+      "range": 260,
+      "drop_rate_pct": 1.2,
+      "file": "weapons/02_shotgun.png"
+    },
+    {
+      "id": "03_rifle",
+      "name": "돌격소총",
+      "grade": "SSS",
+      "category": "총기",
+      "attack": 65,
+      "speed": 3.2,
+      "range": 480,
+      "drop_rate_pct": 0.6,
+      "file": "weapons/03_rifle.png"
+    },
+    {
+      "id": "06_sniper",
+      "name": "저격소총",
+      "grade": "SSS",
+      "category": "총기",
+      "attack": 220,
+      "speed": 0.55,
+      "range": 650,
+      "drop_rate_pct": 0.4,
+      "file": "weapons/06_sniper.png"
+    }
+  ]
+}
