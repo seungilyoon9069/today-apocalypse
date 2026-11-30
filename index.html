@@ -639,6 +639,32 @@
     #mHud .mCol .mDepthBtn { width: 50px; height: 46px; border-radius: 14px; font-size: 17px; }
     body.mOff #mHud .mCol { display: none; }
 
+    /* ---------- 🎮 표준 십자(+) D-패드 (왼손 엄지) ---------- */
+    /*  위 ▲ / 가운데 ◀ ▶ / 아래 ▼ — 거점에서는 ▲▼만 흐리게(눌리지 않게), 십자 모양은 그대로  */
+    #mHud .mDpad {
+      --dp: 56px;
+      display: grid;
+      grid-template-columns: var(--dp) var(--dp) var(--dp);
+      grid-template-rows: var(--dp) var(--dp) var(--dp);
+      gap: 6px;
+      width: calc(var(--dp) * 3 + 12px); height: calc(var(--dp) * 3 + 12px);
+    }
+    #mHud .mDpad .mBtn {
+      width: var(--dp) !important; height: var(--dp) !important; border-radius: 15px;
+      font-size: 20px; padding: 0;
+    }
+    #mHud .dp-up { grid-area: 1 / 2; }
+    #mHud .dp-left { grid-area: 2 / 1; }
+    #mHud .dp-right { grid-area: 2 / 3; }
+    #mHud .dp-down { grid-area: 3 / 2; }
+    #mHud .dp-up, #mHud .dp-down { opacity: .35; pointer-events: none; }        /* 거점: 위/아래 이동 없음 */
+    body.apoc #mHud .dp-up, body.apoc #mHud .dp-down { opacity: 1; pointer-events: auto; }
+    body.apoc #mHud .dp-up.on, body.apoc #mHud .dp-down.on { background: rgba(255, 210, 63, .34); border-color: #ffd23f; }
+    @media (max-height: 520px) {
+      #mHud .mDpad { --dp: 46px; gap: 5px; width: calc(var(--dp) * 3 + 10px); height: calc(var(--dp) * 3 + 10px); }
+      #mHud .mDpad .mBtn { font-size: 17px; }
+    }
+
     /* ---------- ⌨ 단축키 안내 (PC 메뉴 맨 아래) ---------- */
     #keyHint {
       padding: 7px 10px 6px; margin-top: 4px; border-top: 1px solid #55556a;
@@ -678,13 +704,15 @@
     /* ---------- 미니게임용 가상 키패드 (데드존·던전·낚시·인형뽑기) ---------- */
     #mKeys {
       position: fixed; left: 50%; transform: translateX(-50%);
-      bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 82;
+      bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 141;  /* 낚시 화면(#fishw z140) 위에서 눌리게 */
       display: none; gap: 6px; align-items: center;
       padding: 6px 8px; border-radius: 16px;
       background: rgba(10, 12, 18, .55); border: 1px solid rgba(255,255,255,.16);
       backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
     }
     body.kPad #mKeys { display: flex; }
+    /* 낚시 안내문은 가상 키패드 위로 올려 겹치지 않게 */
+    body.kPad #fishw .hint { bottom: calc(112px + env(safe-area-inset-bottom)) !important; }
     #mKeys .mkv { display: flex; flex-direction: column; gap: 6px; }
     #mKeys .mk {
       width: 44px; height: 40px; border-radius: 10px;
@@ -696,6 +724,21 @@
 
     /* ---------- 작은 가로 화면에 맞춘 창 크기 ---------- */
     #shop, #equip, #casino, #menu, #petp, #statp { max-height: 92vh; max-height: 92dvh; }
+    /* 장비창: 브라우저·시스템 바에 가리지 않게 화면 높이에서 여유를 두고, 창 안에서 스크롤 */
+    #equip {
+      max-height: calc(100vh - 28px); max-height: calc(100dvh - 28px - env(safe-area-inset-bottom, 0px));
+      overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+      scroll-padding-bottom: 16px; padding-bottom: 12px;
+    }
+    #equip .eq-foot { padding-bottom: 6px; }
+    /* 하단 버튼줄(아포칼립스 나가기 · 바닥 치우기)은 스크롤해도 항상 창 아래에 보이게 */
+    #equip .eq-foot {
+      position: sticky; bottom: -12px; z-index: 19;
+      margin: 8px -12px -12px; padding: 8px 12px 10px;
+      background: linear-gradient(#2d2f38, #23242b);
+      border-radius: 0 0 12px 12px; box-shadow: 0 -8px 12px -8px rgba(0,0,0,.75);
+    }
+    #equip .eq-foot button { white-space: nowrap; }
     @media (max-height: 560px), (pointer: coarse) {
       #shop { width: min(400px, 66vw); }
       #equip { width: min(484px, 76vw); }
@@ -733,10 +776,10 @@
       pointer-events: auto; cursor: pointer; user-select: none;
     }
     #hubEntry .hs:hover { background: #b02a2a; }
-    /* 모바일(터치)에서는 오른쪽 아래 공격·무기·거점 버튼 위로 올림 */
-    body.touch #hubEntry { bottom: calc(104px + env(safe-area-inset-bottom)); }
+    /* 모바일(터치)에서는 오른쪽 아래 스킬바·공격 버튼 위로 올림 */
+    body.touch #hubEntry { bottom: calc(152px + env(safe-area-inset-bottom)); }
     @media (max-height: 520px) {
-      body.touch #hubEntry { bottom: calc(96px + env(safe-area-inset-bottom)); gap: 6px; }
+      body.touch #hubEntry { bottom: calc(142px + env(safe-area-inset-bottom)); gap: 6px; }
       #hubEntry .hs { font-size: 13px !important; padding: 4px 10px !important; }
     }
 
@@ -757,6 +800,15 @@
     }
     /* '아포칼립스 나가기'는 body 로 옮겨도 아포칼립스 중일 때만 보이게 */
     body:not(.apoc) #apExit { display: none !important; }
+    /* 서브 화면(인형뽑기·낚시·상점·가챠·도박장·약국·주유소·증권·저격·장비창·던전·메뉴)이
+       하나라도 열려 있으면 '아포칼립스 나가기'는 숨깁니다 — 다른 버튼을 가리지 않게 */
+    body.subOpen #apExit { display: none !important; }
+
+    /* ---------- 🖼 그림을 못 불러온 아이템: 빈 네모 대신 이모지 배지(SVG)로 ---------- */
+    img.imgfb {
+      background: rgba(120, 140, 180, .12); border-radius: 8px;
+      filter: none !important; opacity: 1 !important;
+    }
 
     /* 데드존·던전·낚시(미니게임 화면 z96) 위로 장비창이 올라오게 — 안 보이는 채로 열려 '먹통'이 되던 문제 */
     body.miniOpen #equip { z-index: 120 !important; }
@@ -791,13 +843,19 @@
     }
 
     /* ---------- 스킬바 (직업 선택 후, 아포칼립스에서) ---------- */
+    /*  오른손 엄지 자리 — 공격·무기·거점 버튼 줄 바로 위, 오른쪽 정렬
+        (낚시터·데드존 버튼은 그 위로 비켜 둡니다) */
     #skBar {
-      position: fixed; left: 50%; transform: translateX(-50%);
-      bottom: calc(46px + env(safe-area-inset-bottom)); z-index: 84;
+      position: fixed; right: calc(12px + env(safe-area-inset-right)); left: auto; transform: none;
+      bottom: calc(94px + env(safe-area-inset-bottom)); z-index: 84;
       display: none; gap: 5px; align-items: center;
-      padding: 4px 6px; border-radius: 14px;
+      padding: 4px 6px; border-radius: 14px; max-width: calc(100vw - 24px);
       background: rgba(10, 12, 18, .42);
       backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    }
+    @media (max-height: 520px) {
+      #skBar { bottom: calc(84px + env(safe-area-inset-bottom)); gap: 4px; padding: 3px 5px; }
+      #skBar .skb { width: 34px; height: 34px; }
     }
     body.apoc #skBar { display: flex; }
     body.mOff #skBar { display: none; }
@@ -870,11 +928,12 @@
   <div id="mHud">
     <button id="mMenu" class="mBar">☰ 메뉴</button>
     <div class="mPad">
-      <button id="mLeft" class="mBtn mArrow" aria-label="왼쪽">◀</button>
-      <button id="mRight" class="mBtn mArrow" aria-label="오른쪽">▶</button>
-      <div class="mCol" id="mDepth">
-        <button id="mUp" class="mBtn mDepthBtn" aria-label="도로 위쪽으로">▲</button>
-        <button id="mDown" class="mBtn mDepthBtn" aria-label="도로 아래쪽으로">▼</button>
+      <!-- 왼손 엄지용 표준 십자(+) D-패드 : 위 ▲ / 가운데 ◀ ▶ / 아래 ▼ -->
+      <div class="mDpad" id="mDpad">
+        <button id="mUp" class="mBtn mArrow dp dp-up" aria-label="위쪽(도로 위)">▲</button>
+        <button id="mLeft" class="mBtn mArrow dp dp-left" aria-label="왼쪽">◀</button>
+        <button id="mRight" class="mBtn mArrow dp dp-right" aria-label="오른쪽">▶</button>
+        <button id="mDown" class="mBtn mArrow dp dp-down" aria-label="아래쪽(도로 아래)">▼</button>
       </div>
       <button id="mJump" class="mBtn"><b>⬆</b>점프</button>
     </div>
@@ -993,7 +1052,19 @@
     let ipcRenderer = null;
     try { ({ ipcRenderer } = require('electron')); } catch (e) {}
     if (!ipcRenderer || typeof ipcRenderer.send !== 'function') {
-      ipcRenderer = { send: () => {}, on: () => {}, once: () => {}, removeListener: () => {}, removeAllListeners: () => {}, invoke: () => Promise.resolve(null), sendSync: () => null };
+      // 원격(https) 페이지로 띄울 때는 require 가 없습니다. preload 가 열어 준
+      // window.pickleElectron(set-ignore·focus-win·quit) 으로만 창을 다룹니다.
+      const _PE = (typeof window !== 'undefined' && window.pickleElectron) ? window.pickleElectron : null;
+      ipcRenderer = {
+        send: (ch, a) => {
+          try {
+            if (!_PE) return;
+            if (ch === 'set-ignore') _PE.setIgnore(a);
+            else if (ch === 'focus-win') _PE.focusWin();
+            else if (ch === 'quit') _PE.quit();
+          } catch (e) {}
+        },
+        on: () => {}, once: () => {}, removeListener: () => {}, removeAllListeners: () => {}, invoke: () => Promise.resolve(null), sendSync: () => null };
     }
     // 예전 fs.readdirSync(폴더) 대신 쓰는 내장 파일 목록입니다. (원본 zip 파일 목록에서 뽑음)
     // 그림을 추가/삭제했을 때는 아래 목록에도 이름을 넣어 주세요.
@@ -3774,12 +3845,12 @@
       }
       h += footHtml();
       equipEl.innerHTML = h;
-      equipEl.style.top = clamp(window.innerHeight - equipEl.offsetHeight - 12, 8, Math.max(8, window.innerHeight - equipEl.offsetHeight - 8)) + 'px';
+      equipEl.style.top = clamp(eqViewH() - equipEl.offsetHeight - 12, 8, Math.max(8, eqViewH() - equipEl.offsetHeight - 8)) + 'px';
     }
 
     let positionEquip = function () {
       const pw = equipEl.offsetWidth, ph = equipEl.offsetHeight;
-      const W = window.innerWidth, H = window.innerHeight;
+      const W = window.innerWidth, H = eqViewH();
       let left = x + SIZE + 14;
       if (left + pw > W - 8) left = x - pw - 14;
       left = clamp(left, 8, Math.max(8, W - pw - 8));
@@ -3818,7 +3889,9 @@
     eqEdge.addEventListener('mousedown', (e) => { if (e.button !== 0) return; e.preventDefault(); e.stopPropagation(); eqEd = { y: e.clientY, h: equipEl.getBoundingClientRect().height }; eqEdge.classList.add('on'); });
     window.addEventListener('mousemove', (e) => { if (!eqEd) return; eqSz.h = eqEd.h + (e.clientY - eqEd.y); eqApplySz(); }, true);
     window.addEventListener('mouseup', () => { if (eqEd) { eqEd = null; eqEdge.classList.remove('on'); eqSaveSz(); } }, true);
-    const eqAvailH = () => Math.max(300, Math.min(window.innerHeight, (window.screen && screen.availHeight) || 1e9) - 12);
+    // 지금 보이는 화면(브라우저·시스템 바 제외) 기준 높이 — 하단 버튼이 바에 가리지 않게
+    const eqViewH = () => Math.max(220, Math.round((window.visualViewport && window.visualViewport.height) || window.innerHeight));
+    const eqAvailH = () => Math.max(300, Math.min(eqViewH(), (window.screen && screen.availHeight) || 1e9) - 28);
     const eqTopEdge = document.createElement('div'); eqTopEdge.id = 'eqTopEdge'; eqTopEdge.className = 'interactive'; eqTopEdge.title = '위아래로 끌어서 창 높이 조절'; document.body.appendChild(eqTopEdge);
     let eqTd = null;
     eqTopEdge.addEventListener('mousedown', (e) => { if (e.button !== 0) return; e.preventDefault(); e.stopPropagation(); const r = equipEl.getBoundingClientRect(); eqTd = { y: e.clientY, h: r.height, t: r.top }; eqTopEdge.classList.add('on'); });
@@ -3861,6 +3934,8 @@
       eqSz.z += e.deltaY < 0 ? 0.05 : -0.05; eqApplySz(); eqSaveSz();
     }, { passive: false });
     window.addEventListener('resize', eqApplySz);
+    // 주소창·시스템 바가 접히고 펴져도 장비창이 화면 안에 머물게
+    try { if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { eqApplySz(); try { eqFit(); } catch (e) {} }); } catch (e) {}
 
     function equipFromBag(i) {
       const wid = inventory[i];
@@ -5603,6 +5678,27 @@
       ['bldg_09_shelter', 1024, 1024, 95, 318, 904, 998, 'shelter', null, '🛡️ 대피소'],
     ];
     let hubBgOk = false, hubRoad = null;
+    // 거점 그림 위쪽 빈 곳을 같은 그림을 위아래로 뒤집어(비춰) 채웁니다.
+    //  · 위쪽 = 뒤집은 그림을 크게 흐리게(안개), 그 아래 = 건물 위로 스며드는 어두운 그라데이션
+    let apocSkyFill = null, apocSkyHaze = null;
+    function hubSkyFill(box, ox, oy, W, w, h) {
+      if (!apocSkyFill) {
+        apocSkyFill = document.createElement('div'); apocSkyFill.id = 'apocSkyFill';
+        apocSkyFill.style.cssText = 'position:absolute;left:0;top:0;overflow:hidden;pointer-events:none;z-index:0;';
+        box.insertBefore(apocSkyFill, box.firstChild);
+        apocSkyHaze = document.createElement('div'); apocSkyHaze.id = 'apocSkyHaze';
+        apocSkyHaze.style.cssText = 'position:absolute;left:0;width:100%;pointer-events:none;z-index:1;';
+        box.insertBefore(apocSkyHaze, box.firstChild);
+      }
+      if (oy <= 1) { apocSkyFill.style.display = 'none'; apocSkyFill.innerHTML = ''; apocSkyHaze.style.display = 'none'; return; }
+      apocSkyFill.style.display = 'block';
+      apocSkyFill.style.width = W + 'px'; apocSkyFill.style.height = oy + 'px';
+      apocSkyFill.innerHTML = '<div style="position:absolute;left:' + ox + 'px;top:' + oy + 'px;width:' + w + 'px;height:' + h + 'px;background:url(apocalypse_hub_bg_sky2.webp) center / 100% 100% no-repeat;transform:scaleY(-1);transform-origin:top center;filter:blur(22px) brightness(.62) saturate(.88)"></div>'
+        + '<div style="position:absolute;left:0;top:0;width:100%;height:100%;background:linear-gradient(to top, rgba(8,10,15,0) 0%, rgba(8,10,15,.30) 40%, rgba(8,10,15,.82) 100%)"></div>';
+      apocSkyHaze.style.display = 'block';
+      apocSkyHaze.style.top = Math.max(0, oy - 2) + 'px'; apocSkyHaze.style.height = Math.round(Math.min(160, h * 0.22)) + 'px';
+      apocSkyHaze.style.background = 'linear-gradient(to bottom, rgba(8,10,15,.38) 0%, rgba(8,10,15,.14) 55%, rgba(8,10,15,0) 100%)';
+    }
     function layoutApocV1() {
       if (!apocOn) return;
       const W = window.innerWidth, H = window.innerHeight, roadH = Math.round(H * HUB_ROAD), gY = H - roadH;
@@ -5679,8 +5775,14 @@
       const W = window.innerWidth, H = window.innerHeight;
       apL.forEach((c) => { c.style.display = 'none'; });
       if (hubRoad) hubRoad.style.display = 'none';
-      apocEl.style.background = 'url(apocalypse_hub_bg_sky2.webp) center bottom / cover no-repeat';
-      const k = Math.max(W / HUB2_IMG[0], H / HUB2_IMG[1]), ox = (W - HUB2_IMG[0] * k) / 2, oy = H - HUB2_IMG[1] * k;
+      // 폴드 펼침·태블릿(정사각형에 가까운 화면)에서는 세로 맞춤이면 좌우 건물이 잘립니다.
+      // 좌우로 20px 넘게 잘릴 때는 가로에 맞춰 줄이고, 남는 위쪽은 같은 그림을 뒤집어 채웁니다.
+      const _iw = HUB2_IMG[0], _ih = HUB2_IMG[1];
+      const _kc = Math.max(W / _iw, H / _ih), _crop = (_iw * _kc - W) / 2;
+      const k = _crop > 20 ? W / _iw : _kc;
+      const ox = (W - _iw * k) / 2, oy = H - _ih * k;
+      apocEl.style.background = 'url(apocalypse_hub_bg_sky2.webp) ' + ox + 'px ' + oy + 'px / ' + (_iw * k) + 'px ' + (_ih * k) + 'px no-repeat';
+      hubSkyFill(apocEl, ox, oy, W, _iw * k, _ih * k);
       const fs = Math.max(12, Math.round(H * 0.019));
       let h = '';
       HUB.forEach((b) => {
@@ -7791,8 +7893,9 @@
       HT.el.querySelector('.hcity').style.backgroundPositionX = (-HT.cam * k * 0.15) + 'px';
       // 나
       const F = htCharFrames(), sc = htSc(p.z), size = 150 * sc, py = htY(p.z);
-      const list = p.st === 'attack' ? F.attack : p.st === 'walk' ? F.walk : F.idle, idx = p.st === 'attack' ? Math.min(list.length - 1, Math.floor((0.35 - p.act) / 0.35 * list.length)) : Math.floor(p.t * (p.st === 'walk' ? 8 : 2)) % list.length;
-      if (p.img.getAttribute('src') !== list[idx]) p.img.src = list[idx];
+      const list = p.st === 'attack' ? F.attack : p.st === 'walk' ? F.walk : F.idle, idx = p.st === 'attack' ? Math.max(0, Math.min(list.length - 1, Math.floor((0.35 - p.act) / 0.35 * list.length))) : Math.floor(p.t * (p.st === 'walk' ? 8 : 2)) % list.length;
+      const _fsrc = list[idx] || list[0] || baseSrc;
+      if (_fsrc && p.img.getAttribute('src') !== _fsrc) p.img.src = _fsrc;
       p.el.style.left = (p.x - size / 2) + 'px'; p.el.style.top = (py - size) + 'px'; p.el.style.width = size + 'px'; p.el.style.height = size + 'px'; p.el.style.zIndex = Math.round(10 + p.z * 1000) + 1; p.inner.style.transform = p.dir < 0 ? 'scaleX(-1)' : '';
       const w = curWeapon();
       if (w && w.art) {                                   // 손 기준점(그림마다 저장된 위치)에 무기를 쥐어 줘요
@@ -10194,7 +10297,10 @@
       x.fillStyle = '#222'; x.beginPath(); x.arc(54, c[2] === 'key' ? 72 : 44, 3.5, 0, 7); x.arc(74, c[2] === 'key' ? 72 : 44, 3.5, 0, 7); x.fill();
       x.fillStyle = 'rgba(255,120,140,.5)'; x.beginPath(); x.arc(46, c[2] === 'key' ? 82 : 54, 5, 0, 7); x.arc(82, c[2] === 'key' ? 82 : 54, 5, 0, 7); x.fill();
       const im = new Image(); im.src = cv.toDataURL(); CH_IMG[id] = im;
-      const real = new Image(); real.onload = () => { CH_IMG[id] = real; }; real.src = 'items/claw/' + id + '.png';
+      // 인형 그림 파일이 실제로 있을 때만 불러옵니다 (없으면 위에서 그린 그림을 그대로 사용)
+      let hasClawImg = false;
+      try { const l = ASSET_MANIFEST['items/claw']; hasClawImg = !!l && l.indexOf(id + '.png') >= 0; } catch (e) {}
+      if (hasClawImg) { const real = new Image(); real.onload = () => { CH_IMG[id] = real; }; real.src = 'items/claw/' + id + '.png'; }
       return im;
     }
     const CH_GW = { C: 36, B: 30, A: 18, S: 9, SS: 5, SSS: 2 };   // 기계에 들어갈 때 등급별 가중치 (뽑는 난이도와는 별개)
@@ -12134,7 +12240,11 @@
           shown('wmap') || shown('dexw') || shown('fishw') || shown('stk') || shown('bqEl');
         document.body.classList.toggle('mOff', full);
         document.body.classList.toggle('mDim', !full && panel);
-        document.body.classList.toggle('kPad', mini);
+        // 가상 키패드(◀ ▲▼ ▶ SPACE E)는 미니게임 중 화면 자체 버튼이 없는 '낚시터'에서만.
+        //   (인형뽑기·데드존·던전은 화면 안에 자기 조작 버튼이 있어 키패드가 겹치기만 합니다)
+        let kpad = false;
+        try { kpad = (typeof FS !== 'undefined' && FS.on); } catch (e) {}
+        document.body.classList.toggle('kPad', kpad);
       }, 350);
 
       // ---------- (10) 인형뽑기 방향패드(누르고 있기) · 퀵슬롯 길게 누르기 ----------
@@ -14285,8 +14395,9 @@
       vend: { water: 1200, choco: 1800, canned: 3500, energy: 2500, protein: 3000, vita: 2800, skilld: 3500, petfood: 4500, petrevive: 12000, petsnack: 8000 },
       // 약국 (일반의약품·의료용품 가격대)
       pharm: { bandage: 3500, painkiller: 8000, antiseptic: 6500, antibiotic: 12000, firstaid: 18000, adrenaline: 22000, bloodpack: 35000, medkit: 35000 },
-      // 탄약 (묶음 단위, 2026년 총포상 기준 감각)
-      ammo: { handgun: 18000, rifle: 16000, shell: 12000, snipe: 20000 },
+      // 탄약 (묶음 단위) — 2026-12-01 사용자 요청으로 개당 가격을 1/100로 인하
+      //   권총탄 30발 180원(개당 6원) · 소총탄 20발 160원(8원) · 산탄 10발 120원(12원) · 저격탄 5발 200원(40원)
+      ammo: { handgun: 180, rifle: 160, shell: 120, snipe: 200 },
       // 배낭 (상점 판매분)
       bag: { bag_01_c: 35000, bag_02_b: 120000 },
       // 배낭 판매가 (등급별, 상점에 없는 등급 포함)
@@ -14364,12 +14475,147 @@
     try {
       Object.keys(KRW.raid).forEach((k) => { if (WM_TYPES[k]) WM_TYPES[k].gold = KRW.raid[k]; });
     } catch (e) {}
+    // ============================================================================
+    //  💰 코인 보너스 — ① 이번 1회 +500,000 ② 하루가 지나면 +10,000 (한국시간 기준)
+    //  ----------------------------------------------------------------------------
+    //  · 1회 지급: localStorage 플래그(ta_bonus_500k_20261201). 세이브가 있든 없든
+    //    이 패치를 처음 켠 순간 한 번만 들어갑니다.
+    //  · 매일 보너스: 마지막으로 지급한 날짜(ta_daily_bonus_date, YYYY-MM-DD)만 남기고,
+    //    날짜가 바뀐 뒤 처음 켤 때 한 번만 +10,000. 같은 날 두 번은 절대 들어가지 않습니다.
+    //    (처음 켠 날은 날짜만 기록 — 그날은 1회 보너스가 들어가니까요.)
+    // ============================================================================
+    (function coinBonus() {
+      const ONCE_KEY = 'ta_bonus_500k_20261201', ONCE_AMT = 500000;
+      const DAY_KEY = 'ta_daily_bonus_date', DAY_AMT = 10000;
+      const kstDay = (ms) => {                       // 한국시간(UTC+9) 기준 YYYY-MM-DD
+        const d = new Date((ms == null ? Date.now() : ms) + 9 * 3600 * 1000), p = (n) => (n < 10 ? '0' : '') + n;
+        return d.getUTCFullYear() + '-' + p(d.getUTCMonth() + 1) + '-' + p(d.getUTCDate());
+      };
+      const once = (amt, txt) => {
+        let gained = 0;
+        try {
+          if (!localStorage.getItem(ONCE_KEY)) {
+            localStorage.setItem(ONCE_KEY, '1');
+            gained += amt;
+          }
+        } catch (e) {}
+        if (!gained) return 0;
+        try { gold += gained; saveGame(); } catch (e) {}
+        try { shopRefresh(); } catch (e) {}
+        try { if (equipOpen) renderEquip(); } catch (e) {}
+        try { buyToast('💰', '<b>+' + gained.toLocaleString() + ' 코인</b> ' + txt); } catch (e) {}
+        try { spawnPop('💰 +' + gained.toLocaleString(), x + SIZE / 2, y - 40, 22, '#ffd23f'); } catch (e) {}
+        return gained;
+      };
+      const daily = () => {
+        const today = kstDay();
+        let last = null;
+        try { last = localStorage.getItem(DAY_KEY); } catch (e) {}
+        if (last === today) return 0;                 // 오늘은 이미 받음
+        try { localStorage.setItem(DAY_KEY, today); } catch (e) {}
+        if (!last) return 0;                          // 처음 켠 날은 날짜만 기록
+        try { gold += DAY_AMT; saveGame(); } catch (e) {}
+        try { shopRefresh(); } catch (e) {}
+        try { if (equipOpen) renderEquip(); } catch (e) {}
+        try { buyToast('📅', '<b>+' + DAY_AMT.toLocaleString() + ' 코인</b> 매일 접속 보너스! <i>' + today + '</i>'); } catch (e) {}
+        try { spawnPop('📅 +' + DAY_AMT.toLocaleString(), x + SIZE / 2, y - 40, 22, '#9fe8ff'); } catch (e) {}
+        return DAY_AMT;
+      };
+      // 게임 화면이 뜬 뒤에 한 번 (세이브를 다 읽은 다음 위치라 gold 가 정확합니다)
+      setTimeout(() => { try { once(ONCE_AMT, '특별 지급! <i>이번 1회</i>'); daily(); } catch (e) {} }, 700);
+      // 앱을 켜 둔 채로 자정이 지나도 다음 날 보너스가 들어오게 1분마다 확인
+      setInterval(() => { try { daily(); } catch (e) {} }, 60000);
+      window.__coinBonus = { kstDay, daily, once };   // 점검용
+    })();
+    // ============================================================================
+    //  🖼 아이템·무기 그림 폴백 — 파일이 없거나 못 불러와도 빈 네모가 남지 않게
+    //  ----------------------------------------------------------------------------
+    //  · 실패한 <img> 를 같은 자리에서 '내장 SVG + 이모지 배지'로 바꿔 그립니다.
+    //    (가챠 결과 · 장비창 · 상점 · 인형뽑기 · 바닥 드랍 전부 해당)
+    //  · 아이템 표(ITEMS·AMMO·백팩·무기·펫)의 img 경로 → icon(이모지) 표를 만들어 두고,
+    //    표에 없는 파일은 이름(bandage, ammo, sniper …)으로 알맞은 이모지를 고릅니다.
+    // ============================================================================
+    (function imgFallback() {
+      const norm = (s) => String(s || '').replace(/^\.\//, '').replace(/^\/+/, '').split('?')[0];
+      const ICON = {};
+      const put = (img, ico) => { if (img && ico && !ICON[norm(img)]) ICON[norm(img)] = ico; };
+      try { Object.keys(ITEMS).forEach((k) => put(ITEMS[k].img, ITEMS[k].icon)); } catch (e) {}
+      try { Object.keys(AMMO).forEach((k) => put(AMMO[k].img, AMMO[k].icon)); } catch (e) {}
+      try { Object.keys(BACKPACKS).forEach((k) => put('backpacks/' + k + '.png', '🎒')); } catch (e) {}
+      try { Object.keys(WEAPONS).forEach((k) => put('weapons/' + k + '.png', '🔫')); } catch (e) {}
+      try { PETS.forEach((pe) => put('pets/' + pe.id + '_idle_1.png', '🐾')); } catch (e) {}
+      const GUESS = [                                  // 파일 이름으로 고르는 이모지 (표에 없을 때)
+        [/ammo|bullet|탄/, '🔸'], [/bandage|plaster/, '🩹'], [/pills|painkiller/, '💊'], [/medkit|firstaid/, '🧰'],
+        [/bloodpack/, '🩸'], [/adrenaline/, '💉'], [/antiseptic/, '🧴'], [/antibiotic/, '💊'],
+        [/water|spray/, '💧'], [/choco/, '🍫'], [/canned/, '🥫'], [/energy/, '⚡'], [/protein/, '💪'],
+        [/vita/, '🍊'], [/skilld/, '🧠'], [/petfood/, '🍖'], [/petrevive/, '💉'], [/petsnack/, '🦴'],
+        [/bacchus/, '🧃'], [/plate/, '🔲'], [/bolt/, '🔩'], [/screw/, '🔩'], [/nut/, '⚙️'], [/nails/, '📍'],
+        [/wood/, '🪵'], [/wire/, '🧵'], [/gunpowder/, '💥'], [/rubber/, '⭕'], [/gear/, '⚙️'], [/titanium/, '🔩'],
+        [/protect/, '🛡️'], [/hammer/, '🔨'], [/drill/, '🪛'], [/wrench/, '🔧'], [/jack/, '🪝'],
+        [/gas|fuel/, '⛽'], [/sniper|rifle|shotgun|pistol|revolver|smg|gun/, '🔫'], [/knife|machete/, '🔪'],
+        [/axe|pickaxe/, '🪓'], [/bat|crowbar|pipe/, '🏏'], [/chainsaw/, '🪚'], [/shovel/, '🥄'],
+        [/golf/, '🏌️'], [/pan/, '🍳'], [/baton/, '🥢'], [/flashlight/, '🔦'], [/extinguisher/, '🧯'],
+        [/bag|pack/, '🎒'], [/fish/, '🐟'], [/crate/, '📦'], [/doll|plush/, '🧸'], [/pet/, '🐾'], [/bldg|hub/, '🏠'],
+      ];
+      const svg = (txt) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="1.5" y="1.5" width="61" height="61" rx="14" fill="#1b2030" stroke="#4a5470" stroke-width="3"/>' +
+        '<text x="32" y="44" font-size="32" text-anchor="middle">' + txt + '</text></svg>');
+      const guess = (src) => { const s = norm(src).toLowerCase(); for (let i = 0; i < GUESS.length; i++) if (GUESS[i][0].test(s)) return GUESS[i][1]; return '📦'; };
+      function fix(img) {
+        if (!img || img.dataset.fbDone) return false;
+        const raw = String(img.getAttribute('src') || '');
+        const src = norm(raw);
+        if (!src || src.indexOf('data:') === 0) return false;
+        if (raw.indexOf('undefined') >= 0 || raw.indexOf('null') >= 0) return false;   // 코드 실수로 생긴 빈 경로는 건드리지 않음
+        img.dataset.fbDone = '1';
+        img.dataset.fbSrc = src;
+        img.classList.add('imgfb');
+        img.src = svg(ICON[src] || img.dataset.emoji || guess(src));
+        return true;
+      }
+      // 한 번 실패한 그림: 자리에서 바로 배지로 교체 (error 는 버블이 없어서 캡처 단계로 받습니다)
+      document.addEventListener('error', (e) => { const t = e.target; if (t && t.tagName === 'IMG') { try { fix(t); } catch (err) {} } }, true);
+      // 이미 깨진 그림(폴백 설치 전에 실패한 것)도 주기적으로 정리
+      const sweep = () => {
+        const list = document.querySelectorAll('img');
+        for (let i = 0; i < list.length; i++) { const im = list[i]; if (im.complete && im.naturalWidth === 0 && im.getAttribute('src')) fix(im); }
+      };
+      setInterval(sweep, 1200);
+      setTimeout(sweep, 300);
+      window.__imgFallback = { fix, sweep, ICON, guess };
+    })();
 
     // ============================================================
     //  🖥 PC(Electron) 입력 보정
     //   · 창이 투명하다고 클릭을 통과시키지 않게 (창/모달이 열려 있으면 무조건 받기)
     //   · F5 / Ctrl+R 새로고침, I / Esc / X 가 어디서든 먹게
+    //   · Electron 통로는 두 가지를 모두 지원:
+    //       ① 로컬 파일 실행 → require('electron').ipcRenderer
+    //       ② 원격(https://seungilyoon9069.github.io …) 실행 → preload 가 열어 준 window.pickleElectron
     // ============================================================
+    const pcBridge = (function () {                 // setIgnore · focusWin · quit 세 가지만 있는 통로
+      try { if (window.pickleElectron && typeof window.pickleElectron.setIgnore === 'function') return window.pickleElectron; } catch (e) {}
+      try {
+        const r = (typeof require === 'function') ? require('electron') : null;
+        if (r && r.ipcRenderer) return {
+          setIgnore: (v) => r.ipcRenderer.send('set-ignore', v),
+          focusWin: () => r.ipcRenderer.send('focus-win'),
+          quit: () => r.ipcRenderer.send('quit'),
+        };
+      } catch (e) {}
+      return null;
+    })();
+    function pcSend(ch, arg) {                      // 허용된 3가지만 보냅니다
+      try {
+        if (!pcBridge) return false;
+        if (ch === 'set-ignore') { pcBridge.setIgnore(arg); return true; }
+        if (ch === 'focus-win') { pcBridge.focusWin(); return true; }
+        if (ch === 'quit') { pcBridge.quit(); return true; }
+      } catch (e) {}
+      return false;
+    }
+    window.__pcSend = pcSend; window.__pcBridge = pcBridge;
+
     // (1) 지금 마우스를 '받아야' 하는 화면인가?
     //     — Electron main.js 의 setIgnoreMouseEvents 판단에 함께 씁니다.
     function pcUiVisible(id) {
@@ -14401,7 +14647,7 @@
 
     // (2) 마우스를 누를 때 창에 포커스를 달라고 알려 줌 (I·Esc 같은 키가 먹게)
     document.addEventListener('pointerdown', () => {
-      try { ipcRenderer.send('focus-win'); } catch (e) {}
+      pcSend('focus-win');                       // 로컬(require) · 원격(pickleElectron) 모두
     }, true);
 
     // (3) F5 / Ctrl+R 새로고침 — Electron 에는 메뉴가 없어서 직접 처리
@@ -14472,6 +14718,33 @@
         try { document.body.classList.toggle('eqOpen', !!(typeof equipOpen !== 'undefined' && equipOpen)); } catch (e) {}
       };
       setInterval(sync, 200); sync();
+    })();
+
+    // (6) 서브 화면(인형뽑기·낚시·상점·가챠·도박장·약국·주유소·증권·저격·장비창·던전·메뉴)이
+    //     하나라도 열려 있으면 body.subOpen → '🏠 아포칼립스 나가기'를 숨겨서 다른 버튼을 가리지 않게
+    (function subOpenClass() {
+      const vis = (id) => {
+        const e = document.getElementById(id);
+        if (!e) return false;
+        const cs = getComputedStyle(e);
+        return cs.display !== 'none' && cs.visibility !== 'hidden' && e.offsetWidth + e.offsetHeight > 0;
+      };
+      const sync = () => {
+        let open = false;
+        try {
+          open = (typeof equipOpen !== 'undefined' && equipOpen) || (typeof scOpen !== 'undefined' && scOpen) ||
+            (typeof HT !== 'undefined' && HT.on) || (typeof DG !== 'undefined' && DG.on) ||
+            (typeof FS !== 'undefined' && FS.on) || (typeof C3 !== 'undefined' && C3.on) ||
+            (typeof sheltered !== 'undefined' && sheltered);
+        } catch (e) {}
+        if (!open) {
+          const ids = ['menu', 'shop', 'statp', 'petp', 'jobs', 'casino', 'gfx', 'enhFx',
+            'wmap', 'dexw', 'fishw', 'stk', 'bqEl', 'savew'];
+          for (let i = 0; i < ids.length; i++) if (vis(ids[i])) { open = true; break; }
+        }
+        document.body.classList.toggle('subOpen', !!open);
+      };
+      sync(); setInterval(sync, 200);
     })();
 
     applyChar(currentChar);
