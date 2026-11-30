@@ -1,0 +1,15 @@
+{
+  "name": "디멘션 클래시 — 차원 충돌",
+  "short_name": "디멘션 클래시",
+  "description": "세븐나이츠·헬로히어로 스타일 5인 수집형 RPG 프로토타입. 12차원 360 영웅, 스킬 컷신, 월드보스.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0b0718",
+  "theme_color": "#120a28",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#120a28">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>디멘션 클래시 — 차원 충돌</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <div id="boot">
+    <div class="boot-logo">DIMENSION<span>CLASH</span></div>
+    <div class="boot-bar"><i></i></div>
+    <div class="boot-tip">차원의 균열을 정화하는 중…</div>
+  </div>
+
+  <header id="topbar">
+    <div class="tb-left">
+      <button id="btn-rank">Lv.<b id="tb-level">1</b></button>
+      <div class="tb-power">전투력 <b id="tb-power">0</b></div>
+    </div>
+    <div class="tb-res">
+      <button class="res gold" id="res-gold-btn"><span>🪙</span><b id="res-gold">0</b></button>
+      <button class="res ruby" id="res-ruby-btn"><span>💎</span><b id="res-ruby">0</b></button>
+      <button class="res key" id="res-key-btn"><span>🗝</span><b id="res-keys">0</b><em id="key-timer"></em></button>
+    </div>
+    <div class="tb-right">
+      <button class="icon-btn" id="btn-mission-quick" title="미션">📋</button>
+      <button class="icon-btn" id="btn-settings" title="설정">⚙</button>
+    </div>
+  </header>
+
+  <main id="screens">
+
+    <!-- ================= LOBBY ================= -->
+    <section id="screen-lobby" class="screen active">
+      <div class="lobby-bg" style="background-image:url('assets/bg_lobby.webp')"></div>
+      <div class="lobby-vignette"></div>
+      <div class="lobby-sparks" id="lobby-sparks"></div>
+
+      <div class="lobby-left">
+        <div class="logo">
+          <div class="logo-top">DIMENSION</div>
+          <div class="logo-bottom">CLASH</div>
+          <div class="logo-sub">차원 충돌 · 12차원 연합</div>
+        </div>
+        <div class="lobby-power">
+          <span>파티 전투력</span><b id="lobby-power">0</b>
+          <small id="lobby-formation">기본 진형</small>
+        </div>
+        <button class="btn primary big" id="btn-adventure">모험 시작</button>
+        <div class="lobby-daily" id="lobby-daily"></div>
+      </div>
+
+      <div class="lobby-party" id="lobby-party"></div>
+
+      <nav class="lobby-menu">
+        <button class="menu-btn" data-nav="adventure"><span class="mb-ico">🌀</span><span>모험</span></button>
+        <button class="menu-btn" data-nav="tower"><span class="mb-ico">🗼</span><span>무한의 탑</span></button>
+        <button class="menu-btn" data-nav="boss"><span class="mb-ico">👹</span><span>월드보스</span></button>
+        <button class="menu-btn" data-nav="heroes"><span class="mb-ico">⚔️</span><span>영웅·진형</span></button>
+        <button class="menu-btn" data-nav="summon"><span class="mb-ico">✨</span><span>소환</span></button>
+        <button class="menu-btn" data-nav="enhance"><span class="mb-ico">🔧</span><span>강화·합성</span></button>
+        <button class="menu-btn" data-nav="codex"><span class="mb-ico">📖</span><span>도감</span></button>
+        <button class="menu-btn" data-nav="missions"><span class="mb-ico">📋</span><span>미션</span></button>
+      </nav>
+    </section>
+
+    <!-- ================= ADVENTURE ================= -->
+    <section id="screen-adventure" class="screen">
+      <div class="scr-head">
+        <button class="back" data-nav="lobby">◀</button>
+        <div><h2>차원 균열</h2><p>12개의 차원을 정화하고 영웅을 성장시키세요</p></div>
+        <div class="head-res"><span>🗝 <b id="adv-keys">0</b></span></div>
+      </div>
+      <div class="scr-body" id="stage-list"></div>
+    </section>
+
+    <!-- ================= TOWER ================= -->
+    <section id="screen-tower" class="screen">
+      <div class="scr-head">
+        <button class="back" data-nav="lobby">◀</button>
+        <div><h2>무한의 탑</h2><p>층마다 강해지는 수호자 — 최고 기록 <b id="tower-best">0</b>층</p></div>
+        <div class="head-res"><span id="tower-hint">열쇠 소모 없음</span></div>
+      </div>
+      <div class="scr-body" id="tower-list"></div>
+    </section>
+
+    <!-- ================= WORLD BOSS ================= -->
+    <section id="screen-boss" class="screen">
+      <div class="scr-head">
+        <button class="back" data-nav="lobby">◀</button>
+        <div><h2>월드보스</h2><p>차원포식자 아그라한 · 90초 총력전</p></div>
+        <div class="head-res"><span>도전 <b id="boss-attempts">0</b>/3</span></div>
+      </div>
+      <div class="scr-body boss-body">
+        <div class="boss-art"><img src="assets/boss_ruin.webp" alt="월드보스"></div>
+        <div class="boss-info">
+          <h3>차원포식자 아그라한</h3>
+          <p class="boss-desc">차원과 차원 사이를 삼켜온 고대 존재. 12차원의 균열은 모두 이자의 숨결에서 시작되었다. 90초 안에 최대 피해를 누적해 보상을 획득하세요.</p>
+          <div class="boss-stats">
+            <div><span>누적 피해</span><b id="boss-total">0</b></div>
+            <div><span>최고 기록</span><b id="boss-best">0</b></div>
+            <div><span>도전 가능</span><b id="boss-attempts2">0</b></div>
+          </div>
+          <div class="boss-rewards" id="boss-rewards"></div>
+          <button class="btn primary big" id="btn-boss-fight">월드보스 도전</button>
+        </div>
+        <div class="boss-rank">
+          <h4>차원 랭킹</h4>
+          <ol id="boss-ranking"></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= HEROES / FORMATION ================= -->
+    <section id="screen-heroes" class="screen">
+      <div class="scr-head">
+        <button class="back" data-nav="lobby">◀</button>
+        <div><h2>영웅 · 진형</h2><p>파티 5인을 편성하고 진형을 강화하세요</p></div>
+        <div class="head-res"><span id="heroes-count">0/∞</span></div>
+      </div>
+      <div class="scr-body heroes-body">
+        <div class="fm-panel">
+          <div class="fm-slots" id="fm-slots"></div>
+          <div class="fm-list" id="fm-formations"></div>
+        </div>
+        <div class="hero-grid" id="hero-grid"></div>
+      </div>
+    </section>
+
+    <!-- ================= SUMMON ================= -->
+    <section id="screen-summon" class="screen">
+      <div class="scr-head">
+        <button class="back" data-nav="lobby">◀</button>
+        <div><h2>영웅 소환</h2><p>12차원의 영웅을 모집하세요</p></div>
+        <div class="head-res"><span>🎟 <b id="summon-tickets">0</b></span></div>
+      </div>
+      <div class="scr-body summon-body">
+        <div class="summon-banner">
+          <div class="sb-art" id="sb-art"></div>
+          <div class="sb-copy">
+            <div class="sb-tag">PICK UP</div>
+            <h3>12차원 연합 소집</h3>
+            <p>★1 ~ ★6 영웅 360종. 같은 별·만렙·+5 영웅 둘을 합성하면 상위 별 영웅으로 진화합니다.</p>
+          </div>
+        </div>
+        <div class="summon-panel">
+          <div class="sp-row">
+            <div class="sp-title">일반 소환<small>★1 ~ ★3 · 골드/일반 소환권</small></div>
+            <div class="sp-btns">
+              <button class="btn" data-summon="normal" data-count="1">1회<em>5,000🪙</em></button>
+              <button class="btn primary" data-summon="normal" data-count="10">10회<em>45,000🪙</em></button>
+            </div>
+          </div>
+          <div class="sp-row">
+            <div class="sp-title premium">고급 소환<small>★3 ~ ★5 · 루비/고급 소환권</small></div>
+            <div class="sp-btns">
+              <button class="btn" data-summon="premium" data-count="1">1회<em>300💎</em></button>
+              <button class="btn primary" data-summon="premium" data-count="10">10회<em>2,700💎</em></button>
+            </div>
+          </div>
+          <div class="sp-tickets">
+            <span>일반 소환권 <b id="ticket-normal">0</b></span>
+            <span>고급 소환권 <b id="ticket-premium">0</b></span>
+          </div>
+          <div class="sp-rate">★5 등장 확률 8% · 10회 소환 시 ★4 이상 1명 확정</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ENHANCE / FUSE ================= -->
+    <section id="screen-enhance" class="screen">
+      <div class="scr-head">
+        <button class="back" data-nav="lobby">◀</button>
+        <div><h2>강화 · 합성</h2><p>재료 영웅을 먹여 +5 강화, 만렙 +5 두 명을 합성해 별 등급 상승</p></div>
+        <div class="head-res"><span id="enh-mode">강화</span></div>
+      </div>
+      <div class="scr-body enhance-body">
+        <div class="enh-tabs">
+          <button class="tab on" data-enh="enhance">강화</button>
+          <button class="tab" data-enh="fuse">합성</button>
+        </div>
+        <div class="enh-main">
+          <div class="enh-detail" id="enh-detail"></div>
+          <div class="hero-grid enh-grid" id="enh-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CODEX ================= -->
+    <section id="screen-codex" class="screen">
+      <div class="scr-head">
+        <button class="back" data-nav="lobby">◀</button>
+        <div><h2>영웅 도감</h2><p id="codex-sub">12차원 360종</p></div>
+        <div class="head-res"><span id="codex-count">0 / 360</span></div>
+      </div>
+      <div class="faction-bar" id="faction-bar"></div>
+      <div class="scr-body codex-body"><div class="hero-grid codex-grid" id="codex-grid"></div></div>
+    </section>
+
+    <!-- ================= MISSIONS ================= -->
+    <section id="screen-missions" class="screen">
+      <div class="scr-head">
+        <button class="back" data-nav="lobby">◀</button>
+        <div><h2>미션 · 업적</h2><p>매일 초기화되는 일일 미션과 누적 업적</p></div>
+        <div class="head-res"><span id="mission-claimable">0</span></div>
+      </div>
+      <div class="scr-body mission-body">
+        <div class="enh-tabs">
+          <button class="tab on" data-mis="daily">일일 미션</button>
+          <button class="tab" data-mis="achieve">업적</button>
+        </div>
+        <div class="mission-list" id="mission-list"></div>
+      </div>
+    </section>
+
+    <!-- ================= BATTLE ================= -->
+    <section id="screen-battle" class="screen">
+      <canvas id="arena"></canvas>
+      <div id="battle-fx-layer"></div>
+
+      <div class="battle-top">
+        <button class="icon-btn" id="btn-battle-exit">✕</button>
+        <div class="bt-info">
+          <span id="battle-wave">WAVE 1/3</span>
+          <span id="battle-timer">180s</span>
+          <span id="battle-damage" class="dmg-total"></span>
+        </div>
+        <div class="bt-controls">
+          <button class="pill on" id="btn-auto">AUTO</button>
+          <button class="pill" id="btn-speed">1x</button>
+          <button class="pill" id="btn-pause">❚❚</button>
+        </div>
+      </div>
+
+      <div id="battle-enemy-bars"></div>
+
+      <div class="battle-bottom">
+        <div class="battle-left">
+          <div class="battle-party" id="battle-party"></div>
+          <div class="battle-tip">영웅을 탭하면 스킬을 예약할 수 있습니다</div>
+        </div>
+        <div class="battle-right">
+          <div id="battle-skills" class="battle-skills"></div>
+        </div>
+      </div>
+
+      <div id="battle-banner" class="battle-banner"></div>
+      <div id="battle-toast" class="battle-toast"></div>
+      <div id="cutin" class="cutin"></div>
+      <div id="battle-result" class="battle-result hidden"></div>
+    </section>
+  </main>
+
+  <!-- overlays -->
+  <div id="modal-root"></div>
+  <div id="gacha-root" class="gacha-root hidden"></div>
+  <div id="toast-root" class="toast-root"></div>
+  <div id="tutorial-root" class="tutorial-root hidden"></div>
+  <div id="fx-flash"></div>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/state.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/fx3d.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
