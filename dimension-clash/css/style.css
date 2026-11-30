@@ -383,9 +383,9 @@ h2,h3,h4,p{margin:0}
 .gcard{position:relative;border-radius:12px;padding:6px 4px;text-align:center;background:linear-gradient(180deg,rgba(50,34,96,.98),rgba(18,11,40,.98));border:1px solid rgba(150,130,255,.35);opacity:0;transform:translateY(14px) rotateY(90deg);animation:cardIn .5s ease forwards;overflow:hidden}
 @keyframes cardIn{to{opacity:1;transform:none}}
 .gcard.s4{border-color:rgba(176,108,255,.85);box-shadow:0 0 16px rgba(150,90,255,.35)}
-.gcard.s5,.gcard.s6{box-shadow:0 0 26px rgba(255,180,60,.55);border-color:rgba(255,200,90,.9)}
-.gcard.s5::before,.gcard.s6::before{content:'';position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,rgba(255,220,140,.5),transparent 40%);animation:spin 2.4s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
+.gcard.s5{background:linear-gradient(180deg,rgba(96,64,22,.98),rgba(38,24,10,.98));border-color:rgba(255,214,120,.95);box-shadow:0 0 26px rgba(255,180,60,.5),inset 0 0 34px rgba(255,190,80,.22)}
+.gcard.s6{background:linear-gradient(180deg,rgba(110,36,58,.98),rgba(44,10,22,.98));border-color:rgba(255,120,150,.95);box-shadow:0 0 30px rgba(255,80,120,.55),inset 0 0 34px rgba(255,120,150,.22)}
+.gcard.s5 .gstar,.gcard.s6 .gstar{color:#ffe6a1;text-shadow:0 0 10px rgba(255,200,90,.8)}
 .gcard img{position:relative;height:86px;width:auto;object-fit:contain;filter:drop-shadow(0 0 10px rgba(150,120,255,.6));z-index:1}
 .gcard .gname{position:relative;font-size:.62em;font-weight:700;z-index:1}
 .gcard .gstar{position:relative;font-size:.56em;color:var(--gold);z-index:1;letter-spacing:-1px}
@@ -464,8 +464,15 @@ h2,h3,h4,p{margin:0}
 @media (min-width:1100px){
   body{font-size:16px}
   .hero-grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
-  .hero-card .hc-art{height:78px}
-  .hero-card .hc-art img{height:90px}
+  .hero-card .hc-art{height:84px}
+  .hero-card .hc-art img{height:102px;transform:translateY(12px)}
+  .gacha-grid{width:min(1000px,92%);gap:10px}
+  .gcard{padding:8px 6px}
+  .gcard img{height:120px}
+  .gacha-title{font-size:1.5em}
+  .gcard .gname{font-size:.72em}
+  .gcard .gstar{font-size:.66em}
+  .gacha-actions .btn{padding:11px 26px;font-size:1em}
 }
 @media (orientation:portrait) and (max-height:900px){
   #app::after{content:'가로 화면에서 더 쾌적하게 플레이할 수 있어요';position:fixed;left:0;right:0;bottom:0;padding:4px;text-align:center;font-size:10px;color:#8f83bb;background:rgba(0,0,0,.5);pointer-events:none;z-index:99}
