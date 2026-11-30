@@ -1,5 +1,5 @@
 /* Dimension Clash — offline cache (bump CACHE to publish an update) */
-const CACHE = 'dimension-clash-v3';
+const CACHE = 'dimension-clash-v4';
 const CORE = [
   './',
   'index.html',
