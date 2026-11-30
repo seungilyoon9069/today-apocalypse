@@ -4,7 +4,8 @@
     "attack_speed_unit": "APS (attacks per second)",
     "move_speed_unit": "px/s",
     "special_zombie": "특급 좀비(재앙급): hp 15000 / atk 92-118 / aps 0.95 / range 135px / speed 155 / armor 20% (받는 피해 -20%), 체력 50% 이하에서 격노 (atk×1.4, aps×1.35, speed×1.3)",
-    "balance_2026_12_01": "보스 hp 4,500~6,500 (특급 15,000 은 그대로) · 정예 atk +20% · 근접 무기 atk +25%"
+    "balance_2026_12_01": "보스 hp 4,500~6,500 (특급 15,000 은 그대로) · 정예 atk +20% · 근접 무기 atk +25%",
+    "new_32species_2026_12_01": "신규 좀비 15종(일반 10 · 정예 5)과 보스 2종(크림슨 타이탄 6,200 / 아포칼립스 메카 로드 6,400) 추가. 정예 공격력은 +20% 적용 전 값."
   },
   "grade_drop_weights": {
     "normal": {
@@ -163,6 +164,106 @@
         "range_px": 35,
         "move_speed": 165,
         "weapon_drop_pct": 2.5
+      },
+      {
+        "id": "m22_bus_driver",
+        "name": "버스 기사 좀비",
+        "hp": 115,
+        "atk": 12,
+        "aps": 1.0,
+        "range_px": 55,
+        "move_speed": 95,
+        "weapon_drop_pct": 5.5
+      },
+      {
+        "id": "m23_parcel_courier",
+        "name": "택배 기사 좀비",
+        "hp": 100,
+        "atk": 13,
+        "aps": 1.15,
+        "range_px": 55,
+        "move_speed": 135,
+        "weapon_drop_pct": 6.0
+      },
+      {
+        "id": "m24_barista",
+        "name": "바리스타 좀비",
+        "hp": 85,
+        "atk": 11,
+        "aps": 1.2,
+        "range_px": 50,
+        "move_speed": 105,
+        "weapon_drop_pct": 5.0
+      },
+      {
+        "id": "m25_fisherman",
+        "name": "낚시꾼 좀비",
+        "hp": 120,
+        "atk": 14,
+        "aps": 0.95,
+        "range_px": 70,
+        "move_speed": 80,
+        "weapon_drop_pct": 6.0
+      },
+      {
+        "id": "m26_construction",
+        "name": "건설 노동자 좀비",
+        "hp": 135,
+        "atk": 14,
+        "aps": 0.9,
+        "range_px": 60,
+        "move_speed": 80,
+        "weapon_drop_pct": 6.5
+      },
+      {
+        "id": "m27_gas_soldier",
+        "name": "방독면 병사 좀비",
+        "hp": 110,
+        "atk": 12,
+        "aps": 1.1,
+        "range_px": 70,
+        "move_speed": 95,
+        "weapon_drop_pct": 6.0
+      },
+      {
+        "id": "m28_postman",
+        "name": "우체부 좀비",
+        "hp": 95,
+        "atk": 11,
+        "aps": 1.15,
+        "range_px": 50,
+        "move_speed": 110,
+        "weapon_drop_pct": 5.0
+      },
+      {
+        "id": "m29_mechanic",
+        "name": "정비공 좀비",
+        "hp": 105,
+        "atk": 13,
+        "aps": 1.05,
+        "range_px": 60,
+        "move_speed": 100,
+        "weapon_drop_pct": 5.5
+      },
+      {
+        "id": "m30_farmhand",
+        "name": "농부 좀비",
+        "hp": 125,
+        "atk": 14,
+        "aps": 0.95,
+        "range_px": 65,
+        "move_speed": 85,
+        "weapon_drop_pct": 6.0
+      },
+      {
+        "id": "m31_bartender",
+        "name": "바텐더 좀비",
+        "hp": 90,
+        "atk": 12,
+        "aps": 1.25,
+        "range_px": 55,
+        "move_speed": 100,
+        "weapon_drop_pct": 5.0
       }
     ],
     "elite": [
@@ -295,6 +396,56 @@
         "range_px": 65,
         "move_speed": 170,
         "weapon_drop_pct": 15.0
+      },
+      {
+        "id": "m32_elite_swat",
+        "name": "SWAT 요원 좀비",
+        "hp": 520,
+        "atk": 27,
+        "aps": 1.0,
+        "range_px": 75,
+        "move_speed": 90,
+        "weapon_drop_pct": 16.0
+      },
+      {
+        "id": "m33_elite_lab_subject",
+        "name": "실험체 좀비",
+        "hp": 480,
+        "atk": 24,
+        "aps": 1.1,
+        "range_px": 65,
+        "move_speed": 105,
+        "weapon_drop_pct": 15.5
+      },
+      {
+        "id": "m34_elite_rampage_chef",
+        "name": "폭주 셰프 좀비",
+        "hp": 450,
+        "atk": 28,
+        "aps": 0.95,
+        "range_px": 70,
+        "move_speed": 95,
+        "weapon_drop_pct": 15.0
+      },
+      {
+        "id": "m35_elite_miner",
+        "name": "광부 좀비",
+        "hp": 540,
+        "atk": 26,
+        "aps": 0.85,
+        "range_px": 75,
+        "move_speed": 85,
+        "weapon_drop_pct": 15.0
+      },
+      {
+        "id": "m36_elite_sapper",
+        "name": "폭파병 좀비",
+        "hp": 470,
+        "atk": 24,
+        "aps": 1.05,
+        "range_px": 80,
+        "move_speed": 90,
+        "weapon_drop_pct": 15.5
       }
     ],
     "boss": [
@@ -347,6 +498,26 @@
         "range_px": 95,
         "move_speed": 125,
         "weapon_drop_pct": 60.0
+      },
+      {
+        "id": "m37_boss_crimson_titan",
+        "name": "크림슨 타이탄",
+        "hp": 6200,
+        "atk": 56,
+        "aps": 0.8,
+        "range_px": 100,
+        "move_speed": 80,
+        "weapon_drop_pct": 65.0
+      },
+      {
+        "id": "m38_boss_mech_lord",
+        "name": "아포칼립스 메카 로드",
+        "hp": 6400,
+        "atk": 61,
+        "aps": 0.75,
+        "range_px": 150,
+        "move_speed": 70,
+        "weapon_drop_pct": 70.0
       }
     ]
   },

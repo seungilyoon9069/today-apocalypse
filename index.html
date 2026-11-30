@@ -15716,8 +15716,8 @@
 
       function seaUnderScene() {
         const S = new THREE.Scene(), U = { scene: S, fishes: [], trash: [] };
-        S.background = fsSkyTex('#2a90a2', '#062430'); S.fog = new THREE.FogExp2(0x0e5566, 0.034);
-        S.add(new THREE.AmbientLight(0x8fd8e0, 1.05));
+        S.background = fsSkyTex('#1d7f92', '#03141c'); S.fog = new THREE.FogExp2(0x08394a, 0.030);
+        S.add(new THREE.AmbientLight(0x7fc8d4, 0.95));
         const dl = new THREE.DirectionalLight(0xd8ffff, 1.35); dl.position.set(14, 40, 12); S.add(dl);
         // 수면(아래에서 본 물결)
         const sg = new THREE.PlaneGeometry(240, 150, 60, 36); sg.rotateX(Math.PI / 2);
@@ -15738,7 +15738,7 @@
           const pts = [...Array(30)].map(() => [Math.random() * 256, Math.random() * 256]);
           for (let i = 0; i < 256; i += 4) for (let j = 0; j < 256; j += 4) { let d1 = 1e9, d2 = 1e9; pts.forEach(([px, py]) => { for (const ox of [-256, 0, 256]) for (const oy of [-256, 0, 256]) { const d = Math.hypot(i - px - ox, j - py - oy); if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d; } }); const v = Math.max(0, 1 - (d2 - d1) / 7); if (v > 0) { x.fillStyle = 'rgba(190,255,255,' + (v * 0.5).toFixed(2) + ')'; x.fillRect(i, j, 4, 4); } }
           const ct = new THREE.CanvasTexture(c); ct.wrapS = ct.wrapT = THREE.RepeatWrapping; ct.repeat.set(12, 7); U.caus = ct;
-          const cp = new THREE.Mesh(new THREE.PlaneGeometry(300, 180), new THREE.MeshBasicMaterial({ map: ct, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
+          const cp = new THREE.Mesh(new THREE.PlaneGeometry(300, 180), new THREE.MeshBasicMaterial({ map: ct, transparent: true, opacity: 0.36, blending: THREE.AdditiveBlending, depthWrite: false }));
           cp.rotation.x = -Math.PI / 2; cp.position.y = -13.6; S.add(cp); }
         // 바위 · 산호
         const rockM = fsMat('#4a5a60', { flatShading: false }), rockM2 = fsMat('#6a6a60');
@@ -16176,7 +16176,7 @@
       };
 
       const _fsUnderStep = fsUnderStep;
-      fsUnderStep = function (dt) { const r = _fsUnderStep(dt); if (FS.seaOn && FS.under && FS.under.fog && FS.camT) FS.under.fog.density = 0.022 + Math.min(0.018, -FS.camT.y * 0.0012); return r; };
+      fsUnderStep = function (dt) { const r = _fsUnderStep(dt); if (FS.seaOn && FS.under && FS.under.fog && FS.camT) FS.under.fog.density = 0.026 + Math.min(0.02, -FS.camT.y * 0.0014); return r; };
 
       // ---------- 10) 거점 버튼 → 낚시 지도 ----------
       const _apocClick = apocClick;
