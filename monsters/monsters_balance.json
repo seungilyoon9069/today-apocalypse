@@ -1,0 +1,408 @@
+{
+  "balance_notes": {
+    "range_unit": "px (player melee 50-90px, gun 260-650px, barricade aggro 250px)",
+    "attack_speed_unit": "APS (attacks per second)",
+    "move_speed_unit": "px/s",
+    "special_zombie": "특급 좀비(재앙급): hp 15000 / atk 92-118 / aps 0.95 / range 135px / speed 155 / armor 20% (받는 피해 -20%), 체력 50% 이하에서 격노 (atk×1.4, aps×1.35, speed×1.3)"
+  },
+  "grade_drop_weights": {
+    "normal": {
+      "C": 72.5,
+      "B": 13.5,
+      "A": 7.5,
+      "S": 4.0,
+      "SS": 2.0,
+      "SSS": 0.5
+    },
+    "elite": {
+      "C": 55.0,
+      "B": 20.0,
+      "A": 12.0,
+      "S": 7.5,
+      "SS": 4.0,
+      "SSS": 1.5
+    },
+    "boss": {
+      "C": 0.0,
+      "B": 35.0,
+      "A": 30.0,
+      "S": 20.0,
+      "SS": 11.0,
+      "SSS": 4.0
+    }
+  },
+  "monsters": {
+    "normal": [
+      {
+        "id": "crawler",
+        "name": "기어오는 좀비",
+        "hp": 45,
+        "atk": 8,
+        "aps": 0.9,
+        "range_px": 40,
+        "move_speed": 55,
+        "weapon_drop_pct": 3.0
+      },
+      {
+        "id": "crow",
+        "name": "감염된 까마귀",
+        "hp": 40,
+        "atk": 7,
+        "aps": 1.3,
+        "range_px": 45,
+        "move_speed": 160,
+        "weapon_drop_pct": 3.0
+      },
+      {
+        "id": "walker",
+        "name": "일반 좀비 (워커)",
+        "hp": 85,
+        "atk": 11,
+        "aps": 0.9,
+        "range_px": 50,
+        "move_speed": 85,
+        "weapon_drop_pct": 5.0
+      },
+      {
+        "id": "m01_office_worker",
+        "name": "직장인 좀비",
+        "hp": 80,
+        "atk": 10,
+        "aps": 1.0,
+        "range_px": 50,
+        "move_speed": 90,
+        "weapon_drop_pct": 4.5
+      },
+      {
+        "id": "m02_student",
+        "name": "학생 좀비",
+        "hp": 65,
+        "atk": 9,
+        "aps": 1.2,
+        "range_px": 45,
+        "move_speed": 115,
+        "weapon_drop_pct": 4.0
+      },
+      {
+        "id": "m03_delivery_rider",
+        "name": "배달 라이더 좀비",
+        "hp": 95,
+        "atk": 12,
+        "aps": 1.1,
+        "range_px": 60,
+        "move_speed": 145,
+        "weapon_drop_pct": 5.5
+      },
+      {
+        "id": "m04_nurse",
+        "name": "간호사 좀비",
+        "hp": 75,
+        "atk": 10,
+        "aps": 1.1,
+        "range_px": 50,
+        "move_speed": 100,
+        "weapon_drop_pct": 4.5
+      },
+      {
+        "id": "m05_doctor",
+        "name": "의사 좀비",
+        "hp": 85,
+        "atk": 11,
+        "aps": 1.0,
+        "range_px": 50,
+        "move_speed": 95,
+        "weapon_drop_pct": 5.0
+      },
+      {
+        "id": "m06_chef",
+        "name": "주방장 좀비",
+        "hp": 100,
+        "atk": 15,
+        "aps": 0.9,
+        "range_px": 55,
+        "move_speed": 85,
+        "weapon_drop_pct": 5.5
+      },
+      {
+        "id": "m07_janitor",
+        "name": "미화원 좀비",
+        "hp": 95,
+        "atk": 12,
+        "aps": 0.9,
+        "range_px": 65,
+        "move_speed": 85,
+        "weapon_drop_pct": 5.0
+      },
+      {
+        "id": "m08_security_guard",
+        "name": "경비원 좀비",
+        "hp": 120,
+        "atk": 13,
+        "aps": 0.9,
+        "range_px": 55,
+        "move_speed": 85,
+        "weapon_drop_pct": 6.0
+      },
+      {
+        "id": "m09_hiker",
+        "name": "등산객 좀비",
+        "hp": 110,
+        "atk": 13,
+        "aps": 1.0,
+        "range_px": 60,
+        "move_speed": 105,
+        "weapon_drop_pct": 5.5
+      },
+      {
+        "id": "m10_infected_rat",
+        "name": "감염된 쥐",
+        "hp": 35,
+        "atk": 6,
+        "aps": 1.5,
+        "range_px": 35,
+        "move_speed": 165,
+        "weapon_drop_pct": 2.5
+      }
+    ],
+    "elite": [
+      {
+        "id": "worker",
+        "name": "안전모 작업복 좀비",
+        "hp": 210,
+        "atk": 18,
+        "aps": 0.85,
+        "range_px": 60,
+        "move_speed": 90,
+        "weapon_drop_pct": 10.0
+      },
+      {
+        "id": "runner",
+        "name": "돌진형 좀비 (러너)",
+        "hp": 150,
+        "atk": 16,
+        "aps": 1.35,
+        "range_px": 55,
+        "move_speed": 185,
+        "weapon_drop_pct": 12.0
+      },
+      {
+        "id": "hazmat",
+        "name": "방호복 좀비",
+        "hp": 240,
+        "atk": 19,
+        "aps": 0.9,
+        "range_px": 65,
+        "move_speed": 85,
+        "weapon_drop_pct": 15.0
+      },
+      {
+        "id": "dog",
+        "name": "감염된 들개",
+        "hp": 130,
+        "atk": 17,
+        "aps": 1.4,
+        "range_px": 50,
+        "move_speed": 200,
+        "weapon_drop_pct": 10.0
+      },
+      {
+        "id": "bat",
+        "name": "감염된 박쥐",
+        "hp": 110,
+        "atk": 14,
+        "aps": 1.4,
+        "range_px": 50,
+        "move_speed": 175,
+        "weapon_drop_pct": 10.0
+      },
+      {
+        "id": "spitter",
+        "name": "독액 발사 좀비 (스피터)",
+        "hp": 140,
+        "atk": 15,
+        "aps": 0.8,
+        "range_px": 280,
+        "move_speed": 90,
+        "weapon_drop_pct": 13.0
+      },
+      {
+        "id": "slime",
+        "name": "변이 점액체 (슬라임)",
+        "hp": 220,
+        "atk": 16,
+        "aps": 0.9,
+        "range_px": 55,
+        "move_speed": 70,
+        "weapon_drop_pct": 12.0
+      },
+      {
+        "id": "m11_riot_police",
+        "name": "진압 경찰 좀비",
+        "hp": 340,
+        "atk": 22,
+        "aps": 0.85,
+        "range_px": 65,
+        "move_speed": 95,
+        "weapon_drop_pct": 15.0
+      },
+      {
+        "id": "m12_firefighter",
+        "name": "소방관 좀비",
+        "hp": 310,
+        "atk": 26,
+        "aps": 0.85,
+        "range_px": 75,
+        "move_speed": 100,
+        "weapon_drop_pct": 15.0
+      },
+      {
+        "id": "m13_soldier",
+        "name": "특수부대 군인 좀비",
+        "hp": 290,
+        "atk": 24,
+        "aps": 1.1,
+        "range_px": 70,
+        "move_speed": 125,
+        "weapon_drop_pct": 16.0
+      },
+      {
+        "id": "m14_athlete",
+        "name": "운동선수 좀비",
+        "hp": 230,
+        "atk": 21,
+        "aps": 1.3,
+        "range_px": 60,
+        "move_speed": 190,
+        "weapon_drop_pct": 13.0
+      },
+      {
+        "id": "m15_welder",
+        "name": "용접공 좀비",
+        "hp": 280,
+        "atk": 25,
+        "aps": 0.9,
+        "range_px": 70,
+        "move_speed": 95,
+        "weapon_drop_pct": 14.0
+      },
+      {
+        "id": "m16_infected_boar",
+        "name": "감염된 멧돼지",
+        "hp": 380,
+        "atk": 28,
+        "aps": 0.95,
+        "range_px": 65,
+        "move_speed": 170,
+        "weapon_drop_pct": 15.0
+      }
+    ],
+    "boss": [
+      {
+        "id": "brute",
+        "name": "거대 변이체 (브루트)",
+        "hp": 1500,
+        "atk": 38,
+        "aps": 0.75,
+        "range_px": 85,
+        "move_speed": 85,
+        "weapon_drop_pct": 40.0
+      },
+      {
+        "id": "m17_boss_riot_juggernaut",
+        "name": "중장갑 진압대장",
+        "hp": 2200,
+        "atk": 45,
+        "aps": 0.7,
+        "range_px": 90,
+        "move_speed": 75,
+        "weapon_drop_pct": 50.0
+      },
+      {
+        "id": "m18_boss_hospital_mutant",
+        "name": "병원 실험체 변이",
+        "hp": 1800,
+        "atk": 42,
+        "aps": 0.95,
+        "range_px": 100,
+        "move_speed": 105,
+        "weapon_drop_pct": 50.0
+      },
+      {
+        "id": "m19_boss_hazmat_tank",
+        "name": "생화학 탱크 보스",
+        "hp": 2000,
+        "atk": 36,
+        "aps": 0.8,
+        "range_px": 140,
+        "move_speed": 70,
+        "weapon_drop_pct": 55.0
+      },
+      {
+        "id": "m20_boss_bear",
+        "name": "감염된 반달가슴곰",
+        "hp": 2400,
+        "atk": 55,
+        "aps": 0.8,
+        "range_px": 95,
+        "move_speed": 125,
+        "weapon_drop_pct": 60.0
+      }
+    ]
+  },
+  "weapon_pool_within_grade": {
+    "C": {
+      "equal_pct": 20.0,
+      "items": [
+        "17_tactical_flashlight",
+        "08_frying_pan",
+        "07_golf_club",
+        "16_hockey_stick",
+        "01_wooden_plank"
+      ]
+    },
+    "B": {
+      "equal_pct": 16.67,
+      "items": [
+        "05_kitchen_knife",
+        "09_hammer",
+        "02_aluminum_bat",
+        "13_shovel",
+        "18_steel_pipe",
+        "04_pipe_wrench"
+      ]
+    },
+    "A": {
+      "equal_pct": 16.67,
+      "items": [
+        "11_police_baton",
+        "03_crowbar",
+        "19_fire_extinguisher",
+        "10_machete",
+        "12_bolt_cutter",
+        "15_pickaxe"
+      ]
+    },
+    "S": {
+      "equal_pct": 25.0,
+      "items": [
+        "01_pistol",
+        "04_revolver",
+        "06_fire_axe",
+        "20_sledgehammer"
+      ]
+    },
+    "SS": {
+      "weights_pct": {
+        "14_chainsaw": 40.0,
+        "05_smg": 30.0,
+        "02_shotgun": 30.0
+      }
+    },
+    "SSS": {
+      "weights_pct": {
+        "03_rifle": 60.0,
+        "06_sniper": 40.0
+      }
+    }
+  }
+}
