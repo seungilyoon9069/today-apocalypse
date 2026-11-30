@@ -502,7 +502,7 @@
       {
         "id": "m37_boss_crimson_titan",
         "name": "크림슨 타이탄",
-        "hp": 14900,
+        "hp": 6200,
         "atk": 56,
         "aps": 0.8,
         "range_px": 100,
@@ -512,7 +512,7 @@
       {
         "id": "m38_boss_mech_lord",
         "name": "아포칼립스 메카 로드",
-        "hp": 15400,
+        "hp": 6400,
         "atk": 61,
         "aps": 0.75,
         "range_px": 150,

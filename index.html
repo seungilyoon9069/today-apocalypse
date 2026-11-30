@@ -3211,8 +3211,8 @@
        "id": "m37_boss_crimson_titan",
        "name": "크림슨 타이탄",
        "tier": "boss",
-       "hp": 6500,
-       "baseHp": 6500,
+       "hp": 6200,
+       "baseHp": 6200,
        "atkMin": 50,
        "atkMax": 62,
        "aps": 0.8,
@@ -3230,8 +3230,8 @@
        "id": "m38_boss_mech_lord",
        "name": "아포칼립스 메카 로드",
        "tier": "boss",
-       "hp": 6500,
-       "baseHp": 6500,
+       "hp": 6400,
+       "baseHp": 6400,
        "atkMin": 54,
        "atkMax": 68,
        "aps": 0.75,
@@ -3955,7 +3955,7 @@
       mags[w.id]--; return true;
     }                            // 보유 코인 (상점·자판기 결제용)
     // 몬스터 등급별 코인 드랍량 (최소~최대)
-    const COIN_DROP = { normal: [2, 6], elite: [12, 24], boss: [70, 130] };
+    const COIN_DROP = { normal: [2, 6], elite: [12, 24], boss: [] };
     const goldOf = (d) => { const r = COIN_DROP[d.tier] || COIN_DROP.normal; return Math.round((r[0] + Math.floor(Math.random() * (r[1] - r[0] + 1))) * (1 + DXM.gold)); };
     let stash = { material: [], tool: [], consumable: [] };   // 칸마다 { id, n }
     let packs = [], pack = null;             // 가진 배낭 id 목록 / 착용 중인 배낭
@@ -4078,7 +4078,7 @@
     const wMul = (w) => w ? (1 + STAR_W * (STARS.w[kOf(w)] || 0)) * (STARS.aw[kOf(w)] ? AWK_MUL : 1) * enhMul(STARS.e[kOf(w)] || 0) : 1;
     function enhDrop(tier, mul) {                    // 강화 재료 드랍 (사냥·던전 등 공통) → 얻은 목록
       const k = mul || 1, out = [], add = (id, n) => { if (n > 0 && addStash(id, n) < n) out.push(ITEMS[id].icon + ' ' + ITEMS[id].name + ' ×' + n); };
-      const T = { normal: [0.22, 0.04, 0.004, 0.002], elite: [0.6, 0.2, 0.03, 0.01], boss: [1, 0.8, 0.4, 0.12] }[tier] || [0.22, 0.04, 0.004, 0.002];
+      const T = { normal: [0.22, 0.04, 0.004, 0.002], elite: [0.6, 0.2, 0.03, 0.01], boss: [] }[tier] || [0.22, 0.04, 0.004, 0.002];
       if (Math.random() < T[0] * k) add('modparts', 1 + Math.floor(Math.random() * (tier === 'boss' ? 6 : 3)));
       if (Math.random() < T[1] * k) add('gear', 1 + (tier === 'boss' ? Math.floor(Math.random() * 3) : 0));
       if (Math.random() < T[2] * k) add('titanium', 1);
@@ -8643,8 +8643,8 @@
     // 던전 선택 → 방 소탕 → 문 열림 → 다음 방 → 보스 방 → 결과(랭크). 조작: ←↑↓→ 이동 · X 공격 · C 점프 · Z 백스텝 · A/S/D 스킬 · 1 회복약
     const DG_AREAS = [
       { id: 'st', name: '별내역 광장', addr: '경기 남양주시 별내동 · 경춘선/8호선 별내역 앞', lv: 1, hp: 1, atk: 1, bg: 'station', pool: ['m01_office_worker', 'm02_student', 'm03_delivery_rider', 'm08_security_guard', 'm22_bus_driver', 'm28_postman'], elite: ['worker'], boss: [['m37_boss_crimson_titan', '크림슨 타이탄'], ['m11_riot_police', '역무실 반장 좀비']], rooms: 4, pin: [600, 420], desc: '출퇴근하던 사람들이 그대로 좀비가 된 역 앞 광장. 처음 오는 생존자에게 알맞아요.' },
-      { id: 'cafe', name: '별내 카페거리', addr: '경기 남양주시 별내동 · 카페거리', lv: 6, hp: 1.5, atk: 1.3, bg: 'cafe', pool: ['m06_chef', 'm02_student', 'm01_office_worker', 'm07_janitor', 'm04_nurse', 'm24_barista', 'm31_bartender'], elite: ['m14_athlete'], boss: ['m14_athlete', '미친 바리스타'], rooms: 4, pin: [330, 330], desc: '주말마다 북적이던 카페거리. 빠른 좀비가 섞여 있어요.' },
-      { id: 'apt', name: '별빛마을 아파트 단지', addr: '경기 남양주시 별내동 · 아파트 단지', lv: 12, hp: 2.2, atk: 1.7, bg: 'apt', pool: ['m02_student', 'm03_delivery_rider', 'm07_janitor', 'm08_security_guard', 'm05_doctor', 'm23_parcel_courier', 'm29_mechanic'], elite: ['m12_firefighter', 'worker', 'm34_elite_rampage_chef'], boss: ['m18_boss_hospital_mutant', '단지의 실험체'], rooms: 5, pin: [470, 230], desc: '봉쇄된 아파트 단지. 놀이터와 주차장에 좀비가 가득해요.' },
+      { id: 'cafe', name: '별내 카페거리', addr: '경기 남양주시 별내동 · 카페거리', lv: 6, hp: 1.5, atk: 1.3, bg: 'cafe', pool: ['m06_chef', 'm02_student', 'm01_office_worker', 'm07_janitor', 'm04_nurse', 'm24_barista', 'm31_bartender'], elite: ['m14_athlete'], boss: [['m14_athlete', '미친 바리스타']], rooms: 4, pin: [330, 330], desc: '주말마다 북적이던 카페거리. 빠른 좀비가 섞여 있어요.' },
+      { id: 'apt', name: '별빛마을 아파트 단지', addr: '경기 남양주시 별내동 · 아파트 단지', lv: 12, hp: 2.2, atk: 1.7, bg: 'apt', pool: ['m02_student', 'm03_delivery_rider', 'm07_janitor', 'm08_security_guard', 'm05_doctor', 'm23_parcel_courier', 'm29_mechanic'], elite: ['m12_firefighter', 'worker', 'm34_elite_rampage_chef'], boss: [['m18_boss_hospital_mutant', '단지의 실험체']], rooms: 5, pin: [470, 230], desc: '봉쇄된 아파트 단지. 놀이터와 주차장에 좀비가 가득해요.' },
       { id: 'sub', name: '별내별가람역 승강장', addr: '경기 남양주시 별내동 · 4호선 별내별가람역 지하', lv: 20, hp: 3.2, atk: 2.2, bg: 'subway', pool: ['worker', 'hazmat', 'm07_janitor', 'm01_office_worker', 'm27_gas_soldier', 'm26_construction'], elite: ['m13_soldier', 'm11_riot_police', 'm15_welder', 'm32_elite_swat', 'm36_elite_sapper', 'm33_elite_lab_subject'], boss: [['m37_boss_crimson_titan', '크림슨 타이탄'], ['m19_boss_hazmat_tank', '오염된 기관사']], rooms: 5, pin: [640, 120], desc: '불이 깜빡이는 지하 승강장. 방호복 좀비와 군인 좀비가 지키고 있어요.' },
       { id: 'mt', name: '불암산 등산로', addr: '서울 노원구·경기 남양주시 경계 · 불암산', lv: 30, hp: 4.5, atk: 2.9, bg: 'mountain', pool: ['m09_hiker', 'm10_infected_rat', 'm09_hiker', 'm14_athlete', 'm25_fisherman', 'm30_farmhand'], elite: ['m16_infected_boar', 'm35_elite_miner'], boss: [['m38_boss_mech_lord', '아포칼립스 메카 로드'], ['m20_boss_bear', '불암산의 주인']], rooms: 6, pin: [160, 470], desc: '화강암 바위산. 감염된 산짐승이 들끓고 정상 근처에 거대한 곰이 살아요.' },
     ];
@@ -8923,7 +8923,7 @@
       h += '<div style="position:absolute;left:16px;top:14px;font-size:22px;font-weight:900;text-shadow:0 2px 4px #000">☣ 데드존 · 별내 지역</div><button data-dg="exit" style="position:absolute;left:16px;bottom:16px;padding:10px 16px;border-radius:10px;border:1px solid #777;background:#2a2c34;color:#fff;font-weight:800">🏠 마을로 돌아가기</button></div>';
       const lk = DG.area >= open;
       h += '<div class="info"><div class="ad">📍 ' + A.addr + '</div><h2>' + A.name + '</h2><div class="rq"><span>권장 Lv.' + A.lv + '</span><span>방 ' + A.rooms + '개 + 보스</span><span>내 Lv.' + STATS.level + '</span></div><div style="font-size:14px;color:#ddd">' + A.desc + '</div>';
-      h += '' + dgJobHtml() + '<div style="font-size:13px;color:#b9aedc">출현 좀비</div><div class="mons">' + A.pool.concat(A.elite).filter((v, i, a) => a.indexOf(v) === i).map((id) => '<img src="monsters/' + id + '_idle_1.png" title="' + ((MONSTERS.find((d) => d.id === id) || {}).name || '') + '">').join('') + '<img src="monsters/' + A.boss[0] + '_idle_1.png" style="border:2px solid #ff4a4a" title="보스: ' + A.boss.map((b) => b[1]).join(' · ') + '"></div>';
+      h += '' + dgJobHtml() + '<div style="font-size:13px;color:#b9aedc">출현 좀비</div><div class="mons">' + A.pool.concat(A.elite).filter((v, i, a) => a.indexOf(v) === i).map((id) => '<img src="monsters/' + id + '_idle_1.png" title="' + ((MONSTERS.find((d) => d.id === id) || {}).name || '') + '">').join('') + '<img src="monsters/' + (Array.isArray(A.boss[0]) ? A.boss[0][0] : A.boss[0]) + '_idle_1.png" style="border:2px solid #ff4a4a" title="보스: ' + A.boss.map((b) => b[1]).join(' · ') + '"></div>';
       h += '<div style="font-size:13px;color:#ff9b9b">👑 보스: ' + A.boss.map((b) => b[1]).join(' · ') + '</div><div style="font-size:13px;color:#b9aedc">난이도</div><div class="md">' + DG_MODE.map((m, i) => '<button data-md="' + i + '" class="' + (DG.mode === i ? 'on' : '') + '"' + (i > 0 && !(best[i - 1]) ? ' disabled title="' + DG_MODE[i - 1][0] + ' 난이도를 먼저 깨세요"' : '') + ' style="color:' + m[4] + '">' + m[0] + '<br><small style="font-size:11px;color:#bbb">체력×' + m[1] + ' · 보상×' + m[3] + '</small></button>').join('') + '</div>';
       h += '<div style="font-size:13px;color:#aaa">최고 기록: ' + (DG_MODE.map((m, i) => best[i] ? m[0] + ' ' + best[i].rank + ' (' + mmss(best[i].t * 1000) + ')' : '').filter(Boolean).join(' · ') || '없음') + '</div>';
       h += '<button class="go" data-dg="start"' + (lk || STATS.hp < STATS.maxHp * 0.2 ? ' disabled' : '') + '>' + (lk ? '🔒 앞 지역을 깨면 열려요' : STATS.hp < STATS.maxHp * 0.2 ? '체력이 너무 낮아요' : '⚔ 던전 입장') + '</button><div style="font-size:12px;color:#999;line-height:1.6">조작: ←↑↓→ 이동 · X 공격 · C 점프 · Z 백스텝 · A/S/D 스킬 · 1 회복약<br>마우스로도 바닥 클릭 이동 · 좀비 클릭 공격 · 아래 스킬 버튼 클릭이 돼요.</div></div></div>';
@@ -9277,8 +9277,8 @@
       DG.world.style.transform = 'scale(' + k + ') translate(' + (-DG.cam + sx) + 'px,' + (-DG.oy + sy) + 'px)';
       if (!DG.far || !DG.far.isConnected) DG.far = document.getElementById('dgFar'); if (DG.far) DG.far.style.transform = 'translateX(' + (DG.cam * 0.6).toFixed(1) + 'px)';   // 먼 배경은 느리게 (깊이감)
       const F = htCharFrames(), sc = dgSc(p.z), size = 175 * sc, py = dgY(p.z);
-      const list = p.kk > 0 && F.walk && F.walk.length > 1 ? [F.walk[1]] : p.st === 'attack' ? F.attack : p.st === 'walk' ? F.walk : (p.st === 'jump' && !F.pose && frames.jump) ? frames.jump : F.idle, idx = p.st === 'attack' ? (list.length < 2 ? 0 : (1 - Math.max(0, p.act) / (p.actMax || 0.3)) < 0.3 ? 0 : list.length - 1) : Math.floor(p.t * (p.st === 'walk' ? 9 : 2)) % list.length;
-      if (p.img.getAttribute('src') !== list[idx]) p.img.src = list[idx];
+      const list = p.kk > 0 && F.walk && F.walk.length > 1 ? [F.walk[1]] : p.st === 'attack' ? F.attack : p.st === 'walk' ? F.walk : (p.st === 'jump' && !F.pose && frames.jump) ? frames.jump : F.idle, idx = p.st === 'attack' ? (list.length < 2 ? 0 : (1 - Math.max(0, p.act) / (p.actMax || 0.3)) < 0.3 ? 0 : list.length - 1) : ((Math.floor(Math.max(0, p.t) * (p.st === 'walk' ? 9 : 2)) % list.length) + list.length) % list.length;
+      if (list && list.length && list[idx] && p.img.getAttribute('src') !== list[idx]) p.img.src = list[idx];
       p.el.style.left = (p.x - size / 2) + 'px'; p.el.style.top = (py - size - p.h - (p.st === 'walk' ? Math.abs(Math.sin(p.t * 11)) * 5 : 0)) + 'px'; p.el.style.width = size + 'px'; p.el.style.height = size + 'px'; p.el.style.zIndex = Math.round(10 + p.z * 1000) + 1;
       const sqy = 1 + p.sq + (p.h > 0 ? Math.min(0.08, Math.abs(p.vh) / 9000) : 0), sqx = 1 - (sqy - 1) * 0.6, lean0 = p.bs > 0 ? -10 : p.dash > 0 ? 12 : (p.st === 'walk' ? Math.max(-6, Math.min(6, p.vx / 60)) * p.dir : 0);
       const ap = p.st === 'attack' ? Math.max(0, Math.min(1, 1 - p.act / (p.actMax || 0.3))) : -1, ez = (t) => t * t * (3 - 2 * t), wr = !!(curWeapon() && curWeapon().ranged);
