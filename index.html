@@ -1120,6 +1120,35 @@
        (844x390 에서 #statp 가 9px 넘게 화면 밖으로 나가던 문제) */
     #statp { max-height: calc(100vh - 46px); max-height: calc(100dvh - 46px); overflow-y: auto; box-sizing: border-box; }
     #petp  { max-height: calc(100vh - 30px); max-height: calc(100dvh - 30px); overflow-y: auto; box-sizing: border-box; }
+
+    /* ============================================================
+       📊 능력치 창 — ＋/－ 로 임시 배분 후 하단 [적용(저장)]·[취소]  (2026-12-01)
+       ------------------------------------------------------------
+       · 844x390 처럼 세로가 짧은 화면에서도 적용/취소 줄이 스크롤 밖으로
+         밀려 사라지지 않게 창 아래에 붙여 둡니다(position: sticky).
+       ============================================================ */
+    #statp .st-m { padding: 1px 5px; min-width: 27px; font-size: 14px; line-height: 1.35; }
+    #statp .st-n { width: 42px; }
+    #statp .st-pend { font-style: normal; color: #7CFF8A; font-size: 11px; }
+    #statp .st-v .st-next { color: #7CFF8A; }
+    #statp .st-v .st-next b { color: #b6ffcd; }
+    #statp .st-actions {
+      position: sticky; bottom: -2px; z-index: 2;
+      display: flex; gap: 6px; margin: 6px -6px 0; padding: 7px 6px 4px;
+      background: linear-gradient(rgba(35,36,43,0), #23242b 34%, #23242b 100%);
+    }
+    #statp .st-actions button { flex: 1; padding: 7px 4px; font-size: 13px; font-weight: 700; }
+    #statp .st-apply { background: #2e7d4f; border-color: #5fd48c; }
+    #statp .st-apply:disabled { background: #3d4050; border-color: #555a70; }
+    #statp .st-cancel { background: #4a3b3b; border-color: #8a6f6f; }
+    #statp .st-cancel:disabled { background: #3d4050; border-color: #555a70; }
+    @media (max-height: 520px) {
+      #statp { font-size: 12px; padding: 8px 10px 10px; }
+      #statp .st-row { padding: 4px 6px; margin-bottom: 4px; gap: 6px; }
+      #statp .st-v { font-size: 11px; line-height: 1.35; }
+      #statp .st-foot { font-size: 10px; line-height: 1.4; }
+      #statp .st-actions button { padding: 6px 4px; }
+    }
   </style>
   <!-- ===== 🖥 PC 투명 다마고치(Electron) 감지 — body 배경 투명 ===== -->
   <script>
@@ -2281,39 +2310,134 @@
         hudTimer = Math.max(hudTimer, 0.5);
       }
     }
-    // ---- 능력치 창 ----
+    // ---- 능력치 창 (임시 배분 → [적용(저장)] 으로 확정) ----
+    //  · ＋ 를 눌러도 STATS·세이브에는 손대지 않고 stPend(임시 배분)에만 쌓입니다.
+    //  · [적용(저장)] 을 눌렀을 때만 실제 능력치·포인트·최대체력이 바뀌고 saveGame() 됩니다.
+    //  · [취소] 또는 ✕ 로 닫으면 임시 배분만 버려서 원래 능력치 그대로 돌아갑니다
+    //    (＋ 를 잘못 눌러도 적용 전에는 언제든 되돌릴 수 있어요).
     let statEl = null;
+    let stPend = { str: 0, agi: 0, vit: 0, skl: 0 };
+    const ST_KEYS = ['str', 'agi', 'vit', 'skl'];
+    const stPendTotal = () => stPend.str + stPend.agi + stPend.vit + stPend.skl;
+    function stPendReset() { stPend = { str: 0, agi: 0, vit: 0, skl: 0 }; }
+    // 임시 배분을 잠깐 얹어서 게임 계산식(dmgMul 등) 그대로 미리보기 값을 얻고 원래 값으로 되돌립니다
+    function stPreview(add, fn) {
+      const b = { str: STATS.str, agi: STATS.agi, vit: STATS.vit, skl: STATS.skl };
+      try {
+        ST_KEYS.forEach((k) => { STATS[k] = b[k] + (add[k] || 0); });
+        return fn();
+      } finally {
+        ST_KEYS.forEach((k) => { STATS[k] = b[k]; });
+      }
+    }
     function renderStats() {
       if (!statEl) return;
       const need = expNeed(STATS.level), pc = Math.round(STATS.exp / need * 100);
-      const row = (k, name, desc) => '<div class="st-row"><span class="st-n">' + name + '<br><b>' + STATS[k] + '</b></span><span class="st-v">' + desc + '</span>' +
-        '<button data-k="' + k + '"' + (STATS.pts > 0 ? '' : ' disabled') + '>＋</button></div>';
+      const tot = stPendTotal(), left = Math.max(0, STATS.pts - tot), anyP = tot > 0;
+      const now = {
+        str: { d: dmgMul(), a: accOf() },
+        agi: { s: spdMul(), e: evaOf() },
+        vit: { m: maxHpOf(), d: defOf(), r: defRed() },
+        skl: { c: craftTimeMul(), b: craftBonus() },
+      };
+      const nv = {
+        str: stPreview(stPend, () => ({ d: dmgMul(), a: accOf() })),
+        agi: stPreview(stPend, () => ({ s: spdMul(), e: evaOf() })),
+        vit: stPreview(stPend, () => ({ m: maxHpOf(), d: defOf(), r: defRed() })),
+        skl: stPreview(stPend, () => ({ c: craftTimeMul(), b: craftBonus() })),
+      };
+      const critNv = stPreview(stPend, critOf);
+      const mark = (p) => p ? ' <b style="color:#7CFF8A">+' + p + '</b>' : '';
+      const row = (k, name, t1, t2) => '<div class="st-row"><span class="st-n">' + name + '<br><b>' + STATS[k] + '</b>' + mark(stPend[k]) + '</span>' +
+        '<span class="st-v">' + t1 + (anyP && stPend[k] ? '<br><span class="st-next">→ ' + t2 + '</span>' : '') + '</span>' +
+        '<button class="st-m" data-k="' + k + '" data-d="-1"' + (stPend[k] > 0 ? '' : ' disabled') + '>－</button>' +
+        '<button class="st-m" data-k="' + k + '" data-d="1"' + (left > 0 ? '' : ' disabled') + '>＋</button></div>';
+      const sc = statEl.scrollTop || 0;
       statEl.innerHTML =
-        '<div class="st-head"><b>Lv.' + STATS.level + '</b><span>능력치 포인트 <b class="st-p">' + STATS.pts + '</b></span><button class="st-x" data-k="close">✕</button></div>' +
+        '<div class="st-head"><b>Lv.' + STATS.level + '</b><span>능력치 포인트 <b class="st-p">' + left + '</b>' + (anyP ? ' <i class="st-pend">배분 +' + tot + '</i>' : '') + '</span><button class="st-x" data-k="close">✕</button></div>' +
         '<div class="st-exp"><i style="width:' + pc + '%"></i><span>EXP ' + STATS.exp + ' / ' + need + '</span></div>' +
-        row('str', '힘', '공격력 <b>×' + dmgMul().toFixed(2) + '</b><br>적중률 <b>' + Math.round(accOf() * 100) + '%</b>') +
-        row('agi', '민첩', '공격속도 <b>×' + spdMul().toFixed(2) + '</b><br>회피율 <b>' + (evaOf() * 100).toFixed(1) + '%</b>') +
-        row('vit', '체력', '최대체력 <b>' + Math.round(STATS.hp) + ' / ' + STATS.maxHp + '</b><br>방어력 <b>' + defOf() + '</b> (피해 -' + Math.round(defRed() * 100) + '%)') +
-        row('skl', '기술', '제작 시간 <b>-' + Math.round((1 - craftTimeMul()) * 100) + '%</b><br>제작품 성능 <b>+' + Math.round(craftBonus() * 100) + '%</b>') +
-        '<div class="st-crit">치명타 <b>' + Math.round(STATS.crit * 100) + '%</b> <span>(능력치 합 ' + statSum() + ' · 10마다 +1%)</span></div>' +
-        '<div class="st-foot">레벨이 오를 때마다 포인트 1개. 기술은 제작 시스템이 생기면 쓰입니다. 싸움이 끝나고 ' + REGEN_WAIT + '초 가만히 있으면 체력이 차오르고(체력 능력치로 빨라짐), 0이 되면 기절해요.</div>';
+        row('str', '힘', '공격력 <b>×' + now.str.d.toFixed(2) + '</b> · 적중 <b>' + Math.round(now.str.a * 100) + '%</b>',
+          '공격력 <b>×' + nv.str.d.toFixed(2) + '</b> · 적중 <b>' + Math.round(nv.str.a * 100) + '%</b>') +
+        row('agi', '민첩', '공격속도 <b>×' + now.agi.s.toFixed(2) + '</b> · 회피 <b>' + (now.agi.e * 100).toFixed(1) + '%</b>',
+          '공격속도 <b>×' + nv.agi.s.toFixed(2) + '</b> · 회피 <b>' + (nv.agi.e * 100).toFixed(1) + '%</b>') +
+        row('vit', '체력', '최대체력 <b>' + now.vit.m + '</b> · 방어 <b>' + now.vit.d + '</b> (-' + Math.round(now.vit.r * 100) + '%)',
+          '최대체력 <b>' + nv.vit.m + '</b> · 방어 <b>' + nv.vit.d + '</b> (-' + Math.round(nv.vit.r * 100) + '%)') +
+        row('skl', '기술', '제작 <b>-' + Math.round((1 - now.skl.c) * 100) + '%</b> · 성능 <b>+' + Math.round(now.skl.b * 100) + '%</b>',
+          '제작 <b>-' + Math.round((1 - nv.skl.c) * 100) + '%</b> · 성능 <b>+' + Math.round(nv.skl.b * 100) + '%</b>') +
+        '<div class="st-crit">치명타 <b>' + Math.round(STATS.crit * 100) + '%</b>' +
+        (anyP && Math.round(critNv * 100) !== Math.round(STATS.crit * 100) ? ' <span class="st-next">→ <b>' + Math.round(critNv * 100) + '%</b></span>' : '') +
+        ' <span>(능력치 합 ' + statSum() + (anyP ? ' → ' + (statSum() + tot) : '') + ' · 10마다 +1%)</span></div>' +
+        '<div class="st-actions">' +
+        '<button class="st-apply" data-k="apply"' + (anyP ? '' : ' disabled') + '>✔ 적용(저장)</button>' +
+        '<button class="st-cancel" data-k="cancel"' + (anyP ? '' : ' disabled') + '>↩ 취소</button>' +
+        '</div>' +
+        '<div class="st-foot">＋ 는 <b>임시 배분</b>이에요. <b style="color:#ffd23f">적용(저장)</b>을 눌러야 실제로 반영·저장되고, 취소하거나 창을 닫으면 원래 능력치로 돌아갑니다.</div>';
+      statEl.scrollTop = sc;
+    }
+    // 임시 배분을 실제 능력치로 확정 (여기서만 저장합니다)
+    function stApply() {
+      const tot = stPendTotal();
+      if (tot <= 0 || STATS.pts <= 0) return false;
+      const use = Math.min(tot, STATS.pts);
+      let rest = use;
+      ST_KEYS.forEach((k) => { const n = Math.min(stPend[k], rest); if (n > 0) { STATS[k] += n; rest -= n; } });
+      const done = use - rest;
+      STATS.pts -= done;
+      stPendReset();
+      recalc(true);                    // 최대체력·치명타 다시 계산 (늘어난 체력만큼 채움)
+      STATS.crit = critOf();
+      saveGame();
+      try { SFX.play('coin', { gap: 300 }); } catch (e) {}
+      try { spawnPop('능력치 +' + done + ' 적용 · 저장했어요', x + SIZE / 2, y - 14, 22, '#7CFF8A'); } catch (e) {}
+      try { if (equipOpen) renderEquip(); } catch (e) {}
+      renderStats();
+      return done > 0;
+    }
+    function stClick(e) {
+      const b = e.target.closest('button'); if (!b || b.disabled) return;
+      const k = b.dataset.k;
+      if (k === 'close' || k === 'cancel') {
+        const had = stPendTotal() > 0;
+        stPendReset(); statEl.style.display = 'none'; renderStats();
+        if (had) { try { spawnPop('적용하지 않아 원래 능력치로 돌아갑니다', x + SIZE / 2, y - 14, 20, '#ffd23f'); } catch (e2) {} }
+        return;
+      }
+      if (k === 'apply') { stApply(); return; }
+      if (ST_KEYS.indexOf(k) < 0) return;
+      const d = Number(b.dataset.d || 0);
+      if (d > 0) {
+        if (STATS.pts - stPendTotal() <= 0) { try { SFX.play('error', { gap: 200 }); } catch (e2) {} return; }
+        stPend[k]++;
+      } else if (d < 0) {
+        if (!stPend[k]) return;
+        stPend[k]--;
+      }
+      try { SFX.play('click', { gap: 60 }); } catch (e2) {}
+      renderStats();
     }
     function toggleStats(on) {
       if (!statEl) {
         statEl = document.createElement('div'); statEl.id = 'statp'; statEl.className = 'interactive';
         document.body.appendChild(statEl);
-        statEl.addEventListener('click', (e) => {
-          const b = e.target.closest('button'); if (!b || b.disabled) return;
-          const k = b.dataset.k;
-          if (k === 'close') { statEl.style.display = 'none'; return; }
-          if (STATS.pts <= 0) return;
-          STATS[k]++; STATS.pts--; recalc(true); STATS.crit = critOf(); saveGame(); renderStats();
-        });
+        statEl.addEventListener('click', stClick);
       }
       const show = on == null ? statEl.style.display !== 'block' : on;
-      statEl.style.display = show ? 'block' : 'none';
-      if (show) { renderStats(); statEl.style.left = Math.max(8, Math.min(window.innerWidth - 340, x + SIZE / 2 - 160)) + 'px'; statEl.style.top = Math.max(8, y - 230) + 'px';
-        if (equipOpen) { const r = equipEl.getBoundingClientRect(); statEl.style.left = (r.left - 332 >= 8 ? r.left - 332 : Math.min(window.innerWidth - 328, r.right + 8)) + 'px'; statEl.style.top = Math.max(8, r.bottom - statEl.offsetHeight) + 'px'; } }
+      if (!show) {
+        if (statEl.style.display === 'block' && stPendTotal() > 0) {
+          try { spawnPop('적용하지 않아 원래 능력치로 돌아갑니다', x + SIZE / 2, y - 14, 20, '#ffd23f'); } catch (e) {}
+        }
+        stPendReset(); statEl.style.display = 'none'; renderStats();
+        return;
+      }
+      statEl.style.display = 'block';
+      renderStats();
+      statEl.style.left = Math.max(8, Math.min(window.innerWidth - 340, x + SIZE / 2 - 160)) + 'px';
+      statEl.style.top = Math.max(8, y - 230) + 'px';
+      if (equipOpen) {
+        const r = equipEl.getBoundingClientRect();
+        statEl.style.left = (r.left - 332 >= 8 ? r.left - 332 : Math.min(window.innerWidth - 328, r.right + 8)) + 'px';
+        statEl.style.top = Math.max(8, r.bottom - statEl.offsetHeight) + 'px';
+      }
     }
 
     // ---- 몬스터 목록 (앞으로 계속 추가) ----
@@ -2555,8 +2679,8 @@
        "tier": "elite",
        "hp": 315,
        "baseHp": 210,
-       "atkMin": 16,
-       "atkMax": 20,
+       "atkMin": 19,
+       "atkMax": 24,
        "aps": 0.85,
        "range": 60,
        "speed": 90,
@@ -2574,8 +2698,8 @@
        "tier": "elite",
        "hp": 360,
        "baseHp": 240,
-       "atkMin": 17,
-       "atkMax": 21,
+       "atkMin": 20,
+       "atkMax": 25,
        "aps": 0.9,
        "range": 65,
        "speed": 85,
@@ -2593,8 +2717,8 @@
        "tier": "elite",
        "hp": 510,
        "baseHp": 340,
-       "atkMin": 20,
-       "atkMax": 24,
+       "atkMin": 24,
+       "atkMax": 29,
        "aps": 0.85,
        "range": 65,
        "speed": 95,
@@ -2612,8 +2736,8 @@
        "tier": "elite",
        "hp": 465,
        "baseHp": 310,
-       "atkMin": 23,
-       "atkMax": 29,
+       "atkMin": 28,
+       "atkMax": 35,
        "aps": 0.85,
        "range": 75,
        "speed": 100,
@@ -2631,8 +2755,8 @@
        "tier": "elite",
        "hp": 435,
        "baseHp": 290,
-       "atkMin": 22,
-       "atkMax": 26,
+       "atkMin": 26,
+       "atkMax": 31,
        "aps": 1.1,
        "range": 70,
        "speed": 125,
@@ -2650,8 +2774,8 @@
        "tier": "elite",
        "hp": 345,
        "baseHp": 230,
-       "atkMin": 19,
-       "atkMax": 23,
+       "atkMin": 23,
+       "atkMax": 28,
        "aps": 1.3,
        "range": 60,
        "speed": 190,
@@ -2669,8 +2793,8 @@
        "tier": "elite",
        "hp": 420,
        "baseHp": 280,
-       "atkMin": 22,
-       "atkMax": 28,
+       "atkMin": 26,
+       "atkMax": 34,
        "aps": 0.9,
        "range": 70,
        "speed": 95,
@@ -2688,8 +2812,8 @@
        "tier": "elite",
        "hp": 570,
        "baseHp": 380,
-       "atkMin": 25,
-       "atkMax": 31,
+       "atkMin": 30,
+       "atkMax": 37,
        "aps": 0.95,
        "range": 65,
        "speed": 170,
@@ -2705,8 +2829,8 @@
        "id": "m17_boss_riot_juggernaut",
        "name": "중장갑 진압대장",
        "tier": "boss",
-       "hp": 3740,
-       "baseHp": 2200,
+       "hp": 6100,
+       "baseHp": 6100,
        "atkMin": 40,
        "atkMax": 50,
        "aps": 0.7,
@@ -2724,8 +2848,8 @@
        "id": "m18_boss_hospital_mutant",
        "name": "병원 실험체 변이",
        "tier": "boss",
-       "hp": 3060,
-       "baseHp": 1800,
+       "hp": 5200,
+       "baseHp": 5200,
        "atkMin": 38,
        "atkMax": 46,
        "aps": 0.95,
@@ -2743,8 +2867,8 @@
        "id": "m19_boss_hazmat_tank",
        "name": "생화학 탱크 보스",
        "tier": "boss",
-       "hp": 3400,
-       "baseHp": 2000,
+       "hp": 5600,
+       "baseHp": 5600,
        "atkMin": 32,
        "atkMax": 40,
        "aps": 0.8,
@@ -2762,8 +2886,8 @@
        "id": "m20_boss_bear",
        "name": "감염된 반달가슴곰",
        "tier": "boss",
-       "hp": 4080,
-       "baseHp": 2400,
+       "hp": 6500,
+       "baseHp": 6500,
        "atkMin": 50,
        "atkMax": 61,
        "aps": 0.8,
@@ -3322,7 +3446,7 @@
 
     // 무기 성능은 weapons/weapons_balance.json 에서 읽습니다 (없으면 아래 기본값 사용).
     //   attack 피해량 / speed 초당 공격 횟수 / range 사거리(px) / drop_rate_pct 드랍 확률(%)
-    const BALANCE_DEFAULT = [{"id":"17_tactical_flashlight","name":"전술 손전등","grade":"C","category":"근접","attack":12,"speed":1.5,"range":50,"drop_rate_pct":9.0},{"id":"08_frying_pan","name":"무쇠 프라이팬","grade":"C","category":"근접","attack":14,"speed":1.1,"range":55,"drop_rate_pct":9.0},{"id":"07_golf_club","name":"골프채","grade":"C","category":"근접","attack":15,"speed":1.2,"range":75,"drop_rate_pct":9.0},{"id":"16_hockey_stick","name":"하키 스틱","grade":"C","category":"근접","attack":16,"speed":1.15,"range":85,"drop_rate_pct":9.0},{"id":"01_wooden_plank","name":"못 박힌 각목","grade":"C","category":"근접","attack":18,"speed":0.95,"range":70,"drop_rate_pct":9.0},{"id":"05_kitchen_knife","name":"식칼","grade":"B","category":"근접","attack":22,"speed":1.6,"range":50,"drop_rate_pct":4.5},{"id":"09_hammer","name":"장도리","grade":"B","category":"근접","attack":24,"speed":1.25,"range":55,"drop_rate_pct":4.5},{"id":"02_aluminum_bat","name":"알루미늄 야구방망이","grade":"B","category":"근접","attack":26,"speed":1.15,"range":75,"drop_rate_pct":4.5},{"id":"13_shovel","name":"야전삽","grade":"B","category":"근접","attack":27,"speed":1.1,"range":75,"drop_rate_pct":4.5},{"id":"18_steel_pipe","name":"밸브 쇠파이프","grade":"B","category":"근접","attack":28,"speed":1.0,"range":80,"drop_rate_pct":4.5},{"id":"04_pipe_wrench","name":"파이프 렌치","grade":"B","category":"근접","attack":30,"speed":0.9,"range":65,"drop_rate_pct":4.5},{"id":"11_police_baton","name":"삼단봉","grade":"A","category":"근접","attack":31,"speed":1.55,"range":65,"drop_rate_pct":2.5},{"id":"03_crowbar","name":"쇠지렛대","grade":"A","category":"근접","attack":34,"speed":1.15,"range":70,"drop_rate_pct":2.5},{"id":"19_fire_extinguisher","name":"소화기","grade":"A","category":"근접/특수","attack":36,"speed":1.05,"range":90,"drop_rate_pct":2.5},{"id":"10_machete","name":"마체테","grade":"A","category":"근접","attack":38,"speed":1.35,"range":70,"drop_rate_pct":2.5},{"id":"12_bolt_cutter","name":"볼트 커터","grade":"A","category":"근접","attack":40,"speed":0.95,"range":75,"drop_rate_pct":2.5},{"id":"15_pickaxe","name":"곡괭이","grade":"A","category":"근접","attack":42,"speed":0.85,"range":80,"drop_rate_pct":2.5},{"id":"01_pistol","name":"권총","grade":"S","category":"총기","attack":45,"speed":1.7,"range":350,"drop_rate_pct":2.0},{"id":"04_revolver","name":"리볼버","grade":"S","category":"총기","attack":48,"speed":1.3,"range":320,"drop_rate_pct":2.0},{"id":"06_fire_axe","name":"소방 도끼","grade":"S","category":"근접","attack":55,"speed":1.0,"range":85,"drop_rate_pct":2.0},{"id":"20_sledgehammer","name":"오함마","grade":"S","category":"근접","attack":72,"speed":0.7,"range":85,"drop_rate_pct":2.0},{"id":"14_chainsaw","name":"전기톱","grade":"SS","category":"근접","attack":68,"speed":2.2,"range":75,"drop_rate_pct":1.6},{"id":"05_smg","name":"기관단총","grade":"SS","category":"총기","attack":38,"speed":3.5,"range":380,"drop_rate_pct":1.2},{"id":"02_shotgun","name":"펌프액션 샷건","grade":"SS","category":"총기","attack":110,"speed":0.85,"range":260,"drop_rate_pct":1.2},{"id":"03_rifle","name":"돌격소총","grade":"SSS","category":"총기","attack":65,"speed":3.2,"range":480,"drop_rate_pct":0.6},{"id":"06_sniper","name":"저격소총","grade":"SSS","category":"총기","attack":220,"speed":0.55,"range":650,"drop_rate_pct":0.4}];
+    const BALANCE_DEFAULT = [{"id":"17_tactical_flashlight","name":"전술 손전등","grade":"C","category":"근접","attack":15,"speed":1.5,"range":50,"drop_rate_pct":9.0},{"id":"08_frying_pan","name":"무쇠 프라이팬","grade":"C","category":"근접","attack":18,"speed":1.1,"range":55,"drop_rate_pct":9.0},{"id":"07_golf_club","name":"골프채","grade":"C","category":"근접","attack":19,"speed":1.2,"range":75,"drop_rate_pct":9.0},{"id":"16_hockey_stick","name":"하키 스틱","grade":"C","category":"근접","attack":20,"speed":1.15,"range":85,"drop_rate_pct":9.0},{"id":"01_wooden_plank","name":"못 박힌 각목","grade":"C","category":"근접","attack":23,"speed":0.95,"range":70,"drop_rate_pct":9.0},{"id":"05_kitchen_knife","name":"식칼","grade":"B","category":"근접","attack":28,"speed":1.6,"range":50,"drop_rate_pct":4.5},{"id":"09_hammer","name":"장도리","grade":"B","category":"근접","attack":30,"speed":1.25,"range":55,"drop_rate_pct":4.5},{"id":"02_aluminum_bat","name":"알루미늄 야구방망이","grade":"B","category":"근접","attack":33,"speed":1.15,"range":75,"drop_rate_pct":4.5},{"id":"13_shovel","name":"야전삽","grade":"B","category":"근접","attack":34,"speed":1.1,"range":75,"drop_rate_pct":4.5},{"id":"18_steel_pipe","name":"밸브 쇠파이프","grade":"B","category":"근접","attack":35,"speed":1.0,"range":80,"drop_rate_pct":4.5},{"id":"04_pipe_wrench","name":"파이프 렌치","grade":"B","category":"근접","attack":38,"speed":0.9,"range":65,"drop_rate_pct":4.5},{"id":"11_police_baton","name":"삼단봉","grade":"A","category":"근접","attack":39,"speed":1.55,"range":65,"drop_rate_pct":2.5},{"id":"03_crowbar","name":"쇠지렛대","grade":"A","category":"근접","attack":43,"speed":1.15,"range":70,"drop_rate_pct":2.5},{"id":"19_fire_extinguisher","name":"소화기","grade":"A","category":"근접/특수","attack":45,"speed":1.05,"range":90,"drop_rate_pct":2.5},{"id":"10_machete","name":"마체테","grade":"A","category":"근접","attack":48,"speed":1.35,"range":70,"drop_rate_pct":2.5},{"id":"12_bolt_cutter","name":"볼트 커터","grade":"A","category":"근접","attack":50,"speed":0.95,"range":75,"drop_rate_pct":2.5},{"id":"15_pickaxe","name":"곡괭이","grade":"A","category":"근접","attack":53,"speed":0.85,"range":80,"drop_rate_pct":2.5},{"id":"01_pistol","name":"권총","grade":"S","category":"총기","attack":45,"speed":1.7,"range":350,"drop_rate_pct":2.0},{"id":"04_revolver","name":"리볼버","grade":"S","category":"총기","attack":48,"speed":1.3,"range":320,"drop_rate_pct":2.0},{"id":"06_fire_axe","name":"소방 도끼","grade":"S","category":"근접","attack":69,"speed":1.0,"range":85,"drop_rate_pct":2.0},{"id":"20_sledgehammer","name":"오함마","grade":"S","category":"근접","attack":90,"speed":0.7,"range":85,"drop_rate_pct":2.0},{"id":"14_chainsaw","name":"전기톱","grade":"SS","category":"근접","attack":85,"speed":2.2,"range":75,"drop_rate_pct":1.6},{"id":"05_smg","name":"기관단총","grade":"SS","category":"총기","attack":38,"speed":3.5,"range":380,"drop_rate_pct":1.2},{"id":"02_shotgun","name":"펌프액션 샷건","grade":"SS","category":"총기","attack":110,"speed":0.85,"range":260,"drop_rate_pct":1.2},{"id":"03_rifle","name":"돌격소총","grade":"SSS","category":"총기","attack":65,"speed":3.2,"range":480,"drop_rate_pct":0.6},{"id":"06_sniper","name":"저격소총","grade":"SSS","category":"총기","attack":260,"speed":0.35,"range":650,"drop_rate_pct":0.4}];
     // weapons/weapons_balance.json 과 같은 내용의 내장 사본 (모바일용)
     const WEAPONS_BALANCE_INLINE = { weapons: BALANCE_DEFAULT };
     // 그림 정보: g 손잡이(잡는 곳), h_ 머리/총구 위치(그림 비율), ang 그림 속 방향(도), len 화면에서의 길이(px)
@@ -3562,13 +3686,14 @@
         if (art) getImg('weapons/' + w.id + (art.hold ? '_hold' : '') + '.png');
       });
     }
+    // ⚖️ 2026-12-01 근접 무기 공격력 +25% (건드리지 않은 총기 3종은 그대로)
     const WEAPON_BAL = {   // [공격력, 공격속도] · 초당 피해 = 공격력×공격속도 (총은 탄약을 쓰니 같은 등급 근접보다 강하게)
-      '05_kitchen_knife': [22, 1.45], '10_machete': [38, 1.2], '11_police_baton': [30, 1.45],
-      '14_chainsaw': [62, 1.25],          // 전기톱: 공속 2.2 → 1.25 (초당 150 → 78)
+      '05_kitchen_knife': [28, 1.45], '10_machete': [48, 1.2], '11_police_baton': [38, 1.45],
+      '14_chainsaw': [78, 1.25],          // 전기톱: 공속 2.2 → 1.25 (초당 150 → 78)
       '05_smg': [36, 3.0],                // 기관단총: 초당 133 → 108
       '03_rifle': [55, 2.8],              // 돌격소총: 초당 208 → 154
-      '06_sniper': [240, 0.55],           // 저격소총: 한 방 더 세게
-      '20_sledgehammer': [76, 0.72], '06_fire_axe': [56, 1.0],
+      '06_sniper': [260, 0.35],           // 저격소총: 2.85초당 1발 · 한 방 260 (묵직하게)
+      '20_sledgehammer': [95, 0.72], '06_fire_axe': [70, 1.0],
     };
     function applyWeaponBal() { Object.keys(WEAPON_BAL).forEach((id) => { const w = WEAPONS[id]; if (w) { w.attack = WEAPON_BAL[id][0]; w.speed = WEAPON_BAL[id][1]; } }); }
     applyWeaponBal(); { const _lb = loadBalance; loadBalance = function () { _lb(); applyWeaponBal(); }; }
