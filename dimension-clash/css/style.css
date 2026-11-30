@@ -187,8 +187,8 @@ h2,h3,h4,p{margin:0}
 .hero-card{position:relative;border-radius:10px;padding:4px 4px 3px;background:linear-gradient(180deg,rgba(52,36,96,.95),rgba(20,13,42,.95));border:1px solid rgba(140,120,255,.28);overflow:hidden;text-align:center;transition:transform .12s}
 .hero-card:active{transform:scale(.97)}
 .hero-card.sel{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(110,227,255,.45),0 0 16px rgba(110,227,255,.35)}
-.hero-card .hc-art{position:relative;height:64px;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 75%,rgba(150,120,255,.25),transparent 70%)}
-.hero-card .hc-art img{height:74px;width:auto;object-fit:contain;transform:translateY(6px)}
+.hero-card .hc-art{position:relative;height:70px;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 75%,rgba(150,120,255,.25),transparent 70%)}
+.hero-card .hc-art img{height:86px;width:auto;object-fit:contain;transform:translateY(10px)}
 .hero-card .hc-star{font-size:.58em;letter-spacing:-1px;color:var(--gold);line-height:1;margin-top:1px}
 .hero-card .hc-name{font-size:.6em;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .hero-card .hc-lv{font-size:.55em;color:var(--dim)}

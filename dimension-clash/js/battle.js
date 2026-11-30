@@ -258,7 +258,7 @@
 
     queueSkill(u, k) {
       if (this.over || !u || !u.alive) return;
-      if (this.auto) { this.toast('자동 스킬이 켜져 있습니다'); return; }
+      if (this.auto) { this.toast('AUTO를 끄면 스킬을 예약할 수 있습니다'); return; }
       const ready = k === 'u' ? u.awaken >= 100 : (k === 'a' ? u.cdA <= 0 : u.cdB <= 0);
       if (!ready) { DCAudio.play('error'); this.toast(k === 'u' ? '각성 게이지가 부족합니다' : '아직 쿨타임입니다'); return; }
       u.queued = u.queued === k ? null : k;
