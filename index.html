@@ -10055,7 +10055,7 @@
       try { gainExp({ hp: Math.round(e / 0.45), tier: 'normal' }); } catch (er) {}
       saveGame(); SFX.play(f[2] === 'S' || f[2] === 'SS' || f[2] === 'SSS' ? 'catchBig' : 'catchFish'); fsBig('🎉 낚았다!', '#7CFF8A', 1200); FS.mode = 'end';
       setTimeout(() => fsFade(() => { FS.fishes.forEach((q) => FS.under.remove(q.m)); FS.fishes = []; fsToShore(); fsEqBar();
-        const r = FS.el.querySelector('.res'); r.style.display = 'block';
+        const r = FS.el.querySelector('.res'); r.style.display = 'block'; try { document.body.classList.add('fsPop'); } catch (e) {}
         r.innerHTML = '<div style="font-size:13px;color:#aab">' + (isNew ? '<b style="color:#ffd23f">✨ 새로운 물고기! 도감 등록</b>' : rec ? '<b style="color:#7CFF8A">🏆 최고 기록 갱신!</b>' : '낚시 성공') + '</div><img src="items/fish/' + f[0] + '.png"><div style="font-size:24px;font-weight:900">' + f[1] + ' <span style="background:' + gradeColor(f[2]) + ';color:#111;border-radius:6px;padding:1px 8px;font-size:15px">' + f[2] + '</span></div>' +
           '<div style="font-size:15px;margin:6px 0">📏 ' + cm + 'cm · ⚖ ' + (kg >= 1 ? kg.toFixed(2) + 'kg' : Math.round(kg * 1000) + 'g') + '</div><div style="font-size:12px;color:#aab;margin-bottom:8px">' + f[15] + '</div><div style="font-size:14px">EXP <b style="color:#9ad0ff">+' + e + '</b>' + (left ? ' · <span style="color:#ff8a8a">가방이 가득 차서 놓아줬어요</span>' : ' · 🎒 가방에 넣었어요') + '</div><button data-f="resok" style="margin-top:12px;font-size:15px;padding:8px 26px">계속 낚시</button>';
       }), 1300);
@@ -10170,7 +10170,7 @@
     }
     // ---------- 상점 · 도감 · 요리 ----------
     let fsTab = 'rod', fsQty = {};
-    function fsPanel(open, tab) { const p = FS.el.querySelector('.panel'); if (!open) { p.style.display = 'none'; return; } if (tab) fsTab = tab; p.style.display = 'block'; fsPanelRender(); }
+    function fsPanel(open, tab) { const p = FS.el.querySelector('.panel'); if (!open) { p.style.display = 'none'; try { document.body.classList.remove('fsPop'); } catch (e) {} return; } if (tab) fsTab = tab; p.style.display = 'block'; try { document.body.classList.add('fsPop'); } catch (e) {} fsPanelRender(); }
     function fsPanelRender() {
       const p = FS.el.querySelector('.panel'), tabs = [['rod', '🎣 낚싯대'], ['lure', '🪝 루어'], ['cook', '🍳 요리'], ['dex', '📖 도감 ' + Object.keys(FSV.dex).length + '/' + FISH.length]];
       let h = '<div class="tabs">' + tabs.map((t) => '<button data-f="tab" data-v="' + t[0] + '" class="' + (fsTab === t[0] ? 'on' : '') + '">' + t[1] + '</button>').join('') + '<span style="margin-left:auto;align-self:center">🪙 ' + gold.toLocaleString() + '</span><button data-f="pclose">✕</button></div>';
@@ -10189,7 +10189,7 @@
       const t = e.target.closest('[data-f]'); if (!t) return; const a = t.dataset.f, v = t.dataset.v;
       if (a === 'close') closeFishing(); else if (a === 'cast') fsCast(); else if (a === 'shop') fsPanel(true); else if (a === 'pclose') fsPanel(false);
       else if (a === 'tab') { fsTab = v; fsPanelRender(); }
-      else if (a === 'resok') FS.el.querySelector('.res').style.display = 'none';
+      else if (a === 'resok') { FS.el.querySelector('.res').style.display = 'none'; try { document.body.classList.remove('fsPop'); } catch (e) {} }
       else if (a === 'rodbuy') { const r = RODS.find((q) => q[0] === v); if (gold < r[4]) return; if (addStash(v, 1) > 0) return; gold -= r[4]; FSV.rod = v; saveGame(); fsSave(); fsEqBar(); fsPanelRender(); }
       else if (a === 'rodeq') { FSV.rod = v; fsSave(); fsEqBar(); fsPanelRender(); }
       else if (a === 'lq') { const l = LURES.find((q) => q[0] === v); fsQty[v] = Math.max(1, (fsQty[v] || (l[7] ? 10 : 1)) + +t.dataset.d); fsPanelRender(); }
@@ -12339,27 +12339,6 @@
         window.__stick = { reset, get: () => ({ dir: mv.dir, up: typeof RD !== 'undefined' ? RD.tUp : null, down: typeof RD !== 'undefined' ? RD.tDown : null, pid }) };
       })();
 
-      // ---------- (1-3) 🎣 낚시 팝업(획득·상점·도감)이 떠 있는 동안 키패드 숨김 ----------
-      (function fishPopClass() {
-        const sync = () => {
-          let on = false;
-          try {
-            const w = document.getElementById('fishw');
-            if (w && getComputedStyle(w).display !== 'none') {
-              on = ['.res', '.panel'].some((sel) => {
-                const e = w.querySelector(sel);
-                if (!e) return false;
-                const cs = getComputedStyle(e);
-                return cs.display !== 'none' && cs.visibility !== 'hidden' && e.offsetWidth + e.offsetHeight > 0;
-              });
-            }
-          } catch (e) {}
-          document.body.classList.toggle('fsPop', !!on);
-        };
-        sync(); setInterval(sync, 200);
-        ['pointerdown', 'click', 'keydown'].forEach((ev) => document.addEventListener(ev, () => setTimeout(sync, 0), true));
-      })();
-
       // ---------- (2) 점프 · 공격 · 무기 · 거점 ----------
       $('mJump').addEventListener('click', (e) => {
         e.stopPropagation();
@@ -12565,7 +12544,18 @@
         //   (인형뽑기·데드존·던전은 화면 안에 자기 조작 버튼이 있어 키패드가 겹치기만 합니다)
         let kpad = false;
         try { kpad = (typeof FS !== 'undefined' && FS.on); } catch (e) {}
-        document.body.classList.toggle('kPad', kpad);
+        // 🎣 낚시 팝업(물고기 획득·상점·도감)이 떠 있으면 키패드가 팝업을 가리지 않게 숨김
+        let fpop = false;
+        if (kpad) {
+          try {
+            fpop = [...document.querySelectorAll('#fishw .res, #fishw .panel')].some((e) => {
+              const cs = getComputedStyle(e);
+              return cs.display !== 'none' && cs.visibility !== 'hidden' && e.offsetWidth + e.offsetHeight > 0;
+            });
+          } catch (e2) {}
+        }
+        document.body.classList.toggle('fsPop', fpop);
+        document.body.classList.toggle('kPad', kpad && !fpop);
       }, 350);
 
       // ---------- (10) 인형뽑기 방향패드(누르고 있기) · 퀵슬롯 길게 누르기 ----------
