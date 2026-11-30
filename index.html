@@ -550,6 +550,22 @@
     img { -webkit-user-drag: none; user-select: none; }
     button { touch-action: manipulation; }
 
+    /* ---------- 📱 첫 화면(펫 대기) 배경 — 까만 단색 대신 아포칼립스 분위기 ---------- */
+    /*  · 거점과 같은 폐허 도시·노을 그림(apocalypse_hub_bg_sky2)을 화면 아래(도로)에 맞춰
+           은은하게(어둡게 가려서) 깖니다. 펫·HUD 글씨가 잘 보이게 위에 어두운 그라데이션을 덮습니다.
+        · 아포칼립스에 들어가면 #apoc 이 자기 배경을 그리므로 그쪽이 덮습니다.
+        · PC 투명 다마고치(html.pcTrans)는 아래 규칙에서 transparent !important 로 지워집니다. */
+    body:not(.apoc) {
+      background-color: #0b0e14;
+      background-image:
+        linear-gradient(180deg, rgba(8,10,15,.76) 0%, rgba(8,10,15,.52) 40%, rgba(8,10,15,.22) 66%, rgba(8,10,15,.58) 100%),
+        url(apocalypse_hub_bg_sky2.webp);
+      background-size: cover, cover;
+      background-position: center bottom, center bottom;
+      background-repeat: no-repeat, no-repeat;
+      background-attachment: fixed, fixed;
+    }
+
     /* ---------- 세로 화면 안내 ---------- */
     #rotateHint {
       position: fixed; inset: 0; z-index: 2147483600;
@@ -639,30 +655,42 @@
     #mHud .mCol .mDepthBtn { width: 50px; height: 46px; border-radius: 14px; font-size: 17px; }
     body.mOff #mHud .mCol { display: none; }
 
-    /* ---------- 🎮 표준 십자(+) D-패드 (왼손 엄지) ---------- */
-    /*  위 ▲ / 가운데 ◀ ▶ / 아래 ▼ — 거점에서는 ▲▼만 흐리게(눌리지 않게), 십자 모양은 그대로  */
-    #mHud .mDpad {
-      --dp: 56px;
-      display: grid;
-      grid-template-columns: var(--dp) var(--dp) var(--dp);
-      grid-template-rows: var(--dp) var(--dp) var(--dp);
-      gap: 6px;
-      width: calc(var(--dp) * 3 + 12px); height: calc(var(--dp) * 3 + 12px);
+    /* ---------- 🎮 동그란 가상 조이스틱 (왼손 엄지) ---------- */
+    /*  원 안을 밀면 그 방향으로 이동 — 좌우=걷기, 위/아래=도로 깊이(앞/뒤)  */
+    #mHud .mStick {
+      position: relative; width: 96px; height: 96px; border-radius: 50%;
+      background: radial-gradient(circle at 50% 50%, rgba(16,20,28,.30) 0%, rgba(16,20,28,.16) 72%, rgba(16,20,28,.08) 100%);
+      border: 1.5px solid rgba(255,255,255,.22);
+      box-shadow: inset 0 0 18px rgba(0,0,0,.28), 0 2px 10px rgba(0,0,0,.28);
+      opacity: .62; touch-action: none; user-select: none;
+      backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+      transition: opacity .12s, border-color .12s;
     }
-    #mHud .mDpad .mBtn {
-      width: var(--dp) !important; height: var(--dp) !important; border-radius: 15px;
-      font-size: 20px; padding: 0;
+    #mHud .mStick.on { opacity: 1; border-color: rgba(255,210,63,.55); }
+    /* 가운데 + 가이드 (원 안에서 방향을 가늠) */
+    #mHud .mStick:before, #mHud .mStick:after {
+      content: ''; position: absolute; left: 50%; top: 50%; background: rgba(255,255,255,.10);
+      pointer-events: none; border-radius: 2px;
     }
-    #mHud .dp-up { grid-area: 1 / 2; }
-    #mHud .dp-left { grid-area: 2 / 1; }
-    #mHud .dp-right { grid-area: 2 / 3; }
-    #mHud .dp-down { grid-area: 3 / 2; }
-    #mHud .dp-up, #mHud .dp-down { opacity: .35; pointer-events: none; }        /* 거점: 위/아래 이동 없음 */
-    body.apoc #mHud .dp-up, body.apoc #mHud .dp-down { opacity: 1; pointer-events: auto; }
-    body.apoc #mHud .dp-up.on, body.apoc #mHud .dp-down.on { background: rgba(255, 210, 63, .34); border-color: #ffd23f; }
+    #mHud .mStick:before { width: 60%; height: 1.5px; transform: translate(-50%, -50%); }
+    #mHud .mStick:after { width: 1.5px; height: 60%; transform: translate(-50%, -50%); }
+    #mHud .msKnob {
+      position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 35%, rgba(255,255,255,.34), rgba(200,215,235,.18));
+      border: 1.5px solid rgba(255,255,255,.5);
+      box-shadow: 0 2px 8px rgba(0,0,0,.45);
+      pointer-events: none;
+      transition: transform .14s ease-out;
+    }
+    #mHud .mStick.on .msKnob {
+      transition: none;
+      background: radial-gradient(circle at 40% 35%, rgba(255,230,140,.55), rgba(255,210,63,.28));
+      border-color: #ffd23f;
+    }
     @media (max-height: 520px) {
-      #mHud .mDpad { --dp: 46px; gap: 5px; width: calc(var(--dp) * 3 + 10px); height: calc(var(--dp) * 3 + 10px); }
-      #mHud .mDpad .mBtn { font-size: 17px; }
+      #mHud .mStick { width: 86px; height: 86px; }
+      #mHud .msKnob { width: 36px; height: 36px; margin: -18px 0 0 -18px; }
     }
 
     /* ---------- ⌨ 단축키 안내 (PC 메뉴 맨 아래) ---------- */
@@ -912,7 +940,174 @@
     body.touch #stealthBtn { display: none !important; }
     body.touch #monBtn { display: none; }
     body.touch #quitBtn { display: none; }
+
+    /* ============================================================
+       🖥 PC 투명 다마고치(Electron · start.bat) 전용
+       ------------------------------------------------------------
+       모바일·웹 브라우저에서는 어두운 배경(#0b0e14)이 보기 좋지만,
+       PC 의 투명 창(main.js transparent:true)에서는 이 배경이 바탕화면을
+       통째로 덮어 버립니다(사진처럼 화면이 까맣게).
+       Electron 으로 띄웠을 때는 html·body 배경을 완전히 투명으로 되돌려
+       바탕화면이 그대로 비치게 합니다.
+       거점(#apoc 배경 그림)·사냥·던전·낚시·인형뽑기 화면은 각자 배경을
+       따로 그리므로 그대로 게임 화면이 나옵니다.
+       html.pcTrans 클래스는 build.py 가 <head> 에 넣는 감지 스크립트가 붙입니다.
+       ============================================================ */
+    html.pcTrans,
+    html.pcTrans body {
+      background: transparent !important;
+      background-color: transparent !important;
+      background-image: none !important;
+    }
+    /* 펫 주변 레이어(펫·몸통·캔버스·바닥 그림자)도 투명 */
+    html.pcTrans #pet,
+    html.pcTrans #pet #body,
+    html.pcTrans #pet canvas,
+    html.pcTrans #castCv {
+      background: transparent !important;
+      background-image: none !important;
+    }
+
+    /* ============================================================
+       🪟 모든 창·모달은 HUD 보다 위로 (2026-12-01)
+       ------------------------------------------------------------
+       상점(#shop z63)을 열었는데 전직·스킬 바(#skBar z84)·조작 패드(#mHud z80)가
+       그 위로 떠서 구매 버튼을 가리던 문제 → 창/서브 화면을 한 층(50000대)으로 올립니다.
+       · 일반 창·서브 화면 : 50000
+       · 장비창(#equip)   : 50060  (데드존·던전 위에서도 보여야 함)
+       · 대량 구매(#bqEl)  : 50100  (상점 위)
+       · 가상 키패드(#mKeys): 50200  (낚시·데드존 화면 위)
+       토스트(#buyToast)·저장창(#savew)·세로 안내(#rotateHint)는 그보다 더 위 그대로.
+       ============================================================ */
+    #shop, #statp, #petp, #menu, #casino, #gfx, #wmap, #dexw, #stk,
+    #jobw, #fusew, #shelterBar, #hunt, #dgw, #fishw, #c3w,
+    #bqEl, #jobModal, #enhResultModal, #bulkBuyModal {
+      z-index: 50000 !important;
+    }
+    #equip { z-index: 50060 !important; }
+    #eqGrip, #eqEdge, #eqTopEdge { z-index: 50061 !important; }
+    #bqEl { z-index: 50100 !important; }
+    #mKeys { z-index: 50200 !important; }
+
+    /* 창·서브 화면이 열려 있으면 뒤 HUD(조작 패드·스킬 바·퀵슬롯·제작 현황)는 숨김
+       (body.subOpen 은 pc-input.js 가 붙임 — 창을 닫으면 바로 돌아옵니다) */
+    body.subOpen #mHud,
+    body.subOpen #skBar,
+    body.subOpen #qsBar,
+    body.subOpen #craftHud,
+    body.subOpen #hubEntry,
+    body.subOpen #apExit {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    body.subOpen #mHud > * { pointer-events: none !important; }
+
+    /* ---------- 🪟 모든 창이 어떤 화면(가로 390px 포함)에서도 잘리지 않게 ---------- */
+    #shop, #equip, #statp, #petp, #menu, #casino, #jobw, #fusew,
+    #stk, #dexw, #bqEl .bq-card {
+      max-height: calc(100vh - 16px);
+      max-height: calc(100dvh - 16px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      box-sizing: border-box;
+    }
+    /* 대량 구매 카드: 짧은 화면에서도 취소·구매 줄이 잘리지 않게 */
+    #bqEl .bq-card { max-height: calc(100vh - 12px); max-height: calc(100dvh - 12px); }
+    #bqEl .bq-foot {
+      position: sticky; bottom: -1px; z-index: 2;
+      padding-top: 8px; margin-bottom: -2px;
+      background: linear-gradient(rgba(32,36,47,0), #20242f 32%);
+    }
+    /* 세로가 짧은 가로 화면(390px 등): 창 안 여백·글자·버튼을 컴팩트하게 */
+    @media (max-height: 520px) {
+      #bqEl .bq-card { width: min(360px, 94vw) !important; padding: 8px 10px !important; font-size: 12px; }
+      #bqEl .bq-card input { font-size: 17px !important; padding: 4px 6px !important; }
+      #bqEl .bq-card img { width: 40px !important; height: 40px !important; }
+      #bqEl .bq-card button { padding: 5px 9px !important; font-size: 12px !important; }
+      #bqEl .bq-card > div { margin-top: 6px; }
+      #bqEl .bq-card .bq-b > div { padding: 2px 0 !important; }
+      #bqEl .bq-card .bq-b > div[style*="background:#14161e"] { padding: 5px 9px !important; line-height: 1.45 !important; }
+      #bqEl .bq-foot { padding-top: 6px !important; }
+      #bqEl .bq-foot button { font-size: 13px !important; padding: 7px 8px !important; }
+    }
+
+    /* ============================================================
+       📱 조작 HUD 축소 + 반투명 (2026-12-01)
+       ------------------------------------------------------------
+       · 동그란 조이스틱·점프·무기/거점/공격·스킬 바·퀵슬롯을 20~25% 줄여 거점 그림과
+         캐릭터를 덜 가리게 합니다. (터치하기 편하도록 44px 이상 유지)
+       · 배경을 반투명(opacity .58, 배경 알파 낮춤)으로 — 누를 때(:active)·켜졌을 때만 선명
+       · 단축 화면(@media max-height:520px) 규칙보다 확실히 이기도록 !important 사용
+       ============================================================ */
+    #mHud .mStick { width: 96px !important; height: 96px !important; }
+    @media (max-height: 520px) { #mHud .mStick { width: 86px !important; height: 86px !important; } }
+    #mHud .mBtn {
+      background: rgba(14, 18, 26, .34); border-color: rgba(255,255,255,.20);
+      opacity: .58;
+      transition: opacity .12s, transform .08s, background .12s, border-color .12s;
+    }
+    #mHud .mPad > .mBtn, body.touch #mHud .mPad > .mBtn {
+      width: 46px !important; height: 46px !important; font-size: 11px !important;
+    }
+    #mHud .mBtn b { font-size: 16px; }
+    #mHud .mBtn:active, #mHud .mBtn.on { opacity: 1; }
+    #mHud .mAct .mBtn, body.touch #mHud .mAct .mBtn {
+      width: 44px !important; height: 44px !important; border-radius: 14px !important;
+    }
+    #mHud .mAct .mBtn b { font-size: 15px; }
+    #mHud .mAct #mAtk, body.touch #mHud .mAct #mAtk {
+      width: 58px !important; height: 58px !important;
+      background: rgba(176, 40, 32, .34); border-color: rgba(255,130,110,.5);
+    }
+    #mHud .mAct #mAtk b { font-size: 16px; }
+    #mHud .mAct #mAtk:active, #mHud .mAct #mAtk.on { background: rgba(230, 60, 45, .62); opacity: 1; }
+    #mHud .mBar {
+      height: 34px !important; padding: 0 13px !important; font-size: 12.5px !important;
+      background: rgba(16, 20, 28, .42); opacity: .66;
+    }
+    #mHud .mBar:active { opacity: 1; }
+    #mHud #mHide { opacity: .5; }
+
+    /* 전직·스킬 바 */
+    #skBar { padding: 3px 5px !important; gap: 4px !important; background: rgba(10, 12, 18, .24) !important; opacity: .62; }
+    #skBar .skb { width: 32px !important; height: 32px !important; border-radius: 9px !important; }
+    #skBar .skb b { font-size: 14px !important; }
+    #skBar .skb .k { font-size: 8px !important; }
+    #skBar .skchip { height: 32px !important; font-size: 10.5px !important; padding: 0 7px !important; }
+
+    /* 퀵슬롯(1~5) */
+    #qsBar { opacity: .62; }
+    #qsBar .qs { width: 36px !important; height: 36px !important; border-radius: 8px !important; }
+    #qsBar .qs:active { opacity: 1; }
+
+    /* ============================================================
+       🐾 필드 크기 40% 축소 (2026-12-01) — 캐릭터 랩 + 바닥 그림자
+       ------------------------------------------------------------
+       #pet(128px, 이동·집기 기준)은 그대로 두고 안쪽 그림만 0.6 으로 줄입니다.
+       transform-origin 을 발바닥(50% 100%)에 두어 서 있는 위치가 어긋나지 않아요.
+       무기·손·탈것은 모두 이 랩(#petScale) 안에 넣었습니다 (build.py).
+       ============================================================ */
+    #petScale {
+      position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+      transform: scale(0.6); transform-origin: 50% 100%;
+      will-change: transform;
+    }
+    /* 바닥 타원 그림자도 같은 비율로 (90×16 → 54×10) */
+    #shadow { width: 54px; height: 10px; }
   </style>
+  <!-- ===== 🖥 PC 투명 다마고치(Electron) 감지 — body 배경 투명 ===== -->
+  <script>
+    // start.bat 으로 띄운 투명 창인가? (preload 의 window.pickleElectron 또는 Electron UA)
+    (function () {
+      var on = false;
+      try { on = !!(window.pickleElectron || /Electron/i.test(String(navigator.userAgent || ''))); } catch (e) {}
+      if (!on) return;
+      var mark = function () { try { if (document.documentElement) document.documentElement.classList.add('pcTrans'); if (document.body) document.body.classList.add('pcTrans'); } catch (e) {} };
+      mark();                                        // 첫 화면부터 투명 (까만 배경이 한 번 번쩍이지 않게)
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mark, { once: true });
+      setTimeout(mark, 300); setTimeout(mark, 1500);   // 늦게 붙는 경우까지 한 번 더
+    })();
+  </script>
 </head>
 <body>
 
@@ -929,16 +1124,14 @@
     <button id="mMenu" class="mBar">☰ 메뉴</button>
     <div class="mPad">
       <!-- 왼손 엄지용 표준 십자(+) D-패드 : 위 ▲ / 가운데 ◀ ▶ / 아래 ▼ -->
-      <div class="mDpad" id="mDpad">
-        <button id="mUp" class="mBtn mArrow dp dp-up" aria-label="위쪽(도로 위)">▲</button>
-        <button id="mLeft" class="mBtn mArrow dp dp-left" aria-label="왼쪽">◀</button>
-        <button id="mRight" class="mBtn mArrow dp dp-right" aria-label="오른쪽">▶</button>
-        <button id="mDown" class="mBtn mArrow dp dp-down" aria-label="아래쪽(도로 아래)">▼</button>
+      <!-- 왼손 엄지용 동그란 가상 조이스틱 (원 안에서 밀어 상하좌우 이동) -->
+      <div class="mStick" id="mStick" aria-label="이동 조이스틱">
+        <div class="msKnob" id="msKnob"></div>
       </div>
       <button id="mJump" class="mBtn"><b>⬆</b>점프</button>
     </div>
     <div class="mAct">
-      <button id="mBag" class="mBtn"><b>🎒</b>무기</button>
+      <button id="mBag" class="mBtn"><b>🎒</b>가방</button>
       <button id="mBase" class="mBtn"><b>🗺</b>거점</button>
       <button id="mAtk" class="mBtn"><b>⚔</b>공격</button>
     </div>
@@ -998,7 +1191,7 @@
   <div id="world"></div>
   <div id="shadow"></div>
   <canvas id="castCv" width="256" height="256"></canvas>
-  <div id="pet" class="interactive"><div id="body"><canvas id="petCv" width="256" height="256"></canvas><div id="arm"></div><img id="wpn" alt=""><canvas id="fist" width="24" height="24"></canvas></div></div>
+  <div id="pet" class="interactive"><div id="petScale"><div id="body"><canvas id="petCv" width="256" height="256"></canvas><div id="arm"></div><img id="wpn" alt=""><canvas id="fist" width="24" height="24"></canvas></div></div></div>
   <div id="fx"></div>
   <div id="sky"></div>
   <div id="hud" class="bar"><i id="hudBar"></i></div>
@@ -2580,6 +2773,8 @@
        "emoji": "🧟"
       }
 ];
+    // 🐾 몬스터 그림 크기 40% 축소 (보스·특급·일반 상대 비율은 그대로)
+    MONSTERS.forEach((d) => { d.size = Math.max(24, Math.round((d.size || 128) * 0.6)); });
     MONSTERS.forEach((d) => { if (d.tier === 'boss' && !d.sp) { d.range = Math.round(d.range * 1.4); d.speed = Math.round(d.speed * 1.3); } });   // 보스: 사거리 +40%, 이동속도 +30%
     const TIER_SPAWN = { normal: 0.70, elite: 0.25, boss: 0.05 };   // 등장 비율
     const GRADE_W = {"normal":{"C":72.5,"B":13.5,"A":7.5,"S":4.0,"SS":2.0,"SSS":0.5},"elite":{"C":55.0,"B":20.0,"A":12.0,"S":7.5,"SS":4.0,"SSS":1.5},"boss":{"C":0.0,"B":35.0,"A":30.0,"S":20.0,"SS":11.0,"SSS":4.0},"special":{"C":0.0,"B":0.0,"A":50.0,"S":25.0,"SS":16.0,"SSS":9.0}};
@@ -4644,7 +4839,7 @@
       const h = Math.max(0, gY - y - P.oy);
       const w = 1 - Math.min(0.55, h / 420);
       shadow.style.transform =
-        'translate(' + (x + SIZE / 2 - 45 + P.ox * 0.5) + 'px,' + (gY + SIZE - 14) + 'px) scale(' + w + ',1)';
+        'translate(' + (x + SIZE / 2 - 27 + P.ox * 0.5) + 'px,' + (gY + SIZE - 8) + 'px) scale(' + w + ',1)';
       shadow.style.opacity = String(Math.max(0, 1 - h / 380));
 
       // 내 캐릭터 HP바 (전투 중이거나 방금 다쳤을 때만 표시)
@@ -4692,7 +4887,7 @@
     };
     PETS.forEach((p) => { const b = PET_BAL[p.id]; if (b) { p.hp = b[0]; p.atk = b[1]; p.aps = b[2]; } });
     { const _bs = { pet_12_tiger: 0.88, pet_21_polar_bear: 1.76, pet_25_panther: 2 }; PETS.forEach(p => { if (_bs[p.id]) p.big = _bs[p.id]; }); }
-    const PET_SCALE = 0.4;                         // 256px 그림 → 화면에서 약 102px (캐릭터는 128px)
+    const PET_SCALE = 0.24;                        // 256px 그림 → 화면에서 약 61px (캐릭터 128px → 40% 축소 후 77px)
     const PET_FRAMES = { idle: 2, walk: 4, attack: 3 };
     const pfr = (a) => (petDef && petDef.frames && petDef.frames[a]) || PET_FRAMES[a];
     const PET_FPS = { idle: 2.2, walk: 8, attack: 9 };
@@ -5026,7 +5221,9 @@
     (function setupRide() {
       rideWrap = document.createElement('div'); rideWrap.id = 'ridewrap';
       rideWrap.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;z-index:1;';
-      pet.insertBefore(rideWrap, bodyEl); rideWrap.appendChild(bodyEl);
+      // 40% 축소 랩(#petScale) 안에 넣어 탈것도 같이 줄어들게 합니다
+      const petScaleEl = document.getElementById('petScale');
+      if (petScaleEl) { petScaleEl.appendChild(rideWrap); } else { pet.insertBefore(rideWrap, bodyEl); } rideWrap.appendChild(bodyEl);
       rideShEl = document.createElement('div');
       rideShEl.style.cssText = 'position:absolute;display:none;border-radius:50%;pointer-events:none;z-index:0;background:radial-gradient(ellipse at center, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.45) 45%, rgba(0,0,0,0) 72%);';
       rideVeh = document.createElement('div');
@@ -5037,7 +5234,8 @@
       [rideGunEl, rideHandEl].forEach((e) => { e.alt = ''; e.draggable = false; e.style.cssText = 'position:absolute;left:0;top:0;width:512px;height:512px;max-width:none;display:none;pointer-events:none;'; });
       rideGunEl.style.transformOrigin = '256px 256px';
       rideVeh.appendChild(rideImgEl); rideVeh.appendChild(rideGunEl); rideVeh.appendChild(rideHandEl);   // 탈것을 잡아도 캐릭터를 잡은 것처럼 끌리게(.interactive 안)
-      pet.insertBefore(rideShEl, rideWrap); pet.insertBefore(rideVeh, rideWrap);
+      const _ps2 = document.getElementById('petScale') || pet;
+      _ps2.insertBefore(rideShEl, rideWrap); _ps2.insertBefore(rideVeh, rideWrap);
       fuelHud = document.createElement('div'); fuelHud.id = 'fuelHud'; fuelHud.style.display = 'none';
       fuelHud.innerHTML = '<div class="fh-top"><b>⛽ 연료</b><span class="fh-v"></span></div><div class="fh-bar"><i></i></div><div class="fh-km"></div>';
       document.body.appendChild(fuelHud);
@@ -5681,23 +5879,44 @@
     // 거점 그림 위쪽 빈 곳을 같은 그림을 위아래로 뒤집어(비춰) 채웁니다.
     //  · 위쪽 = 뒤집은 그림을 크게 흐리게(안개), 그 아래 = 건물 위로 스며드는 어두운 그라데이션
     let apocSkyFill = null, apocSkyHaze = null;
+    // 거점 배경 그림을 별도 레이어로 그리면서 위쪽 가장자리를 부드럽게 지웁니다
+    // (밤하늘 캔버스와 배경 그림이 만나는 곳의 뚜렷한 가로 이음매 제거)
+    let apocBgImg = null;
+    function apocBgLayer(bg, oy) {
+      try {
+        if (!apocBgImg) {
+          apocBgImg = document.createElement('div'); apocBgImg.id = 'apocBgImg';
+          apocBgImg.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:0;';
+          apocEl.insertBefore(apocBgImg, apocEl.firstChild);
+        }
+        apocBgImg.style.background = bg;
+        var _t = Math.max(0, (oy || 0) - 120);
+        var _m = 'linear-gradient(to bottom, rgba(0,0,0,0) ' + _t + 'px, rgba(0,0,0,.30) ' + ((oy || 0) + 12) + 'px, rgba(0,0,0,.92) ' + ((oy || 0) + 70) + 'px, #000 ' + ((oy || 0) + 130) + 'px)';
+        apocBgImg.style.webkitMaskImage = _m; apocBgImg.style.maskImage = _m;
+        apocEl.style.background = '';
+      } catch (e) { try { apocEl.style.background = bg; } catch (e2) {} }
+    }
     function hubSkyFill(box, ox, oy, W, w, h) {
       if (!apocSkyFill) {
         apocSkyFill = document.createElement('div'); apocSkyFill.id = 'apocSkyFill';
         apocSkyFill.style.cssText = 'position:absolute;left:0;top:0;overflow:hidden;pointer-events:none;z-index:0;';
         box.insertBefore(apocSkyFill, box.firstChild);
         apocSkyHaze = document.createElement('div'); apocSkyHaze.id = 'apocSkyHaze';
-        apocSkyHaze.style.cssText = 'position:absolute;left:0;width:100%;pointer-events:none;z-index:1;';
-        box.insertBefore(apocSkyHaze, box.firstChild);
+        apocSkyHaze.style.cssText = 'position:absolute;left:0;width:100%;pointer-events:none;z-index:2;';
+        box.appendChild(apocSkyHaze);   // 캔버스·건물 위에 그려야 이음매가 부드럽게 섞입니다
       }
       if (oy <= 1) { apocSkyFill.style.display = 'none'; apocSkyFill.innerHTML = ''; apocSkyHaze.style.display = 'none'; return; }
       apocSkyFill.style.display = 'block';
       apocSkyFill.style.width = W + 'px'; apocSkyFill.style.height = oy + 'px';
+      // 아래(이음매 쪽)로 갈수록 서서히 지워 배경 그림과 겹치게 → 경계선 제거
+      var _fm = 'linear-gradient(to bottom, #000 0px, #000 ' + Math.max(0, oy - 150) + 'px, rgba(0,0,0,.72) ' + Math.max(0, oy - 60) + 'px, rgba(0,0,0,0) ' + oy + 'px)';
+      apocSkyFill.style.webkitMaskImage = _fm; apocSkyFill.style.maskImage = _fm;
       apocSkyFill.innerHTML = '<div style="position:absolute;left:' + ox + 'px;top:' + oy + 'px;width:' + w + 'px;height:' + h + 'px;background:url(apocalypse_hub_bg_sky2.webp) center / 100% 100% no-repeat;transform:scaleY(-1);transform-origin:top center;filter:blur(22px) brightness(.62) saturate(.88)"></div>'
         + '<div style="position:absolute;left:0;top:0;width:100%;height:100%;background:linear-gradient(to top, rgba(8,10,15,0) 0%, rgba(8,10,15,.30) 40%, rgba(8,10,15,.82) 100%)"></div>';
       apocSkyHaze.style.display = 'block';
-      apocSkyHaze.style.top = Math.max(0, oy - 2) + 'px'; apocSkyHaze.style.height = Math.round(Math.min(160, h * 0.22)) + 'px';
-      apocSkyHaze.style.background = 'linear-gradient(to bottom, rgba(8,10,15,.38) 0%, rgba(8,10,15,.14) 55%, rgba(8,10,15,0) 100%)';
+      // 경계선 없이 섞이게: 이음매를 중심으로 위아래로 번지는 부드러운 그라데이션
+      apocSkyHaze.style.top = Math.max(0, oy - 58) + 'px'; apocSkyHaze.style.height = Math.round(Math.min(150, Math.max(96, h * 0.20))) + 'px';
+      apocSkyHaze.style.background = 'linear-gradient(to bottom, rgba(8,10,15,0) 0%, rgba(8,10,15,.30) 30%, rgba(8,10,15,.46) 52%, rgba(8,10,15,.22) 78%, rgba(8,10,15,0) 100%)';
     }
     function layoutApocV1() {
       if (!apocOn) return;
@@ -5781,7 +6000,7 @@
       const _kc = Math.max(W / _iw, H / _ih), _crop = (_iw * _kc - W) / 2;
       const k = _crop > 20 ? W / _iw : _kc;
       const ox = (W - _iw * k) / 2, oy = H - _ih * k;
-      apocEl.style.background = 'url(apocalypse_hub_bg_sky2.webp) ' + ox + 'px ' + oy + 'px / ' + (_iw * k) + 'px ' + (_ih * k) + 'px no-repeat';
+      apocBgLayer('url(apocalypse_hub_bg_sky2.webp) ' + ox + 'px ' + oy + 'px / ' + (_iw * k) + 'px ' + (_ih * k) + 'px no-repeat', oy);
       hubSkyFill(apocEl, ox, oy, W, _iw * k, _ih * k);
       const fs = Math.max(12, Math.round(H * 0.019));
       let h = '';
@@ -7892,7 +8111,7 @@
       HT.world.style.transform = 'scale(' + k + ') translate(' + (-HT.cam) + 'px,' + (-HT.oy) + 'px)';
       HT.el.querySelector('.hcity').style.backgroundPositionX = (-HT.cam * k * 0.15) + 'px';
       // 나
-      const F = htCharFrames(), sc = htSc(p.z), size = 150 * sc, py = htY(p.z);
+      const F = htCharFrames(), sc = htSc(p.z), size = 90 * sc, py = htY(p.z);   // 150 → 90 (40% 축소)
       const list = p.st === 'attack' ? F.attack : p.st === 'walk' ? F.walk : F.idle, idx = p.st === 'attack' ? Math.max(0, Math.min(list.length - 1, Math.floor((0.35 - p.act) / 0.35 * list.length))) : Math.floor(p.t * (p.st === 'walk' ? 8 : 2)) % list.length;
       const _fsrc = list[idx] || list[0] || baseSrc;
       if (_fsrc && p.img.getAttribute('src') !== _fsrc) p.img.src = _fsrc;
@@ -10657,7 +10876,14 @@
     }
     function c3Win(id) {
       SFX.play('clawWin');
-      const c = CHM[id]; CHS.own[id] = (CHS.own[id] || 0) + 1; chSave(); try { saveGame(); } catch (e) {}
+      const c = CHM[id];
+      // 🧸 보관함 50칸 — 가득 차면 담지 않고 알려 줍니다
+      if (typeof DOLL_CAP !== 'undefined' && typeof dollTotalCnt === 'function' && dollTotalCnt() >= DOLL_CAP) {
+        const w0 = C3.el.querySelector('.c3win');
+        w0.innerHTML = '<div class="w1">🧸 보관함이 가득 찼어요</div><div class="w3">인형 보관함은 ' + DOLL_CAP + '칸이에요. 장비창 인형 탭에서 판매한 뒤 다시 뽑아 주세요.</div>';
+        w0.style.display = 'flex'; clearTimeout(C3.winTo); C3.winTo = setTimeout(() => { w0.style.display = 'none'; }, 3600); c3Side(); return;
+      }
+      CHS.own[id] = (CHS.own[id] || 0) + 1; chSave(); try { saveGame(); } catch (e) {}
       const w = C3.el.querySelector('.c3win'); w.innerHTML = '<div class="w1">🎉 획득!</div><img src="' + chImg(id).src + '"><div class="w2" style="color:' + gradeColor(c[3]) + '">[' + c[3] + '] ' + c[1] + '</div><div class="w3">' + chBonusTxt(c) + '</div><div class="w4">오른쪽 목록에서 눌러 장착하세요</div>';
       w.style.display = 'flex'; clearTimeout(C3.winTo); C3.winTo = setTimeout(() => { w.style.display = 'none'; }, 3600); c3Side();
     }
@@ -11356,18 +11582,18 @@
         '<div style="background:#14161e;border-radius:10px;padding:8px 12px;font-size:13px">' + row('단가', '🪙 ' + bq.unit.toLocaleString() + ' <small style="color:#889">/ ' + bq.per + '</small>') + row('수량', bq.n.toLocaleString() + ' × ' + bq.per + ' = ' + bq.got(bq.n)) +
         '<div style="border-top:1px dashed #3a4050;margin:4px 0"></div>' + row('합계', '🪙 ' + tot.toLocaleString(), '#ffd23f') + row('보유 골드', '🪙 ' + gold.toLocaleString()) + row('구매 후 남는 골드', '🪙 ' + after.toLocaleString(), after < 0 ? '#ff6b6b' : '#7CFF8A') + '</div>' +
         (bq.n > mx ? '<div style="color:#ff8a8a;font-size:12px;margin-top:6px">❗ 최대 ' + mx + '개까지 살 수 있어요 (' + why + ' 제한)</div>' : '<div style="color:#889;font-size:11px;margin-top:6px">최대 ' + mx + '개 (' + why + ' 기준) · 지금 보유 ' + bq.have + '</div>') +
-        '<div style="display:flex;gap:8px;margin-top:10px"><button data-q="cancel" style="flex:1">취소</button><button data-q="buy" style="flex:2;background:' + (ok ? '#3b6fe0' : '#333a4a') + ';border-color:' + (ok ? '#6f98ff' : '#444') + ';font-weight:900;font-size:15px"' + (ok ? '' : ' disabled') + '>🪙 ' + tot.toLocaleString() + ' 구매</button></div>';
+        '<div class="bq-foot" style="display:flex;gap:8px;margin-top:10px"><button data-q="cancel" style="flex:1">취소</button><button data-q="buy" style="flex:2;background:' + (ok ? '#3b6fe0' : '#333a4a') + ';border-color:' + (ok ? '#6f98ff' : '#444') + ';font-weight:900;font-size:15px"' + (ok ? '' : ' disabled') + '>🪙 ' + tot.toLocaleString() + ' 구매</button></div>';
       if (!keepInput) bqEl.querySelector('input').value = bq.n;
     }
     function bqOpen(t) {
       bq = bqInfo(t); if (!bq) return; bq.n = 1;
-      if (!bqEl) { bqEl = document.createElement('div'); bqEl.className = 'interactive'; document.body.appendChild(bqEl);
+      if (!bqEl) { bqEl = document.createElement('div'); bqEl.id = 'bqEl'; bqEl.className = 'interactive'; document.body.appendChild(bqEl);
         bqEl.style.cssText = 'position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;font-family:"Malgun Gothic",sans-serif';
         bqEl.addEventListener('click', (e) => { if (e.target === bqEl) return bqClose(); const b = e.target.closest('[data-q]'); if (!b || b.disabled) return; const v = b.dataset.q;
           if (v === 'cancel') return bqClose(); if (v === 'max') bq.n = bqMax()[0]; else if (v === 'buy') return bqBuy(); else bq.n = Math.max(1, bq.n + +v); bqRender(); });
         bqEl.addEventListener('input', (e) => { if (e.target.tagName === 'INPUT') { bq.n = Math.max(0, parseInt(e.target.value.replace(/[^0-9]/g, '') || '0', 10)); bqRender(true); } });
         bqEl.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') bqBuy(); else if (e.key === 'Escape') bqClose(); }); }
-      bqEl.innerHTML = '<div style="width:340px;background:linear-gradient(#262a36,#1b1e27);border:2px solid #4a5068;border-radius:14px;padding:14px 16px;color:#fff;box-shadow:0 14px 40px rgba(0,0,0,.6)">' +
+      bqEl.innerHTML = '<div class="bq-card" style="width:340px;background:linear-gradient(#262a36,#1b1e27);border:2px solid #4a5068;border-radius:14px;padding:14px 16px;color:#fff;box-shadow:0 14px 40px rgba(0,0,0,.6)">' +
         '<div style="display:flex;align-items:center;gap:10px">' + bq.icon + '<div><b style="font-size:16px">' + bq.name + '</b><br><small style="color:#aab">대량 구매 · 개수를 입력하세요</small></div></div>' +
         '<div style="display:flex;align-items:center;gap:8px;margin-top:10px"><span style="color:#aab;white-space:nowrap">수량</span><input type="text" inputmode="numeric" style="flex:1;font-size:20px;font-weight:900;text-align:center;background:#0e1016;color:#fff;border:2px solid #3b6fe0;border-radius:8px;padding:6px" value="1"><span style="color:#aab">개</span></div><div class="bq-b"></div></div>';
       bqEl.querySelectorAll('button').forEach(() => {}); bqEl.style.display = 'flex';
@@ -12039,6 +12265,54 @@
       bindHold($('mLeft'), -1);
       bindHold($('mRight'), 1);
 
+      // ---------- (1-2) 🕹 동그란 가상 조이스틱 (원 안에서 밀어 상하좌우) ----------
+      //   좌우 = 걷기(mv.dir) · 위/아래 = 도로 깊이(RD.tUp / RD.tDown)
+      //   첫 화면·거점·데드존 모두 같은 방식으로 움직입니다. (PC 방향키·WASD 는 그대로)
+      (function joystick() {
+        const base = $('mStick'), knob = $('msKnob');
+        if (!base) return;
+        const DEAD = 9;                 // 가운데 데드존(px) — 살짝 밀어도 방향이 잡히게
+        let pid = null, cx = 0, cy = 0;
+        const rad = () => Math.max(20, (base.clientWidth || 96) / 2 - (knob ? (knob.offsetWidth || 40) / 2 : 20));
+        const reset = () => {
+          pid = null; mv.dir = 0;
+          try { if (typeof RD !== 'undefined' && RD) { RD.tUp = false; RD.tDown = false; } } catch (e) {}
+          base.classList.remove('on');
+          if (knob) knob.style.transform = 'translate(0px, 0px)';
+        };
+        const apply = (dx, dy) => {
+          const R = rad(), d = Math.hypot(dx, dy);
+          const k = d > R ? R / d : 1;                       // 손잡이는 원 반경 안에서만
+          if (knob) knob.style.transform = 'translate(' + (dx * k).toFixed(1) + 'px,' + (dy * k).toFixed(1) + 'px)';
+          mv.dir = dx > DEAD ? 1 : (dx < -DEAD ? -1 : 0);      // 좌우 걷기
+          try {                                              // 앞/뒤(도로 깊이)
+            if (typeof RD !== 'undefined' && RD) { RD.tUp = dy < -DEAD; RD.tDown = dy > DEAD; }
+          } catch (e) {}
+        };
+        base.addEventListener('pointerdown', (e) => {
+          if (pid !== null) return;                          // 다른 손가락이 이미 잡고 있음
+          e.preventDefault(); e.stopPropagation();
+          pid = e.pointerId;
+          try { base.setPointerCapture(pid); } catch (err) {}
+          const r = base.getBoundingClientRect();
+          cx = r.left + r.width / 2; cy = r.top + r.height / 2;
+          base.classList.add('on');
+          apply(e.clientX - cx, e.clientY - cy);
+        });
+        base.addEventListener('pointermove', (e) => {
+          if (pid === null || e.pointerId !== pid) return;
+          e.preventDefault();
+          apply(e.clientX - cx, e.clientY - cy);
+        });
+        ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => {
+          base.addEventListener(ev, (e) => { if (pid === null || e.pointerId === pid) reset(); });
+        });
+        base.addEventListener('contextmenu', (e) => e.preventDefault());
+        base.addEventListener('dragstart', (e) => e.preventDefault());
+        window.addEventListener('blur', reset);
+        window.__stick = { reset, get: () => ({ dir: mv.dir, up: typeof RD !== 'undefined' ? RD.tUp : null, down: typeof RD !== 'undefined' ? RD.tDown : null, pid }) };
+      })();
+
       // ---------- (2) 점프 · 공격 · 무기 · 거점 ----------
       $('mJump').addEventListener('click', (e) => {
         e.stopPropagation();
@@ -12309,6 +12583,8 @@
     //  (장비창 #equip 의 탭 목록에 '인형'으로 들어갑니다)
     // ============================================================
     const DOLL_SELL = { C: 5000, B: 9000, A: 18000, S: 32000, SS: 50000, SSS: 80000 };   // 등급별 인형 판매가
+    const DOLL_CAP = 50;                                                                // 🧸 인형 보관함 50칸 (무기 50칸과 같게)
+    const dollTotalCnt = () => CHARMS.reduce((s, c) => s + (CHS.own[c[0]] || 0), 0);
     const dollSellVal = (id) => { const c = CHM[id]; return c ? (DOLL_SELL[c[3]] || 200) : 0; };
     let dollSel = null, dollSellArm = 0;
     const DOLL_ORD = { SSS: 0, SS: 1, S: 2, A: 3, B: 4, C: 5 };
@@ -12335,7 +12611,7 @@
     function dollTabHtml() {
       const ids = dollOwnList();
       const total = ids.reduce((s, id) => s + (CHS.own[id] || 0), 0);
-      let h = '<div class="eq-chips" style="margin:4px 0"><span class="gl">🧸 뽑은 인형 <b style="color:#ffd23f">' + ids.length + '</b>종 · 모두 <b style="color:#ffd23f">' + total + '</b>개 · 장착 ' + CHS.eq.length + '/3</span></div>';
+      let h = '<div class="eq-chips" style="margin:4px 0"><span class="gl">🧸 뽑은 인형 <b style="color:#ffd23f">' + ids.length + '</b>종 · 모두 <b style="color:#ffd23f">' + total + '</b>개 (<b style="color:' + (total >= DOLL_CAP ? '#ff8a8a' : '#ffd23f') + '">' + total + ' / ' + DOLL_CAP + '칸</b>) · 장착 ' + CHS.eq.length + '/3</span></div>';
       h += '<div class="eq-grid">';
       if (!ids.length) h += '<div class="gl" style="grid-column:1/-1;padding:8px 2px">아직 뽑은 인형이 없어요. 아포칼립스의 🧸 인형뽑기에서 뽑아 보세요.</div>';
       ids.forEach((id) => {
@@ -12345,6 +12621,8 @@
           '<i class="gtag">' + c[3] + '</i>' + (n > 1 ? '<i class="cnt">' + n + '</i>' : '') +
           (on ? '<i class="stag" style="color:#7CFF8A">✓</i>' : '') + '</div>';
       });
+      // 🧸 무기 탭처럼 '빈 칸'까지 그려서 50칸 보관함으로 보이게
+      for (let i = ids.length; i < DOLL_CAP; i++) h += '<div class="eq-slot empty"></div>';
       h += '</div><div class="eq-detail">';
       const c = dollSel && CHM[dollSel];
       if (c) {
@@ -13927,10 +14205,28 @@
     const LANE_TOL = 70;                 // 차선이 이만큼 안이면 서로 때릴 수 있어요
     const ROAD_SPEED = 150;              // 위/아래로 걷는 속도(px/초)
 
-    // 도로 깊이 조작이 되는 때 = 아포칼립스 전투 중 (거점·미니게임·창 열림 제외)
+    // 🖥 지금이 'PC 투명 다마고치(Electron)' 창인가? — build.py 가 <head> 에 넣는 html.pcTrans 와 같은 판단
+    function pcTransMode() {
+      try { if (document.documentElement && document.documentElement.classList.contains('pcTrans')) return true; } catch (e) {}
+      try { if (window.pickleElectron) return true; } catch (e) {}
+      try { return /Electron/i.test(String(navigator.userAgent || '')); } catch (e) {}
+      return false;
+    }
+
+    // 📱 모바일(터치 조작 패드) — 첫 화면(펫 대기)에서도 도로 위 앞뒤(깊이) 이동을 켭니다.
+    //    PC 투명 다마고치(Electron)는 지금처럼 바닥 고정 방식 그대로입니다.
+    function mobileRoamOn() {
+      if (pcTransMode()) return false;
+      try {
+        if (document.body && document.body.classList.contains('touch')) return true;      // 조작 패드가 켜진 모바일
+        return ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);              // 패드를 끈 터치 기기도 이동은 가능하게
+      } catch (e) { return false; }
+    }
+
+    // 도로 깊이 조작이 되는 때 = 아포칼립스 전투 중 + (모바일의 첫 화면) (거점·미니게임·창 열림 제외)
     function roadModeOn() {
       try {
-        if (!apocOn) return false;
+        if (!apocOn && !mobileRoamOn()) return false;
         if (typeof fainted !== 'undefined' && fainted) return false;
         if (typeof sheltered !== 'undefined' && sheltered) return false;
         if (isHeld()) return false;
@@ -13995,6 +14291,7 @@
     // 매 프레임: 위/아래 이동 + 좌우 키 이동 + 펫 차선 따라가기
     function updateRoadDepth(dt) {
       const maxR = roadMaxY();
+      const roam = apocOn || mobileRoamOn();        // 📱 모바일은 첫 화면에서도 깊이 이동
       let v = 0;
       if (roadModeOn()) {
         if (RD.keyUp || RD.tUp) v += 1;
@@ -14004,14 +14301,14 @@
         const dr = clamp(v * ROAD_SPEED * dt, -ROAD_DEPTH, maxR - ROAD_DEPTH);
         if (dr) { ROAD_DEPTH += dr; y -= dr; }
       }
-      if (!apocOn && ROAD_DEPTH > 0) {                        // 거점으로 나오면 부드럽게 내려옴
+      if (!roam && ROAD_DEPTH > 0) {                          // 거점으로 나오면 부드럽게 내려옴
         const dr = Math.min(ROAD_DEPTH, 320 * dt);
         ROAD_DEPTH -= dr; y += dr;
       }
       if (ROAD_DEPTH > maxR) { y += ROAD_DEPTH - maxR; ROAD_DEPTH = maxR; }
       if (ROAD_DEPTH < 0) { y -= ROAD_DEPTH; ROAD_DEPTH = 0; }
 
-      const want = apocOn ? ROAD_DEPTH : 0;
+      const want = roam ? ROAD_DEPTH : 0;
       RD.pet += clamp(want - RD.pet, -260 * dt, 260 * dt);
 
       roadKeyWalk();
@@ -14099,8 +14396,8 @@
         if (!m) return;
         if (!usable(e)) return;
         e.preventDefault();
-        if (m === 'U') { if (!apocOn) return; RD.keyUp = true; }
-        else if (m === 'D') { if (!apocOn) return; RD.keyDown = true; }
+        if (m === 'U') { if (!(apocOn || mobileRoamOn())) return; RD.keyUp = true; }
+        else if (m === 'D') { if (!(apocOn || mobileRoamOn())) return; RD.keyDown = true; }
         else if (m === 'L') RD.keyL = true;
         else RD.keyR = true;
       }, true);
@@ -14149,9 +14446,11 @@
       menuEl.appendChild(d);
     })();
 
-    // ---------- 모바일 ▲ ▼ 버튼 (아포칼립스에서만 보임) ----------
+    // ---------- 🕹 모바일 조이스틱 (road-depth.js 판: 이제 mobile-layer.js 의 조이스틱이
+    //   RD.tUp / RD.tDown 을 직접 다룹니다 — 예전 ▲▼ 버튼이 없어져 이 연결은 비어 있습니다) ----------
     (function roadButtons() {
       const up = document.getElementById('mUp'), dn = document.getElementById('mDown');
+      if (!up && !dn) return;                              // 조이스틱으로 교체됨
       const bind = (el, key) => {
         if (!el) return;
         const on = (e) => { e.preventDefault(); e.stopPropagation(); RD[key] = true; el.classList.add('on'); };
@@ -14163,11 +14462,20 @@
       bind(up, 'tUp'); bind(dn, 'tDown');
     })();
 
+    // 📱 body.roam — 모바일 첫 화면에서도 ▲▼(앞뒤 깊이) 버튼을 켜 두기 위한 표시
+    //    (mobile.css 의 body.roam #mHud .dp-up/.dp-down 규칙과 짝)
+    (function roamClass() {
+      const sync = () => {
+        try { document.body.classList.toggle('roam', mobileRoamOn()); } catch (e) {}
+      };
+      sync(); setInterval(sync, 300);
+    })();
+
     // 테스트·디버그용
     window.__road = {
       get: () => ROAD_DEPTH, max: () => roadMaxY(), pet: () => RD.pet,
       mode: () => roadModeOn(), lanes: () => monsters.map((o) => Math.round(o.roadY || 0)),
-      keys: RD,
+      keys: RD, roam: () => mobileRoamOn(), pc: () => pcTransMode(),
     };
     window.__keys = {
       bag: () => (typeof equipOpen !== 'undefined' ? equipOpen : null),
@@ -14635,8 +14943,8 @@
         if (typeof DG !== 'undefined' && DG.on) return true;
         if (typeof FS !== 'undefined' && FS.on) return true;
         if (typeof C3 !== 'undefined' && C3.on) return true;
-        const ids = ['menu', 'shop', 'statp', 'petp', 'jobs', 'casino', 'gfx', 'enhFx',
-          'wmap', 'dexw', 'fishw', 'stk', 'bqEl', 'savew', 'rotateHint'];
+        const ids = ['menu', 'shop', 'statp', 'petp', 'jobw', 'fusew', 'casino', 'gfx', 'enhFx',
+          'wmap', 'dexw', 'fishw', 'stk', 'bqEl', 'savew', 'rotateHint', 'c3w', 'dgw', 'hunt'];
         for (let i = 0; i < ids.length; i++) if (pcUiVisible(ids[i])) return true;
         // 조작 패드·버튼 HUD 는 항상 클릭을 받습니다 (터치 기기/패드 켠 PC)
         if (document.body.classList.contains('touch')) return true;
@@ -14721,7 +15029,8 @@
     })();
 
     // (6) 서브 화면(인형뽑기·낚시·상점·가챠·도박장·약국·주유소·증권·저격·장비창·던전·메뉴)이
-    //     하나라도 열려 있으면 body.subOpen → '🏠 아포칼립스 나가기'를 숨겨서 다른 버튼을 가리지 않게
+    //     하나라도 열려 있으면 body.subOpen → 뒤 HUD(십자 패드·스킬 바·퀵슬롯)를 숨기고
+    //     '🏠 아포칼립스 나가기'도 숨겨서 다른 버튼을 가리지 않게 합니다.
     (function subOpenClass() {
       const vis = (id) => {
         const e = document.getElementById(id);
@@ -14738,12 +15047,16 @@
             (typeof sheltered !== 'undefined' && sheltered);
         } catch (e) {}
         if (!open) {
-          const ids = ['menu', 'shop', 'statp', 'petp', 'jobs', 'casino', 'gfx', 'enhFx',
+          const ids = ['menu', 'shop', 'statp', 'petp', 'jobw', 'fusew', 'casino', 'gfx', 'enhFx',
             'wmap', 'dexw', 'fishw', 'stk', 'bqEl', 'savew'];
           for (let i = 0; i < ids.length; i++) if (vis(ids[i])) { open = true; break; }
         }
         document.body.classList.toggle('subOpen', !!open);
       };
+      // 창을 열고 닫는 즉시 반영되도록 클릭·키 입력 뒤에도 한 번 더 맞춥니다 (200ms 주기 + 이벤트)
+      ['pointerdown', 'click', 'keydown', 'touchstart'].forEach((ev) => {
+        document.addEventListener(ev, () => setTimeout(sync, 0), true);
+      });
       sync(); setInterval(sync, 200);
     })();
 
