@@ -40,7 +40,7 @@
       "attack": 15,
       "speed": 1.5,
       "range": 50,
-      "drop_rate_pct": 9.0,
+      "drop_rate_pct": 4.0,
       "file": "weapons/17_tactical_flashlight.png"
     },
     {
@@ -51,7 +51,7 @@
       "attack": 18,
       "speed": 1.1,
       "range": 55,
-      "drop_rate_pct": 9.0,
+      "drop_rate_pct": 4.0,
       "file": "weapons/08_frying_pan.png"
     },
     {
@@ -62,7 +62,7 @@
       "attack": 19,
       "speed": 1.2,
       "range": 75,
-      "drop_rate_pct": 9.0,
+      "drop_rate_pct": 4.0,
       "file": "weapons/07_golf_club.png"
     },
     {
@@ -73,7 +73,7 @@
       "attack": 20,
       "speed": 1.15,
       "range": 85,
-      "drop_rate_pct": 9.0,
+      "drop_rate_pct": 4.0,
       "file": "weapons/16_hockey_stick.png"
     },
     {
@@ -84,7 +84,7 @@
       "attack": 23,
       "speed": 0.95,
       "range": 70,
-      "drop_rate_pct": 9.0,
+      "drop_rate_pct": 4.0,
       "file": "weapons/01_wooden_plank.png"
     },
     {
@@ -95,7 +95,7 @@
       "attack": 28,
       "speed": 1.6,
       "range": 50,
-      "drop_rate_pct": 4.5,
+      "drop_rate_pct": 2.6,
       "file": "weapons/05_kitchen_knife.png"
     },
     {
@@ -106,7 +106,7 @@
       "attack": 30,
       "speed": 1.25,
       "range": 55,
-      "drop_rate_pct": 4.5,
+      "drop_rate_pct": 2.6,
       "file": "weapons/09_hammer.png"
     },
     {
@@ -117,7 +117,7 @@
       "attack": 33,
       "speed": 1.15,
       "range": 75,
-      "drop_rate_pct": 4.5,
+      "drop_rate_pct": 2.6,
       "file": "weapons/02_aluminum_bat.png"
     },
     {
@@ -128,7 +128,7 @@
       "attack": 34,
       "speed": 1.1,
       "range": 75,
-      "drop_rate_pct": 4.5,
+      "drop_rate_pct": 2.6,
       "file": "weapons/13_shovel.png"
     },
     {
@@ -139,7 +139,7 @@
       "attack": 35,
       "speed": 1.0,
       "range": 80,
-      "drop_rate_pct": 4.5,
+      "drop_rate_pct": 2.6,
       "file": "weapons/18_steel_pipe.png"
     },
     {
@@ -150,7 +150,7 @@
       "attack": 38,
       "speed": 0.9,
       "range": 65,
-      "drop_rate_pct": 4.5,
+      "drop_rate_pct": 2.6,
       "file": "weapons/04_pipe_wrench.png"
     },
     {
@@ -161,7 +161,7 @@
       "attack": 39,
       "speed": 1.55,
       "range": 65,
-      "drop_rate_pct": 2.5,
+      "drop_rate_pct": 1.4,
       "file": "weapons/11_police_baton.png"
     },
     {
@@ -172,7 +172,7 @@
       "attack": 43,
       "speed": 1.15,
       "range": 70,
-      "drop_rate_pct": 2.5,
+      "drop_rate_pct": 1.4,
       "file": "weapons/03_crowbar.png"
     },
     {
@@ -183,7 +183,7 @@
       "attack": 45,
       "speed": 1.05,
       "range": 90,
-      "drop_rate_pct": 2.5,
+      "drop_rate_pct": 1.4,
       "file": "weapons/19_fire_extinguisher.png"
     },
     {
@@ -194,7 +194,7 @@
       "attack": 48,
       "speed": 1.35,
       "range": 70,
-      "drop_rate_pct": 2.5,
+      "drop_rate_pct": 1.4,
       "file": "weapons/10_machete.png"
     },
     {
@@ -205,7 +205,7 @@
       "attack": 50,
       "speed": 0.95,
       "range": 75,
-      "drop_rate_pct": 2.5,
+      "drop_rate_pct": 1.4,
       "file": "weapons/12_bolt_cutter.png"
     },
     {
@@ -216,7 +216,7 @@
       "attack": 53,
       "speed": 0.85,
       "range": 80,
-      "drop_rate_pct": 2.5,
+      "drop_rate_pct": 1.4,
       "file": "weapons/15_pickaxe.png"
     },
     {
@@ -227,7 +227,7 @@
       "attack": 45,
       "speed": 1.7,
       "range": 350,
-      "drop_rate_pct": 2.0,
+      "drop_rate_pct": 1.1,
       "file": "weapons/01_pistol.png"
     },
     {
@@ -238,7 +238,7 @@
       "attack": 48,
       "speed": 1.3,
       "range": 320,
-      "drop_rate_pct": 2.0,
+      "drop_rate_pct": 1.1,
       "file": "weapons/04_revolver.png"
     },
     {
@@ -249,7 +249,7 @@
       "attack": 69,
       "speed": 1.0,
       "range": 85,
-      "drop_rate_pct": 2.0,
+      "drop_rate_pct": 1.1,
       "file": "weapons/06_fire_axe.png"
     },
     {
@@ -260,7 +260,7 @@
       "attack": 90,
       "speed": 0.7,
       "range": 85,
-      "drop_rate_pct": 2.0,
+      "drop_rate_pct": 1.1,
       "file": "weapons/20_sledgehammer.png"
     },
     {
@@ -271,7 +271,7 @@
       "attack": 85,
       "speed": 2.2,
       "range": 75,
-      "drop_rate_pct": 1.6,
+      "drop_rate_pct": 0.75,
       "file": "weapons/14_chainsaw.png"
     },
     {
@@ -282,7 +282,7 @@
       "attack": 38,
       "speed": 3.5,
       "range": 380,
-      "drop_rate_pct": 1.2,
+      "drop_rate_pct": 0.75,
       "file": "weapons/05_smg.png"
     },
     {
@@ -293,7 +293,7 @@
       "attack": 110,
       "speed": 0.85,
       "range": 260,
-      "drop_rate_pct": 1.2,
+      "drop_rate_pct": 0.75,
       "file": "weapons/02_shotgun.png"
     },
     {
@@ -304,7 +304,7 @@
       "attack": 65,
       "speed": 3.2,
       "range": 480,
-      "drop_rate_pct": 0.6,
+      "drop_rate_pct": 0.55,
       "file": "weapons/03_rifle.png"
     },
     {
@@ -315,12 +315,313 @@
       "attack": 260,
       "speed": 0.35,
       "range": 650,
-      "drop_rate_pct": 0.4,
+      "drop_rate_pct": 0.55,
       "file": "weapons/06_sniper.png"
+    },
+    {
+      "id": "mech_01_nail_bomb",
+      "name": "수제 못 폭탄",
+      "grade": "C",
+      "category": "투척",
+      "attack": 26,
+      "speed": 0.55,
+      "range": 190,
+      "drop_rate_pct": 4.0
+    },
+    {
+      "id": "mech_02_pipe_bomb",
+      "name": "파이프 폭탄",
+      "grade": "C",
+      "category": "투척",
+      "attack": 44,
+      "speed": 0.5,
+      "range": 210,
+      "drop_rate_pct": 4.0
+    },
+    {
+      "id": "mech_05_nail_gun",
+      "name": "개조 전동 네일건",
+      "grade": "C",
+      "category": "총기",
+      "attack": 14,
+      "speed": 4.0,
+      "range": 300,
+      "drop_rate_pct": 4.0
+    },
+    {
+      "id": "mech_11_spark_baton",
+      "name": "고전압 스파크 배턴",
+      "grade": "C",
+      "category": "근접",
+      "attack": 18,
+      "speed": 1.6,
+      "range": 70,
+      "drop_rate_pct": 4.0
+    },
+    {
+      "id": "mech_17_bolt_launcher",
+      "name": "개조 스프링 볼트 발사기",
+      "grade": "C",
+      "category": "총기",
+      "attack": 22,
+      "speed": 1.1,
+      "range": 260,
+      "drop_rate_pct": 4.0
+    },
+    {
+      "id": "mech_12_gas_torch",
+      "name": "개조 가스 화염 토치",
+      "grade": "B",
+      "category": "화염",
+      "attack": 12,
+      "speed": 5.0,
+      "range": 110,
+      "drop_rate_pct": 2.6
+    },
+    {
+      "id": "mech_18_rivet_gun",
+      "name": "공압 리벳 건",
+      "grade": "B",
+      "category": "총기",
+      "attack": 11,
+      "speed": 5.5,
+      "range": 240,
+      "drop_rate_pct": 2.6
+    },
+    {
+      "id": "mech_03_emp_grenade",
+      "name": "EMP 충격 수류탄",
+      "grade": "B",
+      "category": "투척",
+      "attack": 36,
+      "speed": 0.6,
+      "range": 200,
+      "drop_rate_pct": 2.6
+    },
+    {
+      "id": "sw_b01_wooden",
+      "name": "훈련용 목검",
+      "grade": "B",
+      "category": "근접",
+      "attack": 30,
+      "speed": 1.5,
+      "range": 85,
+      "drop_rate_pct": 2.6
+    },
+    {
+      "id": "sw_b02_steel",
+      "name": "녹슨 강철 장검",
+      "grade": "B",
+      "category": "근접",
+      "attack": 40,
+      "speed": 1.3,
+      "range": 90,
+      "drop_rate_pct": 2.6
+    },
+    {
+      "id": "mech_06_mini_turret",
+      "name": "휴대용 자동 포탑",
+      "grade": "A",
+      "category": "설치형",
+      "attack": 24,
+      "speed": 3.0,
+      "range": 340,
+      "drop_rate_pct": 1.4
+    },
+    {
+      "id": "mech_13_smart_mine",
+      "name": "레이저 트립 지뢰",
+      "grade": "A",
+      "category": "설치형",
+      "attack": 120,
+      "speed": 0.25,
+      "range": 60,
+      "drop_rate_pct": 1.4
+    },
+    {
+      "id": "mech_19_shock_net_gun",
+      "name": "전격 그물 런처",
+      "grade": "A",
+      "category": "총기",
+      "attack": 20,
+      "speed": 0.8,
+      "range": 280,
+      "drop_rate_pct": 1.4
+    },
+    {
+      "id": "sw_a01_katana",
+      "name": "생존자 카타나",
+      "grade": "A",
+      "category": "근접",
+      "attack": 62,
+      "speed": 1.7,
+      "range": 95,
+      "drop_rate_pct": 1.4
+    },
+    {
+      "id": "sw_a02_serrated",
+      "name": "이빨 달린 대검",
+      "grade": "A",
+      "category": "근접",
+      "attack": 76,
+      "speed": 1.1,
+      "range": 95,
+      "drop_rate_pct": 1.4
+    },
+    {
+      "id": "mech_07_arc_welder",
+      "name": "아크 플라즈마 방전기",
+      "grade": "S",
+      "category": "특수",
+      "attack": 58,
+      "speed": 1.4,
+      "range": 130,
+      "drop_rate_pct": 1.1
+    },
+    {
+      "id": "mech_08_ctrl_s",
+      "name": "전투 정찰 드론 세트",
+      "grade": "S",
+      "category": "드론 세트",
+      "attack": 20,
+      "speed": 2.2,
+      "range": 380,
+      "drop_rate_pct": 1.1
+    },
+    {
+      "id": "mech_14_mini_gatling",
+      "name": "휴대용 미니 개틀링",
+      "grade": "S",
+      "category": "총기",
+      "attack": 13,
+      "speed": 9.0,
+      "range": 320,
+      "drop_rate_pct": 1.1
+    },
+    {
+      "id": "mech_20_spider_bot",
+      "name": "4족 보행 스파이더 봇",
+      "grade": "S",
+      "category": "자동",
+      "attack": 22,
+      "speed": 2.0,
+      "range": 200,
+      "drop_rate_pct": 1.1
+    },
+    {
+      "id": "sw_s01_chain",
+      "name": "전동 톱날 대검",
+      "grade": "S",
+      "category": "근접",
+      "attack": 95,
+      "speed": 1.5,
+      "range": 100,
+      "drop_rate_pct": 1.1
+    },
+    {
+      "id": "mech_04_remote_c4",
+      "name": "원격 C4 폭약",
+      "grade": "SS",
+      "category": "설치형",
+      "attack": 150,
+      "speed": 0.35,
+      "range": 240,
+      "drop_rate_pct": 0.75
+    },
+    {
+      "id": "mech_09_ctrl_ss",
+      "name": "중화기 로켓 드론 세트",
+      "grade": "SS",
+      "category": "드론 세트",
+      "attack": 90,
+      "speed": 0.7,
+      "range": 420,
+      "drop_rate_pct": 0.75
+    },
+    {
+      "id": "mech_15_rocket_turret",
+      "name": "중장갑 미사일 포탑",
+      "grade": "SS",
+      "category": "설치형",
+      "attack": 85,
+      "speed": 0.6,
+      "range": 460,
+      "drop_rate_pct": 0.75
+    },
+    {
+      "id": "mech_21_tesla_tower",
+      "name": "휴대용 테슬라 코일 타워",
+      "grade": "SS",
+      "category": "설치형",
+      "attack": 45,
+      "speed": 1.2,
+      "range": 240,
+      "drop_rate_pct": 0.75
+    },
+    {
+      "id": "sw_ss01_plasma",
+      "name": "플라즈마 세이버",
+      "grade": "SS",
+      "category": "근접",
+      "attack": 130,
+      "speed": 1.35,
+      "range": 105,
+      "drop_rate_pct": 0.75
+    },
+    {
+      "id": "mech_10_ctrl_sss",
+      "name": "스텔스 레일건 드론 세트",
+      "grade": "SSS",
+      "category": "드론 세트",
+      "attack": 180,
+      "speed": 0.9,
+      "range": 520,
+      "drop_rate_pct": 0.55
+    },
+    {
+      "id": "mech_16_rail_cannon",
+      "name": "블랙·골드 레일 캐논",
+      "grade": "SSS",
+      "category": "총기",
+      "attack": 210,
+      "speed": 0.55,
+      "range": 560,
+      "drop_rate_pct": 0.55
+    },
+    {
+      "id": "mech_22_power_gauntlet",
+      "name": "블랙·골드 파워 건틀릿",
+      "grade": "SSS",
+      "category": "근접",
+      "attack": 165,
+      "speed": 1.1,
+      "range": 80,
+      "drop_rate_pct": 0.55
+    },
+    {
+      "id": "sw_sss01_furnace",
+      "name": "용광로 대검",
+      "grade": "SSS",
+      "category": "근접",
+      "attack": 210,
+      "speed": 0.85,
+      "range": 110,
+      "drop_rate_pct": 0.55
+    },
+    {
+      "id": "sw_sss02_holy",
+      "name": "심판의 성검",
+      "grade": "SSS",
+      "category": "근접",
+      "attack": 240,
+      "speed": 0.75,
+      "range": 115,
+      "drop_rate_pct": 0.55
     }
   ],
   "balance_notes": {
     "melee_buff_2026_12_01": "근접 무기 공격력 +25% (2026-12-01). 총기는 그대로.",
-    "sniper_2026_12_01": "저격소총(06_sniper): 공격속도 0.55 → 0.35 (2.85초당 1발), 공격력 220 → 260."
+    "sniper_2026_12_01": "저격소총(06_sniper): 공격속도 0.55 → 0.35 (2.85초당 1발), 공격력 220 → 260.",
+    "mechanic_sword_2026_12_01": "B~SSS 메카닉·검 30종 추가 (C 5 · B 5 · A 5 · S 5 · SS 5 · SSS 5). 메카닉은 C급 입문 5종 포함, 검은 B~SSS 8종. 같은 등급 안에서는 같은 드랍률."
   }
 }
