@@ -3,11 +3,12 @@
  * - 설치 가능 조건(오프라인에서도 껍데기가 뜨는 수준)만 채웁니다.
  * - 게임 그림은 수백 장이라 처음에 다 받아 두지 않고, 한 번 쓴 것만 조금씩 저장합니다.
  */
-const CACHE = 'ta-mobile-v5';   // 2026-12-01: 신규 펫 15·좀비 15·보스 2종 + 던전 프레임 404 수정 — 옛 캐시 비우기
+const CACHE = 'ta-mobile-v6';   // 2026-12-01: 메카닉 무기 손 장착·설치형 개편 + version.json 자동 업데이트
 const CORE = [
   './',
   './index.html',
   './manifest.json',
+  './version.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './lib/three.min.js'
@@ -20,6 +21,10 @@ self.addEventListener('install', (e) => {
       .then((c) => Promise.all(CORE.map((u) => c.add(new Request(u, { cache: 'reload' })).catch(() => {}))))
       .then(() => self.skipWaiting())
   );
+});
+
+self.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'SKIP_WAITING') { try { self.skipWaiting(); } catch (err) {} }
 });
 
 self.addEventListener('activate', (e) => {
@@ -41,6 +46,12 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+
+  // 버전 파일은 항상 네트워크에서 새로 (새 배포 감지용)
+  if (url.pathname.endsWith('/version.json')) {
+    e.respondWith(fetch(req, { cache: 'no-store' }).catch(() => caches.match(req)));
+    return;
+  }
 
   // 화면(HTML)은 네트워크 우선 — 새로 올린 파일이 바로 보이게
   if (req.mode === 'navigate') {
