@@ -145,28 +145,28 @@
     p.kneeA.sy = 1 - 0.006 * br;
     p.kneeB.sy = 1 - 0.006 * Math.sin(t * 1.62 - 0.3);
 
-    // ── 걷기: 무릎 굽힘(정강이 세로 단축) + 발 들기 + 좌우 무게 ──
+    // ── 걷기: 무릎 굽힘(정강이 세로 단축) + 발 들기 (좌우 쏠림 없이 자연스럽게) ──
     if (k > 0.01 && state !== 'climb') {
       const ph = st.stride || 0;
       const s = Math.sin(ph), c = Math.cos(ph);
       const swingA = Math.max(0, c), swingB = Math.max(0, -c);
       const eA = swingA * swingA * (3 - 2 * swingA), eB = swingB * swingB * (3 - 2 * swingB);
-      const LIFT = 7.0, BEND = 0.26;
+      const LIFT = 8.0, BEND = 0.28;
       p.legA.y = -LIFT * eA * k;
       p.kneeA.sy = 1 - BEND * eA * k;
       p.legB.y = -LIFT * eB * k;
       p.kneeB.sy = 1 - BEND * eB * k;
       // 땅에 붙은(디딤) 다리는 그대로 — 발이 바닥에서 떨어지지 않게 합니다
-      p.root.y = -0.8 - Math.abs(c) * 1.1 * k;
-      p.root.x = 1.2 * s * k;
-      p.root.a = 0.010 * s * k;
-      p.torso.a = 0.055 * k + 0.022 * Math.sin(2 * ph) * k;
-      p.torso.x = 1.5 * s * k;
-      p.torso.y = 0.9 * Math.cos(2 * ph) * k;
+      p.root.y = -1.0 - Math.abs(c) * 1.4 * k;
+      p.root.x = 0.3 * s * k;
+      p.root.a = 0.008 * s * k;
+      p.torso.a = 0.045 * k + 0.015 * Math.sin(2 * ph) * k;
+      p.torso.x = 0.4 * s * k;
+      p.torso.y = 0.8 * Math.cos(2 * ph) * k;
       p.torso.sy = 1 + 0.010 * c * k;
-      p.head.a = -0.045 * k + 0.02 * Math.sin(2 * ph + 0.5) * k;
-      p.head.x = -1.2 * s * k;
-      p.head.y = -0.6 * Math.cos(2 * ph) * k;
+      p.head.a = -0.035 * k + 0.015 * Math.sin(2 * ph + 0.5) * k;
+      p.head.x = -0.3 * s * k;
+      p.head.y = -0.5 * Math.cos(2 * ph) * k;
     }
 
     // ── 오르기(사다리): 두 다리를 번갈아 굽혀 오릅니다 ──

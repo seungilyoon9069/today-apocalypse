@@ -1316,7 +1316,7 @@
     <button id="quitBtn">종료하기</button>
   </div>
 
-  <script src="char-rig.js?v=20261201a"></script>
+  <script src="char-rig.js?v=20261202a"></script>
   <script>
     // ---- Electron 이 있으면 그대로 쓰고, 브라우저면 가짜 객체로 대신합니다 ----
     // (예전엔 늘 가짜 객체를 썼는데, 그 탓에 start.bat(Electron)에서도 창 투과 신호가
@@ -1677,7 +1677,8 @@
       pctx.setTransform(1, 0, 0, 1, 0, 0);
       pctx.globalAlpha = 1; pctx.globalCompositeOperation = 'source-over';
       const key = curCharKey();
-      const rg = (window.CHAR_RIG && rigOn) ? window.CHAR_RIG.RIGS[key] : null;
+      const isBaseFront = (curSrc === baseSrc);
+      const rg = (window.CHAR_RIG && rigOn && isBaseFront) ? window.CHAR_RIG.RIGS[key] : null;
       if (!rg) { pctx.clearRect(0, 0, 256, 256); pctx.drawImage(shadeCv, 0, 0); rigArmInfo = null; return; }
       const CR = window.CHAR_RIG;
       const al = CR.alignOf(img, rigBaseImg(key));
@@ -5110,7 +5111,13 @@
     const REST_A = [78, 76], STANCE_A = [82, 68], WIND_A = [72, 54];
     const HAND = { char1: [100, 76], char2: [104, 71], char3: [105, 77], char4: [102, 69], char5: [100, 70],
       char6: [86, 92], char7: [77, 93], char8: [77, 97] };  // 주먹(손) 위치 — char6~8은 기본 그림의 손
-    const fistPos = () => { const m = /char\d+/.exec(baseSrc); return (m && HAND[m[0]]) || [102, 73]; };
+    const fistPos = () => {
+      const m = /char\d+/.exec(baseSrc);
+      if (!m) return [102, 73];
+      // 정면 기본 그림(charN.png)일 때는 옆모습 공격 그림용 HAND(x≈102) 대신 정면 손 위치 사용
+      if (curSrc === baseSrc && /^char[1-5]$/.test(m[0])) return [84, 73];
+      return HAND[m[0]] || [102, 73];
+    };
     const wp = { ax: REST_A[0], ay: REST_A[1], phi: -72 };
     let wpRecoil = 0, wpLast = 0, lastP = { ox: 0, oy: 0 };
     const WIND_PHI = -92, STRIKE_PHI = 22, STANCE_PHI = -62;
@@ -5312,11 +5319,17 @@
       st.transform = 'rotate(' + G.rot + 'deg)';
       st.zIndex = T.back ? '-1' : '0';
       // 어깨 → 손 팔 + 손잡이를 쥔 주먹
-      const ownHand = (state === 'walk' && !armedWalk) || (state === 'idle' && (usePose(w) || /attack/.test(curSrc))) || state === 'hop' || state === 'attack' || state === 'victory' || state === 'fly' || state === 'wall' || state === 'down' || (fight && state === 'idle' && (usePose(w) || /attack/.test(curSrc)));
+      // (공격 시에도 전용 포즈(usePose)나 근접 공격 그림(/attack/)이 아니면 팔을 그려 손과 이어 줍니다)
+      const hasAtkArt = usePose(w) || (!w.ranged && /attack/.test(curSrc));
+      const ownHand = (state === 'walk' && !armedWalk && curSrc !== baseSrc) ||
+        (state === 'idle' && (usePose(w) || /attack/.test(curSrc))) ||
+        state === 'hop' || (state === 'attack' && hasAtkArt) ||
+        state === 'victory' || state === 'fly' || state === 'wall' || state === 'down' ||
+        (fight && state === 'idle' && (usePose(w) || /attack/.test(curSrc)));
       rigHandNeeded = false;
       if (!ownHand && prepareHand()) {
-        if (rigOn) {
-          // 🦴 어깨→팔꿈치→손목 관절 팔을 캐릭터 그림 위에 그립니다 (팔 대신)
+        if (rigOn && curSrc === baseSrc) {
+          // 🦴 정면 기본 그림(baseSrc)일 때만 어깨→팔꿈치→손목 관절 팔을 그립니다
           rigHandNeeded = true;
           armEl.style.display = 'none';
           fistEl.style.display = 'block';
@@ -5506,10 +5519,15 @@
       armedWalk = false;
       let list = null;
       let idx = 0;
-      // 🦴 관절 리깅: 대기·걷기는 정지 그림 한 장에 뼈대 움직임(숨쉬기·무릎·발 들기)을 얹습니다
-      if (rigOn && (state === 'walk' || state === 'idle') && !riding && !isHeld() && !fight) {
-        const rw0 = curWeapon();
-        armedWalk = !!(rw0 && state === 'walk');
+      // 🦴 관절 리깅:
+      //  · 전용 포즈(usePose)나 걷기 스프라이트(frames.walk)가 있는 캐릭터는 원래 옆모습 걷기·무기 모션을 우선 사용
+      //  · 대기(idle)이거나 걷기 스프라이트가 없는 캐릭터(char6~8)는 정지 그림에 관절 리깅 적용
+      const pw0 = curWeapon(), pset0 = pw0 && usePose(pw0);
+      if (rigOn && state === 'idle' && !riding && !isHeld() && !fight && !pset0 && !pw0) {
+        setImg(baseSrc);
+        return true;
+      }
+      if (rigOn && state === 'idle' && !riding && !isHeld() && !fight && !pset0 && !(frames.attack && pw0)) {
         setImg(baseSrc);
         return true;
       }
