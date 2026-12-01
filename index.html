@@ -13878,6 +13878,8 @@
     const skList = () => (JOB.id && JOB_SKILLS[JOB.id]) ? JOB_SKILLS[JOB.id] : [];
     const skLv = (id) => Math.max(1, JOB.lv[id] || 1);
     const skNeedLv = () => 10;                                     // 1차 전직 레벨
+    // 검수용: 직업 바로 지정 (__w30 · __apwx 와 같은 테스트 훅)
+    window.__job = { set: (id) => { if (!JOBS[id]) return false; JOB.id = id; JOB.lv = {}; JOB.spent = 0; jobSave(); try { renderSkBar(); } catch (e) {} return true; }, get: () => JOB.id, skills: () => skList().map((s) => s.name) };
     const skPts = () => Math.max(0, (2 + Math.max(0, Math.floor((STATS.level - skNeedLv()) / 3))) - (JOB.spent | 0));
     const skDMG = (sk) => 1 + 0.10 * (skLv(sk.id) - 1);            // 스킬 레벨당 피해 +10%
     const skCD = (sk) => Math.max(0.55, 1 - 0.02 * (skLv(sk.id) - 1));  // 스킬 레벨당 쿨 -2%

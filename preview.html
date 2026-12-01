@@ -60,6 +60,7 @@
             setTimeout(() => { try { g.openJobs(false); } catch (e) {} }, 60);
             setTimeout(() => {
               try {
+                g.__job.set('mech');
                 g.__w30.equip('mech_05_nail_gun');
                 g.castSkill(st === 'drone' ? 2 : st === 'turret' ? 3 : 4);
                 if (st !== 'emp') setInterval(() => { try { g.castSkill(st === 'drone' ? 2 : 3); } catch (e) {} }, 4000);
