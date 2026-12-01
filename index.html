@@ -6898,8 +6898,8 @@
       let best = null, bd = 1e9;
       for (const k in ROOFS) {
         const r = ROOFS[k];
-        if (cx < r.x0 - 8 || cx > r.x1 + 8) continue;
-        if (feet < r.y - 90 || feet > r.lbot + 50) continue;   // 지붕 위(약간 위)부터 건물 바닥까지 — 건물 어디에 놓아도 옥상으로
+        if (cx < r.x0 - 10 || cx > r.x1 + 10) continue;
+        if (feet < r.y - 30 || y > r.lbot + 10) continue;      // 캐릭터 몸이 건물 그림에 닿을 때만 — 건물 어디에 놓아도 옥상으로
         const d = Math.abs(feet - r.y);
         if (d < bd) { bd = d; best = k; }
       }
