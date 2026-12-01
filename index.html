@@ -7286,7 +7286,10 @@
       try { localStorage.setItem('petapoc', apocOn ? '1' : ''); } catch (e) {}
       const b = document.getElementById('apocBtn'); if (b) b.textContent = apocOn ? '🏠 아포칼립스에서 나가기' : '🌆 아포칼립스 진입';
       try { barrPlaced.forEach((b) => { if (b.el) b.el.style.display = apocOn ? '' : 'none'; }); trapsVis(); } catch (e) {}
-      if (apocOn) layoutApoc(); else {
+      if (apocOn) { layoutApoc();
+        // 위쪽 HUD(날씨·메뉴·낚시 버튼)가 자리를 잡은 뒤 이름표를 한 번 더 배치 → 겹창 방지
+        setTimeout(() => { try { if (apocOn) layoutApoc(); } catch (e) {} }, 280);
+      } else {
         try { if (typeof closeHunt === 'function' && HT.on) closeHunt(); } catch (e) {}
         try { if (typeof closeDg === 'function' && DG.on) closeDg(); } catch (e) {}
         try { if (typeof closeFishing === 'function' && FS.on) closeFishing(); } catch (e) {}
@@ -17849,11 +17852,28 @@
           '@keyframes w30spark{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}' +
           '@keyframes w30beam{0%{opacity:0;transform:scaleX(.2)}30%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1)}}' +
           '@keyframes w30pulse{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:.9;transform:scale(1.1)}}' +
-          '@keyframes w30rise{0%{transform:translateY(0) scale(.8);opacity:0}25%{opacity:1}100%{transform:translateY(-46px) scale(1.25);opacity:0}}';
+          '@keyframes w30rise{0%{transform:translateY(0) scale(.8);opacity:0}25%{opacity:1}100%{transform:translateY(-46px) scale(1.25);opacity:0}}' +
+          '@keyframes w30flame{0%{transform:translate(0,0) scale(.3);opacity:0}16%{opacity:1}55%{opacity:.92}100%{transform:translate(var(--dx),var(--dy)) scale(var(--sc));opacity:0}}';
         document.head.appendChild(st);
       }
       const px = (v) => Math.round(v) + 'px';
       function worldPt() { const t = tipWorld ? tipWorld() : { x: x + SIZE / 2, y: y + 40 }; return t; }
+      function flameJet(nx, ny, dirn, reach) {           // 화염 토치: 노즐 끝에서 실제 불줄기가 뻗어나감
+        cssOnce();
+        fxDiv('', 'left:' + px(nx - 8) + ';top:' + px(ny - 8) + ';width:16px;height:16px;border-radius:50%;mix-blend-mode:screen;background:radial-gradient(circle,#fff 0%,#ffeeb0 35%,#ff9a2a 68%,transparent 82%)', 260, 'w30pulse .16s ease-out 2');
+        fxDiv('', 'left:' + px(nx + (dirn > 0 ? 2 : -reach * 0.55)) + ';top:' + px(ny - 9) + ';width:' + px(reach * 0.62) + ';height:18px;border-radius:50%;mix-blend-mode:screen;transform-origin:' + (dirn > 0 ? '0 50%' : '100% 50%') + ';filter:blur(3px);' +
+          'background:linear-gradient(' + (dirn > 0 ? '90deg' : '270deg') + ',rgba(255,255,235,.95),rgba(255,200,80,.75) 40%,rgba(255,120,20,0) 100%)', 240, 'w30beam .22s ease-out forwards');
+        for (let i = 0; i < 18; i++) {
+          setTimeout(() => {
+            if (!apocOn) return;
+            const d = reach * (0.2 + 0.8 * Math.random()), yy = ny + (Math.random() - 0.5) * (10 + d * 0.24), s = 11 + Math.random() * 12 + d * 0.14;
+            fxDiv('', 'left:' + px(nx + dirn * (4 + Math.random() * d) - s / 2) + ';top:' + px(yy - s / 2) + ';width:' + px(s) + ';height:' + px(s) + ';border-radius:50%;mix-blend-mode:screen;' +
+              'background:radial-gradient(circle,rgba(255,255,240,.95) 0%,rgba(255,222,120,.9) 20%,rgba(255,132,30,.72) 46%,rgba(150,30,0,.1) 76%,transparent 86%);' +
+              '--dx:' + Math.round(dirn * (24 + Math.random() * 46)) + 'px;--dy:' + Math.round(-10 - Math.random() * 30) + 'px;--sc:' + (1.5 + Math.random() * 1.1).toFixed(2),
+              320 + Math.random() * 240, 'w30flame .5s ease-out forwards');
+          }, i * 16);
+        }
+      }
       function handPt() { try { return toWorld(wp.ax, wp.ay); } catch (e) { return { x: x + SIZE / 2, y: y + 40 }; } }
       function monCenter(m) { const r = monsterRect(m); return { x: (r.x0 + r.x1) / 2, y: (r.y0 + r.y1) / 2, r }; }
       function groundPtOf(m) { const r = monsterRect(m); return { x: (r.x0 + r.x1) / 2, y: r.y1 }; }
@@ -18145,7 +18165,8 @@
         const hand = handPt();
         const targets = frontMonsters(cfg.reach || 100).slice(0, cfg.chain ? 4 : 3);
         if (cfg.fx === 'flame') {
-          for (let i = 0; i < 5; i++) fxDiv('', 'left:' + px(cx + (faceScale >= 0 ? 1 : -1) * (20 + i * 18) - 16) + ';top:' + px(hand.y - 16 - i * 3) + ';width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#fff6c0 0%,#ff9b2a 45%,rgba(200,40,0,.15) 75%,transparent 80%)', 380, 'w30rise .36s ease-out forwards');
+          const nz2 = worldPt(), dirn2 = faceScale >= 0 ? 1 : -1;   // 무기 끝(노즐)에서 불줄기가 뻗어나감
+          flameJet(nz2.x, nz2.y, dirn2, cfg.reach || 120);
         }
         if (cfg.fx === 'spark') sparks(cx + (faceScale >= 0 ? 30 : -30), hand.y, 8, '#9fe8ff', 60);
         if (cfg.fx === 'arc') { targets.forEach((m) => { const c = monCenter(m); beamFx(hand.x, hand.y, c.x, c.y, 3, '#7df0ff'); }); }

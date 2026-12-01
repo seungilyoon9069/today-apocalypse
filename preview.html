@@ -11,10 +11,10 @@
 </style>
 </head>
 <body>
-<div id="wrap"><iframe id="f" src="index.html" allow="autoplay"></iframe></div>
+<div id="wrap"><iframe id="f" allow="autoplay"></iframe></div>
 <script>
   // 검수용 화면틀: 폰 크기(기본 844x390) 그대로 게임을 띄우고 화면만 확대해서 봅니다.
-  //  ?w=844&h=390&s=2&st=hub|roof|fight&gun=1&pad=1
+  //  ?w=844&h=390&s=2&st=hub|roof|fight|rooffight|torch|drone|turret|emp|walk&gun=0|1&pad=0|1
   const q = new URLSearchParams(location.search);
   const W = +(q.get('w') || 844), H = +(q.get('h') || 390), S = +(q.get('s') || 2);
   const st = q.get('st') || 'hub';
@@ -24,23 +24,59 @@
   f.style.width = W + 'px'; f.style.height = H + 'px';
   f.src = 'index.html?v=' + Date.now();   // 서비스 워커 캐시를 피해 항상 새 화면으로
   try { localStorage.setItem('petmpad', q.get('pad') === '0' ? '0' : '1'); } catch (e) {}
+  let hooked = false;
+  function pickMech(g) {                       // 메카닉 직업으로 전직(두 번 눌러 확정)
+    try {
+      g.openJobs(true);
+      const b = () => g.document.querySelector('#jobw [data-pick="mech"]');
+      if (!b()) return;
+      b().click(); b().click();
+      setTimeout(() => { try { g.openJobs(false); } catch (e) {} }, 120);
+    } catch (e) {}
+  }
   function hook() {
     const g = f.contentWindow;
-    if (!g || !g.setApoc) return false;
+    if (!g || !g.setApoc || !g.__w30) return false;
     try {
       g.setPet('pet_03_corgi');
       g.setApoc(true);
-      if (q.get('gun') !== '0') g.__w30.equip('03_rifle');
-      if (st === 'roof') { g.startClimb('hq', true); }
-      if (st === 'fight') { g.spawnMonster(g.pickMonsterDef ? g.pickMonsterDef('normal') : null); g.startFight(); }
-      if (st === 'rooffight') { g.startClimb('hq', true); setTimeout(() => { try { g.startFight(); } catch (e) {} }, 1500); }
+      if (q.get('gun') === '1') g.__w30.equip('03_rifle');
+      if (st === 'roof') g.startClimb('hq', true);
+      if (st === 'walk') {                                   // 오른쪽으로 계속 걷기
+        setInterval(() => { try { g.document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })); } catch (e) {} }, 90);
+      }
+      if (st === 'fight' || st === 'rooffight' || st === 'torch' || st === 'drone' || st === 'turret' || st === 'emp') {
+        if (st === 'rooffight') g.startClimb('hq', true);
+        setTimeout(() => {
+          try {
+            for (let i = 0; i < 3; i++) g.spawnMonster(g.pickMonsterDef('normal'));
+          } catch (e) {}
+          if (st === 'torch') { g.__w30.equip('mech_12_gas_torch'); setInterval(() => { try { g.doAttack(); } catch (e) {} }, 900); }
+          if (st === 'drone' || st === 'turret' || st === 'emp') {
+            pickMech(g);
+            setTimeout(() => {
+              try {
+                g.__w30.equip('mech_05_nail_gun');
+                g.castSkill(st === 'drone' ? 2 : st === 'turret' ? 3 : 4);
+                if (st !== 'emp') setInterval(() => { try { g.castSkill(st === 'drone' ? 2 : 3); } catch (e) {} }, 4000);
+                if (st === 'emp') setTimeout(() => { try { g.castSkill(4); } catch (e) {} }, 2200);
+              } catch (e) {}
+            }, 500);
+          }
+          if (st === 'fight' || st === 'rooffight') {
+            const keep = () => { try { g.startFight(); g.doAttack && g.doAttack(); } catch (e) {} };
+            keep(); setInterval(keep, 700);
+          }
+        }, st === 'rooffight' ? 1500 : 500);
+      }
     } catch (e) { document.title = 'hook error: ' + e.message; }
     return true;
   }
   let tries = 0;
   const timer = setInterval(() => {
     tries++;
-    if (hook() || tries > 60) clearInterval(timer);
+    if (hook()) { hooked = true; clearInterval(timer); }
+    else if (tries > 80) clearInterval(timer);
   }, 250);
 </script>
 </body>
