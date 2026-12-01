@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>미리보기 (검수용)</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #10131a; overflow: hidden; }
+  #wrap { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: #000; }
+  #wrap iframe { display: block; border: 0; background: #000; }
+</style>
+</head>
+<body>
+<div id="wrap"><iframe id="f" src="index.html" allow="autoplay"></iframe></div>
+<script>
+  // 검수용 화면틀: 폰 크기(기본 844x390) 그대로 게임을 띄우고 화면만 확대해서 봅니다.
+  //  ?w=844&h=390&s=2&st=hub|roof|fight&gun=1&pad=1
+  const q = new URLSearchParams(location.search);
+  const W = +(q.get('w') || 844), H = +(q.get('h') || 390), S = +(q.get('s') || 2);
+  const st = q.get('st') || 'hub';
+  const wrap = document.getElementById('wrap'), f = document.getElementById('f');
+  wrap.style.width = W + 'px'; wrap.style.height = H + 'px';
+  wrap.style.transform = 'scale(' + S + ')';
+  f.style.width = W + 'px'; f.style.height = H + 'px';
+  try { localStorage.setItem('petmpad', q.get('pad') === '0' ? '0' : '1'); } catch (e) {}
+  function hook() {
+    const g = f.contentWindow;
+    if (!g || !g.setApoc) return false;
+    try {
+      g.setPet('pet_03_corgi');
+      g.setApoc(true);
+      if (q.get('gun') !== '0') g.__w30.equip('03_rifle');
+      if (st === 'roof') { g.startClimb('hq', true); }
+      if (st === 'fight') { g.spawnMonster(g.pickMonsterDef ? g.pickMonsterDef('normal') : null); g.startFight(); }
+      if (st === 'rooffight') { g.startClimb('hq', true); setTimeout(() => { try { g.startFight(); } catch (e) {} }, 1500); }
+    } catch (e) { document.title = 'hook error: ' + e.message; }
+    return true;
+  }
+  let tries = 0;
+  const timer = setInterval(() => {
+    tries++;
+    if (hook() || tries > 60) clearInterval(timer);
+  }, 250);
+</script>
+</body>
+</html>
