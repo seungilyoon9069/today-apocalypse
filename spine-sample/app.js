@@ -19,14 +19,17 @@
     armL:   { pivot: PIV.shoulder_l, parent: 'torso' },
     hipR:   { pivot: PIV.hip_r,      parent: 'pelvis' },
     hipL:   { pivot: PIV.hip_l,      parent: 'pelvis' },
+    kneeR:  { pivot: PIV.knee_r,     parent: 'hipR' },
+    kneeL:  { pivot: PIV.knee_l,     parent: 'hipL' },
   };
-  const BONE_ORDER = ['root', 'pelvis', 'torso', 'head', 'hair', 'armR', 'armL', 'hipR', 'hipL'];
+  const BONE_ORDER = ['root', 'pelvis', 'torso', 'head', 'hair', 'armR', 'armL', 'hipR', 'kneeR', 'hipL', 'kneeL'];
   const ATTACH = {
-    hair_back: 'hair', leg_r: 'hipR', leg_l: 'hipL',
+    hair_back: 'hair', thigh_r: 'hipR', shin_r: 'kneeR', thigh_l: 'hipL', shin_l: 'kneeL',
     arm_r: 'armR', arm_l: 'armL', torso: 'torso', head: 'head',
   };
   // 그리기 순서: 다리 → 몸통 → 팔 → 뒷머리 → 머리 (팔이 몸통 앞으로 나와야 스윙이 보임)
-  const DRAW = ['leg_r', 'leg_l', 'torso', 'hair_back', 'arm_r', 'arm_l', 'head'];
+  // 정강이는 허벅지 위에 그려 무릎 원형 캡 이음매가 자연스럽게 겹치게 한다.
+  const DRAW = ['thigh_r', 'shin_r', 'thigh_l', 'shin_l', 'torso', 'hair_back', 'arm_r', 'arm_l', 'head'];
   const ORIGIN = PIV.ground;
   const BOX = {}, IMG = {};
   R.order.forEach(n => { BOX[n] = R.parts[n].box; });
@@ -71,6 +74,20 @@
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const smooth = (e0, e1, x) => { const t = clamp((x - e0) / (e1 - e0 || 1e-6), 0, 1); return t * t * (3 - 2 * t); };
 
+  // 오른손은 바지 주머니에 넣은 포즈 — 어깨에서 흔들면 손이 주머니에서 빠져나온다.
+  // 상체 체인(root→pelvis→torso) 회전을 상쇄해 손을 허리춤에 붙이고,
+  // 상체가 옆으로 밀릴 때만 아주 미세하게 따라가게 한다.
+  function plantArmR(p, extra) {
+    const chain = p.root.a + p.pelvis.a + p.torso.a;
+    p.armR.a = -chain * 0.92 + (extra || 0);
+    p.armR.x = 0.55 * p.torso.x;
+    p.armR.y = 0;
+    return p;
+  }
+  // 무릎 굽힘: 정강이를 접고(각) 원근 단축(sy)으로 발이 몸 쪽으로 들리게 한다.
+  // 정강이 회전은 파츠가 무릎 원형 캡을 축으로 돌기 때문에 어떤 각도에서도 이음매가 벌어지지 않는다.
+  const KNEE_A = 0.34, KNEE_SY = 0.15;
+
   function keyPose(keys, t) {
     let i = 0;
     while (i < keys.length - 2 && t > keys[i + 1].t) i++;
@@ -106,20 +123,33 @@
         p.head.y = 1.4 * b2;
         p.hair.a = 0.055 * Math.sin(t * 1.12 - 0.4) + 0.02 * sw;
         p.hair.x = 2.0 * Math.sin(t * 1.05);
-        p.armR.a = 0.040 * b2;
+        p.kneeR.a = -0.012 - 0.008 * b;
+        p.kneeL.a = 0.010 + 0.008 * b2;
+        p.kneeR.sy = 1 - 0.004 * b;
+        p.kneeL.sy = 1 - 0.004 * b2;
         p.armL.a = -0.045 * b2;
         p.armL.y = 1.2 * b;
-        return p;
+        return plantArmR(p, 0.006 * b2);
       },
     },
     walk: {
       label: '걷기 (Walk)',
       pose(t) {
-        const w = 6.1, s = Math.sin(t * w), c = Math.cos(t * w);
+        const w = 6.1, ph = t * w, s = Math.sin(ph), c = Math.cos(ph);
+        // 유각(발이 떨어지는) 구간: 다리가 뒤에서 앞으로 넘어갈 때만 무릎이 꺾인다
+        const swR = Math.max(0, c), swL = Math.max(0, -c);
+        const eR = swR * swR * (3 - 2 * swR), eL = swL * swL * (3 - 2 * swL);
         const p = ZERO();
-        p.hipR.a = 0.26 * s;
-        p.hipL.a = -0.26 * s;
-        p.root.y = -3 - Math.abs(c) * 17;
+        // 걸음: 허벅지는 살짝 바깥으로 들고, 무릎은 안쪽으로 접어 발이 몸 아래로 들어오게
+        p.hipR.a = 0.145 * s + 0.10 * eR;
+        p.hipL.a = -0.145 * s - 0.10 * eL;
+        p.hipR.y = -14 * eR;
+        p.hipL.y = -14 * eL;
+        p.kneeR.a = -KNEE_A * eR;
+        p.kneeL.a = KNEE_A * eL;
+        p.kneeR.sy = 1 - KNEE_SY * eR;
+        p.kneeL.sy = 1 - KNEE_SY * eL;
+        p.root.y = -3 - Math.abs(c) * 13;
         p.root.x = 3.5 * s;
         p.root.a = 0.022 * s;
         p.pelvis.a = -0.03 * s;
@@ -130,24 +160,24 @@
         p.head.x = -2.0 * s;
         p.hair.a = 0.10 * Math.sin(t * w - 0.9) + 0.07;
         p.hair.x = 4.0 * Math.sin(t * w - 1.2);
-        p.armR.a = -0.17 * s + 0.05;
+        // 왼팔만 자연스럽게 흔든다
         p.armL.a = 0.24 * s - 0.05;
         p.armL.y = 2.0 * c;
-        return p;
+        return plantArmR(p, 0.010 * s);
       },
     },
     attack: {
       label: '공격 (Attack)', dur: 1.15,
       keys: [
         { t: 0.00 },
-        { t: 0.12, root: { y: 3, x: -6 }, torso: { a: -0.04 }, head: { a: -0.02 }, armL: { a: -0.60 }, armR: { a: 0.10 }, hair: { a: -0.03 } },
-        { t: 0.30, root: { y: -6, x: -18, a: -0.012 }, torso: { a: -0.11, x: -4 }, head: { a: -0.04 }, armL: { a: -1.55 }, armR: { a: 0.16 }, hair: { a: -0.08, x: -4 }, hipR: { a: -0.05 }, hipL: { a: 0.06 } },
-        { t: 0.42, root: { y: -8, x: 48, a: 0.015 }, torso: { a: 0.15, x: 6 }, head: { a: 0.05 }, armL: { a: 0.32 }, armR: { a: 0.02 }, hair: { a: 0.14, x: 8 }, hipR: { a: -0.14 }, hipL: { a: 0.16 } },
-        { t: 0.56, root: { y: -4, x: 44, a: 0.01 }, torso: { a: 0.10, x: 4 }, head: { a: 0.03 }, armL: { a: 0.14 }, hair: { a: 0.09, x: 5 }, hipR: { a: -0.10 }, hipL: { a: 0.12 } },
-        { t: 0.80, root: { x: 16 }, torso: { a: 0.03 }, armL: { a: -0.02 }, hair: { a: 0.03, x: 2 } },
+        { t: 0.12, root: { y: 3, x: -6 }, torso: { a: -0.04 }, head: { a: -0.02 }, armL: { a: -0.60 }, armR: { a: 0.10 }, hair: { a: -0.03 }, kneeR: { a: -0.10 }, kneeL: { a: 0.06 } },
+        { t: 0.30, root: { y: -6, x: -18, a: -0.012 }, torso: { a: -0.11, x: -4 }, head: { a: -0.04 }, armL: { a: -1.55 }, armR: { a: 0.16 }, hair: { a: -0.08, x: -4 }, hipR: { a: -0.05 }, hipL: { a: 0.06 }, kneeR: { a: -0.24, sy: 0.96 }, kneeL: { a: 0.14, sy: 0.98 } },
+        { t: 0.42, root: { y: -8, x: 48, a: 0.015 }, torso: { a: 0.15, x: 6 }, head: { a: 0.05 }, armL: { a: 0.32 }, armR: { a: 0.02 }, hair: { a: 0.14, x: 8 }, hipR: { a: -0.14 }, hipL: { a: 0.16 }, kneeR: { a: -0.34, sy: 0.94 }, kneeL: { a: 0.08 } },
+        { t: 0.56, root: { y: -4, x: 44, a: 0.01 }, torso: { a: 0.10, x: 4 }, head: { a: 0.03 }, armL: { a: 0.14 }, hair: { a: 0.09, x: 5 }, hipR: { a: -0.10 }, hipL: { a: 0.12 }, kneeR: { a: -0.26, sy: 0.95 }, kneeL: { a: 0.06 } },
+        { t: 0.80, root: { x: 16 }, torso: { a: 0.03 }, armL: { a: -0.02 }, hair: { a: 0.03, x: 2 }, kneeR: { a: -0.10 } },
         { t: 1.15 },
       ],
-      pose(t) { return keyPose(this.keys, t); },
+      pose(t) { const p = keyPose(this.keys, t); return plantArmR(p, p.armR.a * 0.12); },
       fx: [
         { t: 0.32, f: 'slash', dur: 0.40 },
         { t: 0.42, f: 'impact', dur: 0.32 },
@@ -158,17 +188,17 @@
       label: '스킬 (Skill)', dur: 2.05,
       keys: [
         { t: 0.00 },
-        { t: 0.16, root: { y: 5 }, torso: { a: 0.03 }, head: { a: 0.02 }, armR: { a: 0.18 }, armL: { a: -0.18 }, hair: { a: -0.03 } },
-        { t: 0.40, root: { y: 30, sy: 0.98 }, torso: { a: 0.06, sy: 0.97, sx: 1.02 }, head: { a: 0.05 }, armR: { a: 0.50 }, armL: { a: -0.50 }, hipR: { a: -0.07 }, hipL: { a: 0.06 }, hair: { a: 0.06 } },
-        { t: 0.56, root: { y: -62, sy: 1.02 }, torso: { a: -0.05, sy: 1.03, sx: 0.99 }, head: { a: -0.03 }, armR: { a: 0.95 }, armL: { a: -0.95 }, hipR: { a: -0.16 }, hipL: { a: 0.12 }, hair: { a: -0.16 } },
-        { t: 0.76, root: { y: -96 }, torso: { a: -0.07, sy: 1.04 }, head: { a: -0.05 }, armR: { a: 1.35 }, armL: { a: -1.35 }, hipR: { a: -0.20 }, hipL: { a: 0.15 }, hair: { a: -0.24 } },
-        { t: 1.02, root: { y: -92 }, torso: { a: -0.03, sy: 1.03 }, head: { a: -0.02 }, armR: { a: 1.30 }, armL: { a: -1.30 }, hipR: { a: -0.17 }, hipL: { a: 0.13 }, hair: { a: -0.12 } },
-        { t: 1.24, root: { y: -52 }, torso: { a: 0.01, sy: 1.0 }, head: { a: 0.02 }, armR: { a: 0.75 }, armL: { a: -0.75 }, hipR: { a: -0.09 }, hipL: { a: 0.06 }, hair: { a: 0.12 } },
-        { t: 1.42, root: { y: 32, sy: 0.96 }, torso: { a: 0.08, sy: 0.95, sx: 1.03 }, head: { a: 0.07 }, armR: { a: 0.42 }, armL: { a: -0.42 }, hipR: { a: -0.10 }, hipL: { a: 0.08 }, hair: { a: 0.18 } },
-        { t: 1.64, root: { y: 6, sy: 1.01 }, torso: { a: 0.02, sy: 1.01 }, head: { a: 0.02 }, armR: { a: 0.12 }, armL: { a: -0.12 }, hipR: { a: -0.02 }, hipL: { a: 0.02 }, hair: { a: 0.05 } },
+        { t: 0.16, root: { y: 5 }, torso: { a: 0.03 }, head: { a: 0.02 }, armR: { a: 0.18 }, armL: { a: -0.18 }, hair: { a: -0.03 }, kneeR: { a: -0.08 }, kneeL: { a: 0.08 } },
+        { t: 0.40, root: { y: 30, sy: 0.98 }, torso: { a: 0.06, sy: 0.97, sx: 1.02 }, head: { a: 0.05 }, armR: { a: 0.50 }, armL: { a: -0.50 }, hipR: { a: -0.07 }, hipL: { a: 0.06 }, hair: { a: 0.06 }, kneeR: { a: -0.18, sy: 0.97 }, kneeL: { a: 0.18, sy: 0.97 } },
+        { t: 0.56, root: { y: -62, sy: 1.02 }, torso: { a: -0.05, sy: 1.03, sx: 0.99 }, head: { a: -0.03 }, armR: { a: 0.95 }, armL: { a: -0.95 }, hipR: { a: -0.16 }, hipL: { a: 0.12 }, hair: { a: -0.16 }, kneeR: { a: -0.30, sy: 0.92 }, kneeL: { a: 0.30, sy: 0.92 } },
+        { t: 0.76, root: { y: -96 }, torso: { a: -0.07, sy: 1.04 }, head: { a: -0.05 }, armR: { a: 1.35 }, armL: { a: -1.35 }, hipR: { a: -0.20 }, hipL: { a: 0.15 }, hair: { a: -0.24 }, kneeR: { a: -0.34, sy: 0.91 }, kneeL: { a: 0.34, sy: 0.91 } },
+        { t: 1.02, root: { y: -92 }, torso: { a: -0.03, sy: 1.03 }, head: { a: -0.02 }, armR: { a: 1.30 }, armL: { a: -1.30 }, hipR: { a: -0.17 }, hipL: { a: 0.13 }, hair: { a: -0.12 }, kneeR: { a: -0.32, sy: 0.91 }, kneeL: { a: 0.32, sy: 0.91 } },
+        { t: 1.24, root: { y: -52 }, torso: { a: 0.01, sy: 1.0 }, head: { a: 0.02 }, armR: { a: 0.75 }, armL: { a: -0.75 }, hipR: { a: -0.09 }, hipL: { a: 0.06 }, hair: { a: 0.12 }, kneeR: { a: -0.22, sy: 0.95 }, kneeL: { a: 0.22, sy: 0.95 } },
+        { t: 1.42, root: { y: 32, sy: 0.96 }, torso: { a: 0.08, sy: 0.95, sx: 1.03 }, head: { a: 0.07 }, armR: { a: 0.42 }, armL: { a: -0.42 }, hipR: { a: -0.10 }, hipL: { a: 0.08 }, hair: { a: 0.18 }, kneeR: { a: -0.26, sy: 0.94 }, kneeL: { a: 0.26, sy: 0.94 } },
+        { t: 1.64, root: { y: 6, sy: 1.01 }, torso: { a: 0.02, sy: 1.01 }, head: { a: 0.02 }, armR: { a: 0.12 }, armL: { a: -0.12 }, hipR: { a: -0.02 }, hipL: { a: 0.02 }, hair: { a: 0.05 }, kneeR: { a: -0.10 }, kneeL: { a: 0.10 } },
         { t: 2.05 },
       ],
-      pose(t) { return keyPose(this.keys, t); },
+      pose(t) { const p = keyPose(this.keys, t); return plantArmR(p, p.armR.a * 0.10); },
       fx: [
         { t: 0.18, f: 'charge', dur: 0.44 },
         { t: 0.54, f: 'burst', dur: 0.45 },
@@ -180,12 +210,12 @@
       label: '피격 (Hit)', dur: 0.70,
       keys: [
         { t: 0.00 },
-        { t: 0.05, root: { x: -40, a: -0.025, sy: 0.99 }, torso: { a: -0.19 }, head: { a: -0.10 }, armR: { a: -0.36 }, armL: { a: 0.40 }, hair: { a: 0.20 }, hipR: { a: 0.05 }, hipL: { a: -0.05 } },
-        { t: 0.20, root: { x: -52, a: -0.018 }, torso: { a: -0.12 }, head: { a: -0.06 }, armR: { a: -0.18 }, armL: { a: 0.20 }, hair: { a: 0.11 }, hipR: { a: 0.03 }, hipL: { a: -0.03 } },
-        { t: 0.42, root: { x: -14, a: -0.005 }, torso: { a: -0.03 }, head: { a: -0.01 }, armR: { a: -0.05 }, armL: { a: 0.06 }, hair: { a: 0.03 } },
+        { t: 0.05, root: { x: -40, a: -0.025, sy: 0.99 }, torso: { a: -0.19 }, head: { a: -0.10 }, armR: { a: -0.36 }, armL: { a: 0.40 }, hair: { a: 0.20 }, hipR: { a: 0.05 }, hipL: { a: -0.05 }, kneeR: { a: -0.12 }, kneeL: { a: 0.18, sy: 0.97 } },
+        { t: 0.20, root: { x: -52, a: -0.018 }, torso: { a: -0.12 }, head: { a: -0.06 }, armR: { a: -0.18 }, armL: { a: 0.20 }, hair: { a: 0.11 }, hipR: { a: 0.03 }, hipL: { a: -0.03 }, kneeR: { a: -0.16 }, kneeL: { a: 0.22, sy: 0.96 } },
+        { t: 0.42, root: { x: -14, a: -0.005 }, torso: { a: -0.03 }, head: { a: -0.01 }, armR: { a: -0.05 }, armL: { a: 0.06 }, hair: { a: 0.03 }, kneeR: { a: -0.06 }, kneeL: { a: 0.08 } },
         { t: 0.70 },
       ],
-      pose(t) { return keyPose(this.keys, t); },
+      pose(t) { const p = keyPose(this.keys, t); return plantArmR(p, p.armR.a * 0.16); },
       fx: [{ t: 0, f: 'hitflash', dur: 0.45 }],
     },
   };
@@ -380,7 +410,8 @@
   // ───────────────────────────── skeleton overlay ─────────────────────────────
   const JOINT_LABEL = {
     root: 'Root', pelvis: 'Pelvis', torso: 'Torso', head: 'Head',
-    hair: 'Hair', armR: 'Arm.R', armL: 'Arm.L', hipR: 'Leg.R', hipL: 'Leg.L',
+    hair: 'Hair', armR: 'Arm.R', armL: 'Arm.L', hipR: 'Thigh.R', hipL: 'Thigh.L',
+    kneeR: 'Knee.R', kneeL: 'Knee.L',
   };
   function drawSkeleton(pose, BASE, M) {
     const scr = b => apply(mul(BASE, M[b]), BONES[b].pivot[0], BONES[b].pivot[1]);
@@ -422,6 +453,10 @@
       else if (b === 'pelvis') dy = 40;
       else if (b === 'torso') dy = 20;
       else if (b === 'root') dy = 20;
+      else if (b === 'kneeR') { dx = -40; dy = 16; }
+      else if (b === 'kneeL') { dx = 40; dy = 16; }
+      else if (b === 'hipR') { dx = -30; dy = 14; }
+      else if (b === 'hipL') { dx = 30; dy = 14; }
       ctx.fillText(JOINT_LABEL[b], p[0] + dx, p[1] + dy);
     }
     ctx.textAlign = 'start';

@@ -5,8 +5,10 @@
  ],
  "order": [
   "hair_back",
-  "leg_r",
-  "leg_l",
+  "thigh_r",
+  "shin_r",
+  "thigh_l",
+  "shin_l",
   "arm_r",
   "arm_l",
   "torso",
@@ -44,6 +46,14 @@
   "hip_l": [
    682,
    818
+  ],
+  "knee_r": [
+   543,
+   958
+  ],
+  "knee_l": [
+   703,
+   958
   ],
   "eye_r": [
    530,
@@ -95,22 +105,40 @@
     315
    ]
   },
-  "leg_r": {
-   "file": "assets/leg_r.png",
+  "thigh_r": {
+   "file": "assets/thigh_r.png",
    "box": [
-    466,
+    478,
     762,
-    139,
-    414
+    127,
+    247
    ]
   },
-  "leg_l": {
-   "file": "assets/leg_l.png",
+  "shin_r": {
+   "file": "assets/shin_r.png",
+   "box": [
+    466,
+    908,
+    138,
+    268
+   ]
+  },
+  "thigh_l": {
+   "file": "assets/thigh_l.png",
    "box": [
     613,
     762,
-    171,
-    427
+    150,
+    247
+   ]
+  },
+  "shin_l": {
+   "file": "assets/shin_l.png",
+   "box": [
+    644,
+    908,
+    140,
+    281
    ]
   },
   "arm_r": {
