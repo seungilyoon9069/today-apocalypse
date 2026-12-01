@@ -47,12 +47,12 @@
     #apocBase .hs { position: absolute; transform: translateX(-50%); pointer-events: auto; cursor: pointer; white-space: nowrap; font-weight: 800; color: #fff; background: rgba(120,20,20,.88); border: 2px solid #ffd23f; border-radius: 14px; padding: 2px 10px; font-family: 'Malgun Gothic', sans-serif; }
     #apocBase .hs:hover { background: #b02a2a; }
     /* 🪜 옥상 사다리 (누르면 올라갑니다) */
-    #apocBase .hlad { position: absolute; width: 14px; pointer-events: auto; cursor: pointer; z-index: 6900; opacity: .46; transition: filter .15s, opacity .15s; }
-    #apocBase .hlad i { position: absolute; left: 3px; right: 3px; top: 0; bottom: 0; border-radius: 2px;
-      border-left: 1.5px solid rgba(26,28,34,.9); border-right: 1.5px solid rgba(26,28,34,.9);
-      background: repeating-linear-gradient(to bottom, rgba(150,158,176,.75) 0 1.6px, rgba(0,0,0,0) 1.6px 11px);
-      box-shadow: 0 0 5px rgba(0,0,0,.5); }
-    #apocBase .hlad b { position: absolute; left: 50%; bottom: -17px; transform: translateX(-50%); font-size: 12px; opacity: .9; filter: drop-shadow(0 1px 2px #000); }
+    #apocBase .hlad { position: absolute; width: 18px; pointer-events: auto; cursor: pointer; z-index: 6900; opacity: .95; transition: filter .15s, opacity .15s; }
+    #apocBase .hlad i { position: absolute; left: 4px; right: 4px; top: 0; bottom: 0; border-radius: 3px;
+      border-left: 2px solid rgba(236,241,250,.95); border-right: 2px solid rgba(236,241,250,.95);
+      background: repeating-linear-gradient(to bottom, rgba(250,252,255,.96) 0 2px, rgba(18,22,30,.62) 2px 4px, rgba(0,0,0,0) 4px 14px);
+      box-shadow: 0 0 3px rgba(0,0,0,.9), 0 0 8px rgba(255,228,160,.45); }
+    #apocBase .hlad b { position: absolute; left: 50%; bottom: -18px; transform: translateX(-50%); font-size: 14px; opacity: 1; filter: drop-shadow(0 2px 3px #000) drop-shadow(0 0 6px rgba(255,210,63,.8)); }
     #apocBase .hlad:hover { filter: brightness(1.4) drop-shadow(0 0 8px #ffd23f); opacity: 1; }
     #apocBase .hlad.near { opacity: 1; filter: drop-shadow(0 0 7px rgba(255,210,63,.9)); }
     #apocBase .hlad.near b { animation: ladBounce 1.1s ease-in-out infinite; }
@@ -900,14 +900,21 @@
       backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
     }
     @media (max-height: 520px) {
-      #skBar { bottom: calc(126px + env(safe-area-inset-bottom)) !important; gap: 4px; padding: 3px 5px; }
+      #skBar { bottom: calc(96px + env(safe-area-inset-bottom)) !important; gap: 4px; padding: 3px 5px; }
       #skBar .skb { width: 34px; height: 34px; }
-      /* 탄약 표시는 왼쪽 위로 비켜 거점 버튼(대피소·낚시·데드존)을 가리지 않게 */
-      #w30ammo { left: calc(10px + env(safe-area-inset-left)) !important; right: auto !important;
-        bottom: calc(176px + env(safe-area-inset-bottom)) !important; max-width: 154px; }
+      /* 탄약·예비 총알은 오른쪽 아래, 전직·스킬 바 '바로 위'에 — 두 개가 세로로 딱 떨어지게 */
+      #w30ammo { left: auto !important; right: calc(12px + env(safe-area-inset-right)) !important;
+        bottom: calc(146px + env(safe-area-inset-bottom)) !important; max-width: 186px; }
+      /* 거점에서는 스킬 바가 숨으므로 탄약을 그 자리(아래)로 내립니다 */
+      body.apocHub #w30ammo { bottom: calc(96px + env(safe-area-inset-bottom)) !important; }
     }
     body.apoc #skBar { display: flex; }
     body.mOff #skBar { display: none; }
+    /* 🏙 거점(아포칼립스 입장)에서 전투 중이 아닐 때는 전직·스킬 바를 숨깁니다
+       — 자판기·대피소처럼 눌러야 하는 건물을 가리지 않게 (전투가 시작되면 다시 보입니다) */
+    body.apocHub #skBar { display: none !important; }
+    /* 🏢 옥상 위에서는 캐릭터를 조금 줄여 건물과의 비율을 맞춥니다 (지붕 위 = 조금 멀리) */
+    body.roofOn #petScale { transform: scale(0.5); }
     #skBar .skchip {
       font: 800 11px/1 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; color: #ffd23f;
       padding: 0 8px; height: 38px; display: flex; align-items: center;
@@ -921,6 +928,7 @@
       display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden;
     }
     #skBar .skb b { font-size: 17px; line-height: 1; font-weight: 400; }
+    #skBar .skb .ski { width: 80%; height: 80%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,.8)); }
     #skBar .skb .k { position: absolute; right: 2px; bottom: 1px; font: 800 9px/1 sans-serif; color: rgba(255,255,255,.55); }
     #skBar .skb .cd { position: absolute; left: 0; bottom: 0; width: 100%; height: 0; background: rgba(0,0,0,.66); pointer-events: none; }
     #skBar .skb.ready { border-color: rgba(124,255,138,.55); }
@@ -5520,10 +5528,15 @@
       let list = null;
       let idx = 0;
       // 🦴 관절 리깅:
-      //  · 전용 포즈(usePose)나 걷기/대기 스프라이트(frames.walk/idle)가 있는 캐릭터(1~5번)는 원래 옆모습을 그대로 유지
-      //  · 스프라이트가 없는 신규 캐릭터(6~8번)만 정지 그림에 관절 리깅 적용
+      //  · 가만히 서 있을 때(idle)는 모든 캐릭터가 정면(3/4) 그림으로 — 루미처럼 얼굴이 앞을 봅니다
+      //  · 걸을 때는 원래 옆모습 스프라이트(frames.walk)를 움직이는 방향으로 뒤집어 씁니다
+      //  · 걷기/대기 스프라이트가 없는 신규 캐릭터(6~8번)는 걸을 때도 정면 그림에 관절 리깅
       const pw0 = curWeapon(), pset0 = pw0 && usePose(pw0);
-      if (rigOn && (state === 'walk' || state === 'idle') && !riding && !isHeld() && !fight && !pset0 && !frames.walk && !frames.idle) {
+      if (rigOn && state === 'idle' && !riding && !isHeld() && !fight && !pset0) {
+        setImg(baseSrc);
+        return true;
+      }
+      if (rigOn && state === 'walk' && !riding && !isHeld() && !fight && !pset0 && !frames.walk) {
         setImg(baseSrc);
         return true;
       }
@@ -5806,7 +5819,7 @@
     function updatePet(dt) {
       if (!petDef || !petEl) return;
       if (PET_FLY.includes(petDef.id)) {                    // 머리보다 살짝 위로 떠서 둥실둥실, 공격할 땐 아래로 급강하
-        petFlyT += dt; const head = Math.max(0, window.innerHeight - y), want = (petAnim === 'attack' || petAtk > 0 ? head * 0.3 : head - 2) + Math.sin(petFlyT * 3) * 5;
+        petFlyT += dt; const head = Math.max(0, petGroundLine() - y), want = (petAnim === 'attack' || petAtk > 0 ? head * 0.3 : head - 2) + Math.sin(petFlyT * 3) * 5;
         petFly += (want - petFly) * Math.min(1, dt * 6);
       } else petFly = 0;
       if (petHeld) { petWob += dt * 20; petT += dt * 2.2; petAnim = 'walk'; petAtk = 0; renderPet(); return; }   // 집힌 상태: 바둥바둥
@@ -5844,7 +5857,10 @@
       } else {                                              // 평소: 캐릭터와 일정 거리를 두고 따라감
         const d = px - petX, ad = Math.abs(d), near = PET_NEAR + half * 0.6 + rideClear(), far = PET_FAR + half * 0.6 + rideClear();
         if (petMoving ? ad > near + 2 : ad > far) { petMoving = true; go(d, near); }   // 멀어지면(far) 출발, 가까워지면(near) 멈춤 → 떨림 없음
-        else { petMoving = false; petDir = d >= 0 ? 1 : -1; }
+        else {                                        // 가만히 있을 때는 그림이 보는 쪽(정면)을 바라봅니다
+          petMoving = false;
+          petDir = petDef.faces === 'left' ? -1 : 1;
+        }
       }
       petCd -= dt;
       let anim = moving ? 'walk' : 'idle';
@@ -5856,6 +5872,7 @@
       if (petDef.tank && petHp > 0) { const mxh = PS().maxHp; petHp = Math.min(mxh, petHp + mxh * 0.012 * dt); }   // 루미: 싸우는 중에도 체력이 차올라요
       if (!m) { petCalm += dt; { const ps = PS(); if (petCalm > 4 && petHp < ps.maxHp) petHp = Math.min(ps.maxHp, petHp + ps.maxHp * ps.regen * dt); } } else petCalm = 0;
       petX = Math.max(0, Math.min(W, petX));
+      { const rr = roofInfo(); if (rr) { petX = Math.max(rr.x0 + 12, Math.min(rr.x1 - 12, petX)); if (petYoff > 0) petYoff = 0; } }   // 옥상 위에서는 옥상 범위 안에서 함께 걷습니다
       renderPet();
     }
     function petStrike() {                                  // 펫의 공격이 닿는 순간
@@ -5920,7 +5937,7 @@
       const src = petSrc(fa, i);
       if (petImgEl.getAttribute('src') !== src) petImgEl.src = src;
       const flip = petDir === (petDef.faces === 'left' ? -1 : 1) ? 1 : -1;
-      const yo = petYoff - petFly, top = window.innerHeight - 2 - petDef.bb[3] * petPx() + yo - petRoadDepth(), left = petX - petPx() / 2, P = petPx();
+      const yo = petYoff - petFly, top = petGroundLine() - petDef.bb[3] * petPx() + yo, left = petX - petPx() / 2, P = petPx();
       petEl.style.transform = 'translate(' + left + 'px,' + top + 'px)';
       petEl.style.zIndex = roadZ(petRoadDepth());
       const bb = petDef.bb, hx0 = flip > 0 ? bb[0] : 1 - bb[2], hw = bb[2] - bb[0];
@@ -5984,7 +6001,7 @@
       e.preventDefault(); e.stopPropagation(); hideMenu();
       petHeld = true; petGrabPid = e.pointerId; petWob = 0; petVy = 0; petVx = 0; petSamples = [];
       try { if (petHit && petHit.setPointerCapture) petHit.setPointerCapture(e.pointerId); } catch (err) {}
-      const P = petPx(), left = petX - P / 2, top = window.innerHeight - 2 - petDef.bb[3] * P + (petYoff - petFly) - petRoadDepth();
+      const P = petPx(), left = petX - P / 2, top = petGroundLine() - petDef.bb[3] * P + (petYoff - petFly);
       petGrab = [e.clientX - left, e.clientY - top];
       petSamples.push({ t: performance.now(), x: e.clientX, y: e.clientY });
     }
@@ -5993,7 +6010,7 @@
       e.preventDefault(); e.stopImmediatePropagation();  // 집은 동안은 다른 터치/통과 처리가 끼어들지 않게
       const P = petPx();
       petX = Math.max(-P * 0.3, Math.min(window.innerWidth + P * 0.3, e.clientX - petGrab[0] + P / 2));
-      petYoff = Math.min(0, e.clientY - petGrab[1] - (window.innerHeight - 2 - petDef.bb[3] * P - petFly - petRoadDepth()));
+      petYoff = Math.min(0, e.clientY - petGrab[1] - (petGroundLine() - petDef.bb[3] * P - petFly));
       petSamples.push({ t: performance.now(), x: e.clientX, y: e.clientY }); if (petSamples.length > 12) petSamples.shift();
     }, true);
     ['pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, (e) => {
@@ -6830,6 +6847,8 @@
     let roofAt = null;              // 지금 올라가 있는 옥상 key
     let climbing = null;            // 오르내리는 중 {key, t, dur, x0,x1,y0,y1, up }
     const roofInfo = () => (roofAt && ROOFS[roofAt]) ? ROOFS[roofAt] : null;
+    // 🐾 펫(동료)이 발을 딛는 바닥 — 옥상에 올라가 있으면 옥상 높이를 그대로 씁니다
+    const petGroundLine = () => { const r = roofInfo(); return r ? r.y : (window.innerHeight - 2 - petRoadDepth()); };
     // 캐릭터가 딛고 서는 바닥 높이 (옥상 위면 옥상, 아니면 도로)
     function standY() { const r = roofInfo(); return r ? (r.y - SIZE + 6) : groundY(); }
     function roofKeyAtX(px) {
@@ -6942,30 +6961,42 @@
           x: b[7] === 'tower' ? ox + L[4] * k : cx, y: (b[7] === 'tower' ? oy + (L[1] + L[3] * 0.40) * k : roofY - LABEL_GAP),
           z: z + 6000, bw: fs * (b[9].replace(/[^0-9A-Za-z가-힣]/g, '').length * 0.95 + 3) });
       });
-      // 라벨이 서로 겹치면 위로 살짝 올려 정리 (늘 같은 결과가 나오게 위→아래 순서로)
+      // 라벨이 서로 겹치면 위로 살짝 올려 정리 + 위쪽 HUD(날씨·퀵슬롯·나가기·메뉴·낚시/데드존)도 피해 갑니다
+      const HUDBOX = [];
+      ['apHud', 'qsBar', 'apExit', 'mMenu', 'hubEntry'].forEach((id) => {
+        const e = document.getElementById(id); if (!e) return;
+        const cs = getComputedStyle(e);
+        if (cs.display === 'none' || cs.visibility === 'hidden' || e.offsetWidth < 2) return;
+        const b = e.getBoundingClientRect();
+        HUDBOX.push({ x0: b.left - 6, y0: b.top - 4, x1: b.right + 6, y1: b.bottom + 4 });
+      });
+      const hitHud = (x, bw, y) => HUDBOX.find((o) => (x + bw / 2) > o.x0 && (x - bw / 2) < o.x1 && (y + fs * 0.4) > o.y0 && (y - fs * 0.95) < o.y1);
       labels.sort((a, b) => a.y - b.y);
       const placed = [];
       labels.forEach((L) => {
+        const x = clamp(L.x, fs * 3.2, W - fs * 3.2);
         let y = Math.max(TOP_MIN, L.y);
-        for (let n = 0; n < 12; n++) {
-          const hit = placed.find((q) => Math.abs(q.y - y) < fs * 1.5 && Math.abs(q.x - L.x) < (q.bw + L.bw) / 2 + 6);
+        for (let n = 0; n < 8; n++) {                      // HUD 가린 자리면 그 아래로 비켜 놓기
+          const o = hitHud(x, L.bw, y); if (!o) break;
+          y = o.y1 + fs * 0.95;
+        }
+        for (let n = 0; n < 12; n++) {                     // 다른 이름표와 겹치면 위로
+          const hit = placed.find((q) => Math.abs(q.y - y) < fs * 1.5 && Math.abs(q.x - x) < (q.bw + L.bw) / 2 + 6);
           if (!hit) break;
           y = hit.y - fs * 1.55;
         }
-        y = Math.max(TOP_MIN, y);
-        placed.push({ x: L.x, y: y, bw: L.bw });
-        L._y = y;
+        for (let n = 0; n < 4; n++) {                      // 다시 HUD 와 겹치면 살짝 더 내리기
+          const o = hitHud(x, L.bw, y); if (!o) break;
+          y = o.y1 + fs * 0.95;
+        }
+        placed.push({ x: x, y: y, bw: L.bw });
+        h += '<div class="hl" style="z-index:' + L.z + ';left:' + x + 'px;top:' + y + 'px;font-size:' + fs + 'px">' + L.txt + '</div>';
       });
-      labels.forEach((L) => {
-        let x = clamp(L.x, fs * 3.2, W - fs * 3.2);
-        const anchor = x < fs * 3.6 || x > W - fs * 3.6 ? 'left' : 'center';
-        h += '<div class="hl" style="z-index:' + L.z + ';left:' + x + 'px;top:' + L._y + 'px;font-size:' + fs + 'px">' + L.txt + '</div>';
-      });
-      // 옥상 사다리 · 올라가기 버튼
+      // 옥상 사다리 · 올라가기 버튼 — 옥상 모서리에서 건물 바닥(땅)까지 한 번에 내려옵니다
       Object.keys(ROOFS).forEach((key) => {
         const r = ROOFS[key];
-        const top = r.y + 2, bot = Math.min(r.lbot - 4, r.y + Math.max(46, (r.lbot - r.y) * 0.42));
-        h += '<div class="hlad apx interactive" data-k="lad:' + key + '" data-roof="' + key + '" title="' + r.name + ' 옥상으로 올라가기" style="left:' + (r.lx - 7) + 'px;top:' + top + 'px;height:' + Math.max(30, bot - top) + 'px"><i></i><b>🪜</b></div>';
+        const top = r.y + 2, bot = r.lbot - 3;
+        h += '<div class="hlad apx interactive" data-k="lad:' + key + '" data-roof="' + key + '" title="' + r.name + ' 옥상으로 올라가기" style="left:' + (r.lx - 9) + 'px;top:' + top + 'px;height:' + Math.max(30, bot - top) + 'px"><i></i><b>🪜</b></div>';
       });
       // 거점 본부: 옥상 위에 저격·증권거래소 버튼 (지붕 안쪽에 놓아 시인성 확보)
       const hqR = ROOFS.hq;
@@ -7004,7 +7035,7 @@
       }
       if (roofAt) {
         roofDownEl.classList.add('on');
-        roofDownEl.style.left = (x + SIZE / 2) + 'px';
+        roofDownEl.style.left = clamp(x + SIZE / 2, 70, window.innerWidth - 70) + 'px';
         roofDownEl.style.top = Math.max(6, y - 24) + 'px';
       } else roofDownEl.classList.remove('on');
       // 올라가 있는 건물 라벨만 살짝 흐리게 (내려오면 원래대로)
@@ -13645,6 +13676,8 @@
       setInterval(() => {
         document.body.classList.toggle('mShift', !!apocOn);
         document.body.classList.toggle('apoc', !!apocOn);
+        document.body.classList.toggle('apocHub', !!apocOn && !fight);   // 거점·비전투 → 전직·스킬 바 숨김
+        document.body.classList.toggle('roofOn', !!roofAt);              // 옥상 위 → 캐릭터 비율 보정
         let mini = false, full = false, panel = false;
         try { mini = (HT.on || DG.on || FS.on || C3.on); } catch (e) {}
         try { panel = !!equipOpen || shown('shop') || shown('petp') || shown('statp'); } catch (e) {}
@@ -13801,9 +13834,9 @@
       mech: [
         { id: 'm1', name: '기관포 난사', ico: '💥', cd: 7,  kind: 'burst', n: 5, gap: 100, mul: 0.55, desc: '5연발 기관포. 한 발당 공격력 55%씩.' },
         { id: 'm2', name: '유도 미사일', ico: '🚀', cd: 10, kind: 'burst', n: 3, gap: 260, mul: 1.1, desc: '유도탄 3발. 한 발당 110%.' },
-        { id: 'm3', name: '드론 소환', ico: '🛸', cd: 18, kind: 'summon', dur: 9000, rate: 800, mul: 0.45, emoji: '🛸', desc: '9초 동안 자동 사격 드론이 0.8초마다 45% 피해.' },
-        { id: 'm4', name: '터렛 설치', ico: '🛠', cd: 20, kind: 'summon', dur: 12000, rate: 1000, mul: 0.7, emoji: '🔫', desc: '12초 동안 고정 터렛이 1초마다 70% 피해.' },
-        { id: 'm5', name: 'EMP 폭발', ico: '⚡', cd: 14, kind: 'aoe', radius: 260, mul: 1.6, knock: 150, desc: '주변 260px에 160% 피해와 큰 넉백.' },
+        { id: 'm3', name: '드론 소환', ico: '🛸', img: 'weapons/mech_08_drone_s.png', art: 'weapons/mech_08_drone_s.png', size: 86, hover: true, cd: 18, kind: 'summon', dur: 9000, rate: 800, mul: 0.45, emoji: '🛸', desc: '9초 동안 자동 사격 드론이 0.8초마다 45% 피해.' },
+        { id: 'm4', name: '터렛 설치', ico: '🛠', img: 'weapons/mech_06_mini_turret.png', art: 'weapons/mech_06_mini_turret.png', size: 84, hover: false, cd: 20, kind: 'summon', dur: 12000, rate: 1000, mul: 0.7, emoji: '🔫', desc: '12초 동안 고정 터렛이 1초마다 70% 피해.' },
+        { id: 'm5', name: 'EMP 폭발', ico: '⚡', cd: 14, kind: 'aoe', fx: 'emp', radius: 260, mul: 1.6, knock: 150, desc: '주변 260px에 160% 피해와 큰 넉백, 감전 충격파.' },
         { id: 'm6', name: '궤도 레이저', ico: '🔆', cd: 26, kind: 'burst', n: 1, gap: 0, mul: 4.5, delay: 1600, desc: '2초 뒤 굵은 레이저가 떨어져 450% 피해.' },
       ],
       ranger: [
@@ -13879,6 +13912,113 @@
       trapPlaced.push(t); trapMake(t, true); saveTraps();
       spawnPop('💣 지뢰 설치!', tx, window.innerHeight - T.w - 10, 20, '#7CFF8A');
     }
+    // ============================================================
+    //  ⚙️ 메카닉 스킬 연출 — 실제 드론·터렛 그림 + 전자기(EMP) 이펙트
+    // ============================================================
+    function skFxCss() {
+      if (document.getElementById('skFxCss')) return;
+      const s = document.createElement('style'); s.id = 'skFxCss';
+      s.textContent =
+        '@keyframes sumFly{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}' +
+        '@keyframes sumBoot{0%{transform:scale(.3);opacity:1}70%{opacity:.75}100%{transform:scale(1.9);opacity:0}}';
+      document.head.appendChild(s);
+    }
+    function screenShake(p, ms) {
+      try {
+        document.body.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(' + (-p) + 'px,' + (p * 0.55) + 'px)' }, { transform: 'translate(' + (p * 0.8) + 'px,' + (-p * 0.45) + 'px)' }, { transform: 'translate(' + (-p * 0.45) + 'px,' + (p * 0.25) + 'px)' }, { transform: 'translate(0,0)' }], { duration: ms || 300, easing: 'ease-out' });
+      } catch (e) {}
+    }
+    function tracerFx(x1, y1, x2, y2, col) {           // 소환물 → 적 사격 궤적 + 총구 불빛
+      const len = Math.hypot(x2 - x1, y2 - y1), ang = Math.atan2(y2 - y1, x2 - x1), c = col || '#ffd88a';
+      const tr = document.createElement('div');
+      tr.style.cssText = 'position:fixed;left:' + x1 + 'px;top:' + y1 + 'px;width:' + Math.max(4, len) + 'px;height:2px;transform-origin:0 50%;transform:rotate(' + ang + 'rad);pointer-events:none;z-index:9505;border-radius:2px;' +
+        'background:linear-gradient(90deg,rgba(255,255,255,.98),' + c + ' 45%,rgba(255,255,255,0) 100%);box-shadow:0 0 8px ' + c + ';mix-blend-mode:screen';
+      const fl = document.createElement('div');
+      fl.style.cssText = 'position:fixed;left:' + (x1 - 10) + 'px;top:' + (y1 - 10) + 'px;width:20px;height:20px;border-radius:50%;pointer-events:none;z-index:9506;' +
+        'background:radial-gradient(circle,#ffffff 0%,' + c + ' 45%,rgba(255,255,255,0) 72%);mix-blend-mode:screen';
+      document.body.appendChild(tr); document.body.appendChild(fl);
+      tr.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 130 }).onfinish = () => tr.remove();
+      fl.animate([{ transform: 'scale(.6)', opacity: 1 }, { transform: 'scale(1.5)', opacity: 0 }], { duration: 180 }).onfinish = () => fl.remove();
+    }
+    function summonBoot(cx, feetY, col, hover) {       // 소환·설치 순간의 착지/부팅 스파크
+      skFxCss();
+      const c = col || '#ffd23f';
+      const ring = document.createElement('div');
+      ring.style.cssText = 'position:fixed;left:' + (cx - 46) + 'px;top:' + (feetY - 46) + 'px;width:92px;height:92px;border-radius:50%;pointer-events:none;z-index:9504;' +
+        'border:2px solid ' + c + ';box-shadow:0 0 14px ' + c + ',inset 0 0 10px ' + c + ';mix-blend-mode:screen;animation:sumBoot .5s ease-out forwards';
+      document.body.appendChild(ring); setTimeout(() => ring.remove(), 580);
+      for (let i = 0; i < 10; i++) {
+        const p = document.createElement('div'), a = Math.random() * Math.PI * 2, d = 30 + Math.random() * 48, s = 3 + Math.random() * 3;
+        p.style.cssText = 'position:fixed;left:' + cx + 'px;top:' + (feetY - 4) + 'px;width:' + s + 'px;height:' + s + 'px;border-radius:50%;pointer-events:none;z-index:9505;' +
+          'background:' + (i % 3 ? '#fffdf2' : c) + ';box-shadow:0 0 8px ' + c + ';mix-blend-mode:screen';
+        document.body.appendChild(p);
+        p.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: 'translate(' + (Math.cos(a) * d) + 'px,' + (Math.sin(a) * d * (hover ? 1 : 0.5) - (hover ? 20 : 8)) + 'px)', opacity: 0 }], { duration: 380 + Math.random() * 280, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => p.remove();
+      }
+    }
+    function empFx(cx, cy, R, col) {                   // EMP: 코어 섬광 + 다중 충격파 링 + 전기 아크 + 스파크
+      skFxCss();
+      const blue = col || '#7fd2ff';
+      const core = document.createElement('div');
+      core.style.cssText = 'position:fixed;left:' + (cx - 46) + 'px;top:' + (cy - 46) + 'px;width:92px;height:92px;border-radius:50%;pointer-events:none;z-index:9512;mix-blend-mode:screen;' +
+        'background:radial-gradient(circle,#ffffff 0%,#dff4ff 22%,' + blue + ' 48%,rgba(60,150,255,0) 74%);filter:blur(.4px)';
+      document.body.appendChild(core);
+      core.animate([{ transform: 'scale(.15)', opacity: 1 }, { transform: 'scale(2.4)', opacity: .95, offset: .3 }, { transform: 'scale(3.6)', opacity: 0 }], { duration: 520, easing: 'cubic-bezier(.2,.75,.25,1)' }).onfinish = () => core.remove();
+      for (let i = 0; i < 3; i++) {                    // 푸른·청백색 충격파 링
+        const ring = document.createElement('div');
+        const c = i ? 'rgba(130,215,255,.95)' : 'rgba(235,250,255,.98)';
+        ring.style.cssText = 'position:fixed;left:' + (cx - R) + 'px;top:' + (cy - R) + 'px;width:' + (R * 2) + 'px;height:' + (R * 2) + 'px;border-radius:50%;pointer-events:none;z-index:9511;opacity:0;' +
+          'border:' + (3 - i) + 'px solid ' + c + ';box-shadow:0 0 ' + (16 + i * 8) + 'px ' + blue + ',inset 0 0 ' + (12 + i * 6) + 'px rgba(140,210,255,.55);mix-blend-mode:screen';
+        document.body.appendChild(ring);
+        setTimeout(() => {
+          ring.animate([{ transform: 'scale(.12)', opacity: .15 }, { transform: 'scale(.55)', opacity: 1, offset: .35 }, { transform: 'scale(.92)', opacity: .9, offset: .62 }, { transform: 'scale(1.18)', opacity: 0 }], { duration: 520 + i * 90, easing: 'cubic-bezier(.15,.8,.25,1)' }).onfinish = () => ring.remove();
+        }, i * 80);
+      }
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');   // 지그재그 전기 아크
+      svg.setAttribute('width', '100%'); svg.setAttribute('height', '100%');
+      svg.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:9513;mix-blend-mode:screen;overflow:visible';
+      const zig = (x1, y1, x2, y2, seg, amp) => {
+        let d = 'M' + x1.toFixed(1) + ' ' + y1.toFixed(1);
+        const nx = -(y2 - y1), ny = (x2 - x1), nl = Math.hypot(nx, ny) || 1;
+        for (let i = 1; i <= seg; i++) {
+          const t = i / seg, x = x1 + (x2 - x1) * t, y = y1 + (y2 - y1) * t, off = i === seg ? 0 : (Math.random() - 0.5) * amp;
+          d += ' L' + (x + nx / nl * off).toFixed(1) + ' ' + (y + ny / nl * off).toFixed(1);
+        }
+        return d;
+      };
+      const mkArc = (x1, y1, x2, y2, w, c) => {
+        const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        p.setAttribute('d', zig(x1, y1, x2, y2, 5, 26));
+        p.setAttribute('fill', 'none'); p.setAttribute('stroke', c); p.setAttribute('stroke-width', w);
+        p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round');
+        p.style.filter = 'drop-shadow(0 0 6px ' + blue + ')';
+        svg.appendChild(p);
+        p.animate([{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: .85, offset: .5 }, { opacity: 0 }], { duration: 420 + Math.random() * 220, easing: 'ease-out' });
+      };
+      for (let i = 0; i < 9; i++) {
+        const a = Math.PI * 2 * (i / 9) + (Math.random() - .5) * .45, d = R * (0.5 + Math.random() * 0.6);
+        const x2 = cx + Math.cos(a) * d, y2 = cy + Math.sin(a) * d * 0.72;
+        mkArc(cx, cy, x2, y2, 3.4, 'rgba(210,240,255,.95)');
+        mkArc(cx, cy, x2, y2, 1.4, '#ffffff');
+      }
+      document.body.appendChild(svg);
+      setTimeout(() => { svg.remove(); }, 800);
+      for (let i = 0; i < 16; i++) {                   // 튀는 전자 스파크
+        const p = document.createElement('div'), a = Math.random() * Math.PI * 2, d = R * (0.4 + Math.random() * 0.7), s = 3 + Math.random() * 3;
+        p.style.cssText = 'position:fixed;left:' + cx + 'px;top:' + cy + 'px;width:' + s + 'px;height:' + s + 'px;border-radius:50%;pointer-events:none;z-index:9514;background:#eaf7ff;box-shadow:0 0 9px ' + blue + ';mix-blend-mode:screen';
+        document.body.appendChild(p);
+        p.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: 'translate(' + (Math.cos(a) * d) + 'px,' + (Math.sin(a) * d * 0.8 - 26) + 'px)', opacity: 0 }], { duration: 460 + Math.random() * 420, easing: 'cubic-bezier(.15,.8,.3,1)' }).onfinish = () => p.remove();
+      }
+      screenShake(9, 380);
+    }
+    function stunFx(m) {                               // 맞은 적 위에 짧은 전기 스파크 잔상
+      if (!m) return;
+      const sz = (m.def && m.def.size) || 100;
+      const el = document.createElement('div');
+      el.style.cssText = 'position:fixed;left:' + (m.cx - 26) + 'px;top:' + (window.innerHeight - sz - (m.roadY || 0) - 26) + 'px;width:52px;height:52px;pointer-events:none;z-index:9510;mix-blend-mode:screen';
+      el.innerHTML = '<svg viewBox="0 0 40 40" width="52" height="52"><path d="M22 2 L14 16 L21 17 L12 38 L30 15 L22 14 Z" fill="#dff4ff" stroke="#8fd8ff" stroke-width="1.6" style="filter:drop-shadow(0 0 6px #7fd2ff)"/></svg>';
+      document.body.appendChild(el);
+      el.animate([{ opacity: 0, transform: 'scale(.6) rotate(-8deg)' }, { opacity: 1, transform: 'scale(1.15) rotate(0deg)', offset: .3 }, { opacity: .9, transform: 'scale(1) rotate(4deg)', offset: .62 }, { opacity: 0, transform: 'scale(1.25) rotate(0deg)' }], { duration: 640, easing: 'ease-out' }).onfinish = () => el.remove();
+    }
     function castSkill(i) {
       const list = skList();
       const sk = list[i];
@@ -13900,8 +14040,14 @@
           boomFx(x + SIZE / 2 + dir * 120, 140);
           monsters.slice().forEach((o) => { if (o.alive && !o.fleeing) skHit(o, sk, sk.mul); });
         } else if (sk.kind === 'aoe') {
-          boomFx(x + SIZE / 2, sk.radius || 200);
-          monsters.slice().forEach((o) => { if (o.alive && !o.fleeing && Math.abs(o.cx - (x + SIZE / 2)) <= (sk.radius || 200)) { skHit(o, sk, sk.mul); if (sk.knock) { o.cx = Math.max(40, Math.min(window.innerWidth - 40, o.cx + (o.cx > x + SIZE / 2 ? 1 : -1) * sk.knock)); } } });
+          const R = sk.radius || 200, cx0 = x + SIZE / 2, cy0 = y + SIZE * 0.55;
+          if (sk.fx === 'emp') empFx(cx0, cy0, R, '#7fd2ff'); else boomFx(cx0, sk.radius || 200);
+          monsters.slice().forEach((o) => {
+            if (!o.alive || o.fleeing || Math.abs(o.cx - cx0) > R) return;
+            skHit(o, sk, sk.mul);
+            if (sk.fx === 'emp') stunFx(o);
+            if (sk.knock) { o.cx = Math.max(40, Math.min(window.innerWidth - 40, o.cx + (o.cx > cx0 ? 1 : -1) * sk.knock)); }
+          });
         } else if (sk.kind === 'dash') {
           const dirn = sk.back ? -dir : dir, n = 6;
           for (let k = 1; k <= n; k++) after(k * 40, () => {
@@ -13911,16 +14057,29 @@
           });
           if (sk.buff) { skDefUntil = performance.now() + sk.buff * 1000; skDefAmt = 0.7; }
         } else if (sk.kind === 'summon') {
+          // 실제 드론·터렛 그림을 그대로 소환합니다 (이모지 대신 weapons/ 그림)
+          const W2 = sk.size || 84, hover = !!sk.hover, col = JOBS[JOB.id].col;
+          const cx0 = x + SIZE / 2, groundB = window.innerHeight - (y + SIZE);   // 바닥(도로)까지의 높이
+          const left0 = clamp(cx0 - W2 / 2, 6, window.innerWidth - W2 - 6);
+          const bot0 = Math.max(2, groundB + (hover ? SIZE * 0.60 : 2));          // 드론은 머리 위에 떠 있습니다
           const el = document.createElement('div');
-          el.textContent = sk.emoji || '🛸';
-          el.style.cssText = 'position:fixed;left:' + (x + SIZE * 0.5 - 20) + 'px;bottom:' + (window.innerHeight - y - SIZE * 0.9) + 'px;font-size:38px;z-index:9400;pointer-events:none;filter:drop-shadow(0 0 10px ' + (JOBS[JOB.id].col) + ')';
+          el.style.cssText = 'position:fixed;left:' + left0 + 'px;bottom:' + bot0 + 'px;width:' + W2 + 'px;height:' + W2 + 'px;z-index:9400;pointer-events:none;' +
+            'transition:opacity .18s;will-change:transform;' + (hover ? 'animation:sumFly 2.1s ease-in-out infinite;' : '');
+          el.innerHTML = '<img src="' + (sk.art || 'weapons/mech_08_drone_s.png') + '" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6)) drop-shadow(0 0 10px ' + col + ')">';
           document.body.appendChild(el);
-          spawnPop(sk.ico + ' ' + sk.name, x + SIZE / 2, y - 40, 22, JOBS[JOB.id].col);
+          skFxCss();
+          summonBoot(cx0, hover ? (y + SIZE * 0.45) : (y + SIZE), col, hover);
+          spawnPop(sk.ico + ' ' + sk.name, x + SIZE / 2, y - 40, 22, col);
+          const sy = (window.innerHeight - bot0) - W2 * 0.62;                       // 총구 높이
           const until = performance.now() + (sk.dur || 8000);
           const iv = setInterval(() => {
             if (performance.now() > until || !apocOn) { clearInterval(iv); el.remove(); return; }
             const m = skNearest();
-            if (m) { skHit(m, sk, sk.mul); el.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-4px)' }, { transform: 'translateY(0)' }], { duration: 220 }); }
+            if (!m) return;
+            const mx2 = m.cx, my2 = window.innerHeight - m.def.size * 0.55 - (m.roadY || 0);
+            tracerFx(left0 + W2 * (m.cx > cx0 ? 0.82 : 0.18), sy, mx2, my2, '#ffe6a0');
+            el.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(' + (hover ? -4 : 2) + 'px)' }, { transform: 'translateY(0)' }], { duration: 200 });
+            skHit(m, sk, sk.mul);
           }, sk.rate || 900);
           after(sk.dur || 8000, () => { clearInterval(iv); el.remove(); });
         } else if (sk.kind === 'buff') {
@@ -13955,7 +14114,7 @@
       for (let i = 0; i < 6; i++) {
         const sk = list[i];
         h += '<div class="skb' + (sk ? '' : ' lock') + '" data-sk="' + i + '" title="' + (sk ? sk.name + ' · ' + sk.desc : '전직하면 열려요') + '">' +
-          '<b>' + (sk ? sk.ico : '🔒') + '</b>' + (sk ? '<span class="k">' + JOB_KEYS[i] + '</span>' : '') +
+          (sk && sk.img ? '<img class="ski" src="' + sk.img + '" alt="" draggable="false">' : '<b>' + (sk ? sk.ico : '🔒') + '</b>') + (sk ? '<span class="k">' + JOB_KEYS[i] + '</span>' : '') +
           '<i class="cd" style="height:0%"></i></div>';
       }
       skBarEl.innerHTML = h;
@@ -18323,7 +18482,7 @@
       // ---------- ① 총기 잔탄 · 재장전 게이지 ----------
       const css = document.createElement('style'); css.id = 'qolcss';
       css.textContent =
-        '#w30ammo{position:fixed;right:14px;bottom:118px;z-index:86;display:none;flex-direction:column;align-items:flex-end;gap:3px;font-family:"Malgun Gothic",sans-serif;pointer-events:none;' +
+        '#w30ammo{position:fixed;right:14px;bottom:150px;z-index:86;display:none;flex-direction:column;align-items:flex-end;gap:3px;font-family:"Malgun Gothic",sans-serif;pointer-events:none;' +
         'background:rgba(12,16,24,.72);border:2px solid #3a4a60;border-radius:10px;padding:4px 8px;box-shadow:0 4px 12px rgba(0,0,0,.45)}' +
         '#w30ammo .n{font:900 15px/1.1 Consolas,monospace;color:#e8f4ff;letter-spacing:.5px}' +
         '#w30ammo .n b{color:#ffd23f}#w30ammo .n i{font-style:normal;font-size:11px;color:#8fa4bb}' +
