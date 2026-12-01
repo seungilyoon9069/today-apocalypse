@@ -5861,7 +5861,8 @@
         if (petMoving ? ad > near + 2 : ad > far) { petMoving = true; go(d, near); }   // 멀어지면(far) 출발, 가까워지면(near) 멈춤 → 떨림 없음
         else {                                        // 가만히 있을 때는 그림이 보는 쪽(정면)을 바라봅니다
           petMoving = false;
-          petDir = petDef.faces === 'left' ? -1 : 1;
+          if (petDef.id !== 'pet_20_lumi') petDir = petDef.faces === 'left' ? -1 : 1;
+          // 루미는 멈춰도 방금 가던 마지막 방향(petDir)을 그대로 유지합니다 (왼쪽으로 돌아서지 않음)
         }
       }
       petCd -= dt;
