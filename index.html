@@ -5788,6 +5788,7 @@
     function setPet(id) {
       if (petEl) { petEl.remove(); petEl = null; }
       petDef = PETS.find((p) => p.id === id) || null;
+      if (petDef) petDir = petDef.faces === 'left' ? -1 : 1;   // 처음엔 그림이 보는 방향으로 서고, 움직이면 그 방향을 유지
       try { localStorage.setItem('petsel', petDef ? petDef.id : ''); } catch (e) {}
       if (petDef) {
         ['idle', 'walk', 'attack'].forEach((a) => { for (let i = 1; i <= pfr(a); i++) { const im = new Image(); im.src = petSrc(a, i); petCache[petSrc(a, i)] = im; } });
@@ -5859,10 +5860,9 @@
       } else {                                              // 평소: 캐릭터와 일정 거리를 두고 따라감
         const d = px - petX, ad = Math.abs(d), near = PET_NEAR + half * 0.6 + rideClear(), far = PET_FAR + half * 0.6 + rideClear();
         if (petMoving ? ad > near + 2 : ad > far) { petMoving = true; go(d, near); }   // 멀어지면(far) 출발, 가까워지면(near) 멈춤 → 떨림 없음
-        else {                                        // 가만히 있을 때는 그림이 보는 쪽(정면)을 바라봅니다
+        else {                                        // 가만히 있을 때는 방금 가던 마지막 방향(petDir)을 그대로 유지합니다
           petMoving = false;
-          if (petDef.id !== 'pet_20_lumi') petDir = petDef.faces === 'left' ? -1 : 1;
-          // 루미는 멈춰도 방금 가던 마지막 방향(petDir)을 그대로 유지합니다 (왼쪽으로 돌아서지 않음)
+          // 모든 펫이 멈춰도 마지막 이동 방향을 바라봅니다 (그림이 보는 쪽으로 돌아서지 않음)
         }
       }
       petCd -= dt;
