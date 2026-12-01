@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#080a10">
+<title>2D 관절 애니메이션 샘플 · Spine Rig</title>
+<style>
+  :root{
+    --bg:#07080d;
+    --ink:#eef2ff;
+    --dim:#8a93ad;
+    --line:rgba(255,255,255,.10);
+    --accent:#6ee7ff;
+    --accent2:#ff5fa2;
+    --btn:rgba(255,255,255,.055);
+    --btn-on:rgba(110,231,255,.16);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    overflow:hidden;overscroll-behavior:none}
+  #stage{position:fixed;inset:0}
+  canvas{display:block;width:100%;height:100%;touch-action:manipulation}
+
+  .hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;
+       padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 14px)}
+  header{display:flex;flex-direction:column;gap:3px}
+  h1{margin:0;font-size:clamp(14px,2.6vw,18px);font-weight:700;letter-spacing:-.01em}
+  h1 span{color:var(--accent)}
+  header p{margin:0;font-size:clamp(10px,1.9vw,12px);color:var(--dim);line-height:1.4;
+           max-width:34ch}
+  .spacer{flex:1}
+
+  .badge{align-self:flex-start;margin:0 0 10px;display:inline-flex;align-items:center;gap:7px;
+         padding:6px 12px 6px 10px;border:1px solid var(--line);border-radius:999px;
+         background:rgba(10,14,24,.55);backdrop-filter:blur(10px);
+         font-size:clamp(11px,2vw,13px);font-weight:600;letter-spacing:-.01em}
+  .badge i{width:7px;height:7px;border-radius:50%;background:var(--accent);
+           box-shadow:0 0 10px var(--accent);animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.35}}
+
+  .controls{pointer-events:auto;display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+  .controls .grow{flex:1}
+  button{
+    appearance:none;border:1px solid var(--line);background:var(--btn);color:var(--ink);
+    font:inherit;font-size:clamp(12px,2vw,14px);font-weight:600;letter-spacing:-.01em;
+    padding:11px 16px;border-radius:12px;cursor:pointer;min-height:44px;
+    transition:background .18s,border-color .18s,transform .1s,color .18s;
+    backdrop-filter:blur(10px);white-space:nowrap;
+  }
+  button:active{transform:scale(.97)}
+  button.on{background:var(--btn-on);border-color:rgba(110,231,255,.55);color:#dffaff;
+            box-shadow:0 0 0 1px rgba(110,231,255,.18) inset,0 6px 22px -12px var(--accent)}
+  button.ghost{color:var(--dim);border-style:dashed}
+  button.ghost.on{color:#ffe6f1;border-color:rgba(255,95,162,.6);background:rgba(255,95,162,.14);
+                  box-shadow:0 0 0 1px rgba(255,95,162,.2) inset}
+  .hint{margin:9px 0 0;font-size:clamp(10px,1.7vw,11px);color:var(--dim);opacity:.8}
+  @media (max-width:560px){
+    .controls{gap:6px}
+    button{padding:10px 12px;border-radius:11px;flex:1 1 auto}
+    button.ghost{flex:0 0 auto}
+    header p{display:none}
+  }
+  .bottom{display:flex;flex-direction:column;min-width:0}
+  @media (min-width:900px){
+    .hud{padding:22px 26px}
+  }
+  /* 가로 모드 휴대폰: 컨트롤을 오른쪽 세로 패널로 */
+  @media (orientation:landscape) and (max-height:540px){
+    .hud{flex-direction:row;align-items:flex-end;padding:10px 14px}
+    header p{display:none}
+    h1{font-size:14px}
+    .bottom{margin-left:auto;align-items:flex-end;gap:6px}
+    .controls{flex-direction:column;align-items:stretch;gap:5px}
+    button{min-height:36px;padding:7px 14px;font-size:12px}
+    .badge{margin:0 0 4px}
+    .hint{display:none}
+  }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c"></canvas></div>
+<div class="hud">
+  <header>
+    <h1>2D 관절 애니메이션 <span>샘플</span></h1>
+    <p>원본 이미지에서 직접 분리한 7개 파츠 · Canvas 2D 계층 본 리깅</p>
+  </header>
+  <div class="spacer"></div>
+  <div class="bottom">
+  <div class="badge"><i></i><span id="motionName">대기 (Idle)</span></div>
+  <div class="controls">
+    <button data-m="idle" class="on">대기</button>
+    <button data-m="walk">걷기</button>
+    <button data-m="attack">공격</button>
+    <button data-m="skill">스킬</button>
+    <button data-m="hit">피격</button>
+    <span class="grow"></span>
+    <button id="boneBtn" class="ghost" aria-pressed="false">뼈대 보기</button>
+  </div>
+  <p class="hint">1–5 모션 · B 뼈대 · 좌우로 끌면 캐릭터가 따라옵니다</p>
+  </div>
+</div>
+<script src="rig.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

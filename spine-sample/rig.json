@@ -1,0 +1,153 @@
+{
+ "canvas": [
+  1254,
+  1254
+ ],
+ "order": [
+  "hair_back",
+  "leg_r",
+  "leg_l",
+  "arm_r",
+  "arm_l",
+  "torso",
+  "head"
+ ],
+ "pivots": {
+  "ground": [
+   607,
+   1180
+  ],
+  "pelvis": [
+   610,
+   745
+  ],
+  "neck": [
+   622,
+   512
+  ],
+  "hair": [
+   622,
+   486
+  ],
+  "shoulder_r": [
+   515,
+   578
+  ],
+  "shoulder_l": [
+   738,
+   588
+  ],
+  "hip_r": [
+   546,
+   818
+  ],
+  "hip_l": [
+   682,
+   818
+  ],
+  "eye_r": [
+   530,
+   421
+  ],
+  "eye_l": [
+   669,
+   390
+  ]
+ },
+ "eyes": [
+  {
+   "box": [
+    492,
+    391,
+    78,
+    60
+   ],
+   "center": [
+    531,
+    421
+   ]
+  },
+  {
+   "box": [
+    620,
+    356,
+    96,
+    68
+   ],
+   "center": [
+    669,
+    390
+   ]
+  }
+ ],
+ "skin": [
+  "#f6dccb",
+  "#efc4ae",
+  "#e6b49c"
+ ],
+ "parts": {
+  "hair_back": {
+   "file": "assets/hair_back.png",
+   "box": [
+    386,
+    440,
+    505,
+    315
+   ]
+  },
+  "leg_r": {
+   "file": "assets/leg_r.png",
+   "box": [
+    466,
+    762,
+    139,
+    414
+   ]
+  },
+  "leg_l": {
+   "file": "assets/leg_l.png",
+   "box": [
+    613,
+    762,
+    171,
+    427
+   ]
+  },
+  "arm_r": {
+   "file": "assets/arm_r.png",
+   "box": [
+    458,
+    520,
+    95,
+    239
+   ]
+  },
+  "arm_l": {
+   "file": "assets/arm_l.png",
+   "box": [
+    684,
+    526,
+    119,
+    332
+   ]
+  },
+  "torso": {
+   "file": "assets/torso.png",
+   "box": [
+    486,
+    498,
+    279,
+    375
+   ]
+  },
+  "head": {
+   "file": "assets/head.png",
+   "box": [
+    378,
+    69,
+    500,
+    462
+   ]
+  }
+ }
+}
