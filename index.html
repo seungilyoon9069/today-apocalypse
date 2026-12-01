@@ -5527,11 +5527,13 @@
       let list = null;
       let idx = 0;
       // 🦴 관절 리깅:
-      //  · 가만히 서 있을 때(idle)는 모든 캐릭터가 정면(3/4) 그림으로 — 루미처럼 얼굴이 앞을 봅니다
+      //  · 가만히 서 있을 때(idle)는 45도 반측면 대기 그림(frames.idle) — 완전 정면 대신 루미처럼 비스듬히
+      //    (맨손일 때만. 무기를 들면 아래에서 무기 자세로 이어집니다)
       //  · 걸을 때는 원래 옆모습 스프라이트(frames.walk)를 움직이는 방향으로 뒤집어 씁니다
-      //  · 걷기/대기 스프라이트가 없는 신규 캐릭터(6~8번)는 걸을 때도 정면 그림에 관절 리깅
+      //  · 걷기/대기 스프라이트가 없는 신규 캐릭터(6~8번)는 정면 그림에 관절 리깅
       const pw0 = curWeapon(), pset0 = pw0 && usePose(pw0);
-      if (rigOn && state === 'idle' && !riding && !isHeld() && !fight && !pset0) {
+      if (rigOn && state === 'idle' && !riding && !isHeld() && !fight && !pset0 && !pw0) {
+        if (frames.idle && frames.idle.length) { setImg(frames.idle[Math.floor(time / 900) % frames.idle.length]); return true; }
         setImg(baseSrc);
         return true;
       }
@@ -5836,6 +5838,7 @@
         renderPet(); return;
       }
       const px = x + SIZE / 2, W = window.innerWidth, half = petPx() / 2;
+      const petX0 = petX;                                  // 이번 프레임에 실제로 움직인 방향으로 고개를 돌립니다
       const m = (petLock && petLock.alive && !petLock.fleeing && monsters.indexOf(petLock) >= 0) ? petLock : petNearest();
       petLock = m; petMon = m;   // 몬스터를 발견하면 내가 안 싸워도 달려가서 공격
       let wantAttack = false, moving = false;
@@ -5862,6 +5865,7 @@
         }
       }
       petCd -= dt;
+      if (Math.abs(petX - petX0) > 0.15) petDir = petX > petX0 ? 1 : -1;   // 걷는 방향 = 가는 방향을 바라보게 (밀리기·날아가기 포함)
       let anim = moving ? 'walk' : 'idle';
       if (petAtk > 0) { anim = 'attack'; petAtk -= dt; }
       else if (wantAttack && petCd <= 0) { petAtk = pfr('attack') / PET_FPS.attack; petCd = (1 / PS().aps) * (0.95 + Math.random() * 0.3); petT = 0; anim = 'attack'; petAtkT = 0; petHitDone = false; }
