@@ -819,11 +819,14 @@
       pointer-events: auto; cursor: pointer; user-select: none;
     }
     #hubEntry .hs:hover { background: #b02a2a; }
-    /* 모바일(터치)에서는 오른쪽 아래 스킬바·공격 버튼 위로 올림 */
-    body.touch #hubEntry { bottom: calc(152px + env(safe-area-inset-bottom)); }
+    /* 모바일(터치)에서는 오른쪽 위(나가기 버튼 아래)에 가로로 — 건물 이름표·스킬바와 겹치지 않게 */
+    body.touch #hubEntry {
+      bottom: auto; top: calc(12px + env(safe-area-inset-top)); right: calc(160px + env(safe-area-inset-right));
+      flex-direction: row; gap: 6px; align-items: center;
+    }
     @media (max-height: 520px) {
-      body.touch #hubEntry { bottom: calc(142px + env(safe-area-inset-bottom)); gap: 6px; }
-      #hubEntry .hs { font-size: 13px !important; padding: 4px 10px !important; }
+      body.touch #hubEntry { top: calc(11px + env(safe-area-inset-top)); gap: 5px; }
+      #hubEntry .hs { font-size: 12px !important; padding: 4px 9px !important; }
     }
 
     /* ---------- 🎒 장비창: 탭이 두 줄로 깨지거나 아래로 잘리지 않게 (한 줄 가로 스크롤) ---------- */
@@ -2317,7 +2320,7 @@
         const r = roofInfo();
         if (r) {
           const cx = x + SIZE / 2;
-          if (cx < r.x0 - 2 || cx > r.x1 + 2) { roofAt = null; state = 'fall'; vy = 0; dragOffsetX = SIZE / 2; dragOffsetY = SIZE / 2; }
+          if (cx < r.x0 - 2 || cx > r.x1 + 2) { roofAt = null; roofUnshift(); state = 'fall'; vy = 0; dragOffsetX = SIZE / 2; dragOffsetY = SIZE / 2; }
           else { y = r.y - SIZE + 6; vy = 0; }
         }
       }
@@ -5133,7 +5136,9 @@
       let ax, ay, phi, snap = false, back = false;
       // 손 위치는 키의 약 63% 높이, 무기는 몸 바깥쪽 아래로 30~45° 늘어뜨림
       ax = fist[0] + (ranged && !ps ? (GUN_DX[w.id] || 0) : 0); ay = fist[1];
-      if (ps) phi = HOLD_PHI[ps];
+      const isCtrl = CTRL_IDS.indexOf(w.id) >= 0;         // 드론·설치물 조종기: 한 손에 들고 조작하는 자세
+      if (isCtrl) { phi = 26; ax = fist[0] + 4; ay = fist[1] - 7; }
+      else if (ps) phi = HOLD_PHI[ps];
       else if (hold === 'low') phi = w.id === '14_chainsaw' ? 24 : 22;
       else phi = 66;
       const sw = 1;
@@ -6799,11 +6804,35 @@
       for (const k in ROOFS) { const r = ROOFS[k]; if (cx >= r.x0 + 6 && cx <= r.x1 - 6) return k; }
       return null;
     }
+    // 옥상이 화면 위쪽에 너무 높으면(모바일 가로) 배경·건물을 잠깐 아래로 내려
+    //   캐릭터가 옥상 위에 온전히 서 보이게 합니다 → '카메라가 같이 올라가는' 느낌
+    let roofShift = 0;
+    function hubCamShift(px) {
+      try {
+        [apocBgImg, apocBase, apocSkyFill].forEach((e) => {
+          if (!e) return;
+          e.style.transition = 'transform .6s ease';
+          e.style.transform = px ? 'translateY(' + px + 'px)' : '';
+        });
+      } catch (e) {}
+    }
+    function roofUnshift() {
+      if (!roofShift) return;
+      if (roofAt && ROOFS[roofAt]) ROOFS[roofAt].y -= roofShift;
+      roofShift = 0; hubCamShift(0);
+    }
     function startClimb(key, up) {
       const r = ROOFS[key];
       if (!r || climbing) return;
       hideMenu();
       roofAt = null;
+      if (up) {
+        roofUnshift();
+        const need = Math.max(0, Math.round(SIZE + 16 - r.y));
+        if (need > 0) { roofShift = need; r.y += need; hubCamShift(need); }
+      } else {
+        roofUnshift();
+      }
       const y0 = up ? groundY() : (r.y - SIZE + 6), y1 = up ? (r.y - SIZE + 6) : groundY();
       climbing = { key, up: !!up, t: 0, dur: up ? 1250 : 1050, x0: x, x1: clamp(r.lx - SIZE * 0.5 + 8, 10, window.innerWidth - SIZE - 10), y0, y1 };
       state = 'climb'; action = null; vy = 0; curSpeed = 0; targetSpeed = 0;
@@ -6859,6 +6888,7 @@
       const TOP_MIN = Math.round(fs * 2.9);                      // 위쪽 HUD(날씨·나가기)와 겹치지 않게
       let h = '';
       ROOFS = {};
+      if (roofShift) { roofShift = 0; hubCamShift(0); }
       const labels = [];
       HUB.forEach((b) => {
         const L = HUB2_L[b[7]]; if (!L) return;
@@ -6925,7 +6955,7 @@
       awPlaceLamp(W, H, ox + 660 * k, oy + 712 * k, 300 * k); awApply(); if (!AW.lastFetch) awFetch();
     }
     // 옥상 HUD: 내려가기 버튼 + 가까운 사다리 강조 (매 프레임 값만 갱신)
-    let roofDownEl = null, nearLadEl = null;
+    let roofDownEl = null, nearLadEl = null, fadedLabel = null;
     function hubRoofUi() {
       if (!apocOn) {
         if (roofDownEl) roofDownEl.classList.remove('on');
@@ -6944,17 +6974,20 @@
         roofDownEl.style.left = (x + SIZE / 2) + 'px';
         roofDownEl.style.top = Math.max(6, y - 24) + 'px';
       } else roofDownEl.classList.remove('on');
-      // 올라가 있는 건물 라벨은 살짝 흐리게 (캐릭터·버튼과 겹쳐 보이지 않게)
+      // 올라가 있는 건물 라벨만 살짝 흐리게 (내려오면 원래대로)
       const rl = ROOFS[roofAt];
+      let want = null;
       if (rl) {
         try {
           const t = (rl.name || '').replace(/[^0-9A-Za-z가-힣]/g, '');
           document.querySelectorAll('#apocBase .hl').forEach((el) => {
-            const on = t && String(el.textContent || '').replace(/[^0-9A-Za-z가-힣]/g, '').indexOf(t) >= 0;
-            el.style.opacity = on ? '0.25' : '';
+            if (!want && t && String(el.textContent || '').replace(/[^0-9A-Za-z가-힣]/g, '').indexOf(t) >= 0) want = el;
           });
         } catch (e) {}
       }
+      if (fadedLabel && fadedLabel !== want) { fadedLabel.style.opacity = ''; }
+      if (want) want.style.opacity = '0.25';
+      fadedLabel = want;
       let best = null;
       if (!roofAt && !climbing) {
         const cx = x + SIZE / 2;
