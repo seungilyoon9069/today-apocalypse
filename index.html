@@ -14006,7 +14006,19 @@
         mkArc(cx, cy, x2, y2, 1.4, '#ffffff');
       }
       document.body.appendChild(svg);
-      setTimeout(() => { svg.remove(); }, 800);
+      // 잔류 전기장 — 한 번 터지고 사라지지 않고 파란 전기가 잠깐 남아 있습니다
+      const field = document.createElement('div');
+      field.style.cssText = 'position:fixed;left:' + (cx - R * 0.9) + 'px;top:' + (cy - R * 0.62) + 'px;width:' + (R * 1.8) + 'px;height:' + (R * 1.24) + 'px;border-radius:50%;pointer-events:none;z-index:9508;mix-blend-mode:screen;opacity:0;' +
+        'background:radial-gradient(ellipse at center,rgba(160,225,255,.34) 0%,rgba(90,170,255,.18) 45%,rgba(60,120,255,0) 72%)';
+      document.body.appendChild(field);
+      field.animate([{ opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: .6, offset: .45 }, { opacity: 0 }], { duration: 1150, easing: 'ease-out' }).onfinish = () => field.remove();
+      [240, 430, 620].forEach((d) => setTimeout(() => {                 // 늦게 튀는 잔류 아크
+        for (let i = 0; i < 3; i++) {
+          const a = Math.random() * Math.PI * 2, dd = R * (0.35 + Math.random() * 0.5);
+          mkArc(cx, cy, cx + Math.cos(a) * dd, cy + Math.sin(a) * dd * 0.72, 2.6, 'rgba(190,235,255,.9)');
+        }
+      }, d));
+      setTimeout(() => { svg.remove(); }, 1250);
       for (let i = 0; i < 16; i++) {                   // 튀는 전자 스파크
         const p = document.createElement('div'), a = Math.random() * Math.PI * 2, d = R * (0.4 + Math.random() * 0.7), s = 3 + Math.random() * 3;
         p.style.cssText = 'position:fixed;left:' + cx + 'px;top:' + cy + 'px;width:' + s + 'px;height:' + s + 'px;border-radius:50%;pointer-events:none;z-index:9514;background:#eaf7ff;box-shadow:0 0 9px ' + blue + ';mix-blend-mode:screen';
