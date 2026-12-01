@@ -5520,14 +5520,10 @@
       let list = null;
       let idx = 0;
       // 🦴 관절 리깅:
-      //  · 전용 포즈(usePose)나 걷기 스프라이트(frames.walk)가 있는 캐릭터는 원래 옆모습 걷기·무기 모션을 우선 사용
-      //  · 대기(idle)이거나 걷기 스프라이트가 없는 캐릭터(char6~8)는 정지 그림에 관절 리깅 적용
+      //  · 전용 포즈(usePose)나 걷기/대기 스프라이트(frames.walk/idle)가 있는 캐릭터(1~5번)는 원래 옆모습을 그대로 유지
+      //  · 스프라이트가 없는 신규 캐릭터(6~8번)만 정지 그림에 관절 리깅 적용
       const pw0 = curWeapon(), pset0 = pw0 && usePose(pw0);
-      if (rigOn && state === 'idle' && !riding && !isHeld() && !fight && !pset0 && !pw0) {
-        setImg(baseSrc);
-        return true;
-      }
-      if (rigOn && state === 'idle' && !riding && !isHeld() && !fight && !pset0 && !(frames.attack && pw0)) {
+      if (rigOn && (state === 'walk' || state === 'idle') && !riding && !isHeld() && !fight && !pset0 && !frames.walk && !frames.idle) {
         setImg(baseSrc);
         return true;
       }
@@ -5788,9 +5784,9 @@
         petImgEl.style.cssText = 'display:block;width:' + petPx() + 'px;height:' + petPx() + 'px;transform-origin:50% 50%;pointer-events:none;';
         petBody = document.createElement('div');
         petBody.style.cssText = 'position:relative;width:' + petPx() + 'px;height:' + petPx() + 'px;transform-origin:50% 100%;';
-        petHit = document.createElement('div');                       // 마우스로 집는 영역 (펫 몸 모양 상자)
-        petHit.className = 'interactive'; petHit.style.cssText = 'position:absolute;cursor:grab;pointer-events:auto;';
-        petHit.addEventListener('mousedown', petGrabStart);
+        petHit = document.createElement('div');                       // 마우스/터치로 집는 영역 (펫 몸 모양 상자)
+        petHit.className = 'interactive'; petHit.style.cssText = 'position:absolute;cursor:grab;pointer-events:auto;touch-action:none;';
+        petHit.addEventListener('pointerdown', petGrabStart);
         petBody.appendChild(petImgEl); petBody.appendChild(petHit);
         petBar = document.createElement('div');
         petBar.style.cssText = 'position:absolute;left:25%;width:50%;top:' + (petPx() * 0.12) + 'px;height:5px;background:rgba(0,0,0,.55);border-radius:3px;overflow:hidden;display:none;';
@@ -5981,31 +5977,33 @@
       h += '</div><div class="pp-detail">' + petDetail() + '</div></div>';
       petPanel.innerHTML = h;
     }
-    // ---- 펫 집기 / 던지기 ----
+    // ---- 펫 집기 / 던지기 (마우스 + 모바일 터치 공용) ----
+    let petGrabPid = null;
     function petGrabStart(e) {
-      if (e.button !== 0 || !petDef) return;
-      e.preventDefault(); hideMenu();
-      petHeld = true; petWob = 0; petVy = 0; petVx = 0; petSamples = [];
-      const P = petPx(), left = petX - P / 2, top = window.innerHeight - 2 - petDef.bb[3] * P + petYoff;
+      if ((e.pointerType === 'mouse' && e.button !== 0) || !petDef) return;
+      e.preventDefault(); e.stopPropagation(); hideMenu();
+      petHeld = true; petGrabPid = e.pointerId; petWob = 0; petVy = 0; petVx = 0; petSamples = [];
+      try { if (petHit && petHit.setPointerCapture) petHit.setPointerCapture(e.pointerId); } catch (err) {}
+      const P = petPx(), left = petX - P / 2, top = window.innerHeight - 2 - petDef.bb[3] * P + (petYoff - petFly) - petRoadDepth();
       petGrab = [e.clientX - left, e.clientY - top];
       petSamples.push({ t: performance.now(), x: e.clientX, y: e.clientY });
     }
-    document.addEventListener('mousemove', (e) => {
-      if (!petHeld) return;
-      e.stopImmediatePropagation();                      // 집은 동안은 투명창 통과 처리가 끼어들지 않게
+    document.addEventListener('pointermove', (e) => {
+      if (!petHeld || (petGrabPid != null && e.pointerId !== petGrabPid)) return;
+      e.preventDefault(); e.stopImmediatePropagation();  // 집은 동안은 다른 터치/통과 처리가 끼어들지 않게
       const P = petPx();
       petX = Math.max(-P * 0.3, Math.min(window.innerWidth + P * 0.3, e.clientX - petGrab[0] + P / 2));
-      petYoff = Math.min(0, e.clientY - petGrab[1] - (window.innerHeight - 2 - petDef.bb[3] * P));
+      petYoff = Math.min(0, e.clientY - petGrab[1] - (window.innerHeight - 2 - petDef.bb[3] * P - petFly - petRoadDepth()));
       petSamples.push({ t: performance.now(), x: e.clientX, y: e.clientY }); if (petSamples.length > 12) petSamples.shift();
     }, true);
-    document.addEventListener('mouseup', () => {
-      if (!petHeld) return;
-      petHeld = false;
+    ['pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, (e) => {
+      if (!petHeld || (petGrabPid != null && e.pointerId !== petGrabPid)) return;
+      petHeld = false; petGrabPid = null;
       const now = performance.now(), sm = petSamples.filter((q) => now - q.t < 120);
       if (sm.length >= 2) { const a = sm[0], b = sm[sm.length - 1], dtm = (b.t - a.t) / 1000; if (dtm > 0.015) { petVx = Math.max(-1200, Math.min(1200, (b.x - a.x) / dtm)); petVy = Math.max(-1400, Math.min(1400, (b.y - a.y) / dtm)); } }
       if (petYoff >= 0 && petVy >= 0) petVy = 1;          // 땅에 있으면 살짝 내려놓기
       petWob = 0;
-    });
+    }));
     function togglePetPicker(on) {
       if (!petPanel) {
         petPanel = document.createElement('div'); petPanel.id = 'petp'; petPanel.className = 'interactive'; document.body.appendChild(petPanel);
