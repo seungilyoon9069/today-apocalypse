@@ -1269,7 +1269,7 @@
   <div id="world"></div>
   <div id="shadow"></div>
   <canvas id="castCv" width="256" height="256"></canvas>
-  <div id="pet" class="interactive"><div id="petScale"><div id="body"><canvas id="petCv" width="256" height="256"></canvas><div id="arm"></div><img id="wpn" alt=""><canvas id="fist" width="24" height="24"></canvas></div></div></div>
+  <div id="pet" class="interactive" role="button" aria-label="캐릭터 — 집어서 건물 옥상에 올리거나 내리기"><div id="petScale"><div id="body"><canvas id="petCv" width="256" height="256"></canvas><div id="arm"></div><img id="wpn" alt=""><canvas id="fist" width="24" height="24"></canvas></div></div></div>
   <div id="fx"></div>
   <div id="sky"></div>
   <div id="hud" class="bar"><i id="hudBar"></i></div>
@@ -6899,8 +6899,8 @@
       for (const k in ROOFS) {
         const r = ROOFS[k];
         if (cx < r.x0 - 8 || cx > r.x1 + 8) continue;
+        if (feet < r.y - 90 || feet > r.lbot + 50) continue;   // 지붕 위(약간 위)부터 건물 바닥까지 — 건물 어디에 놓아도 옥상으로
         const d = Math.abs(feet - r.y);
-        if (feet > r.y + 170 || d > 170) continue;          // 지붕에서 너무 멀리(아래) 놓으면 무시
         if (d < bd) { bd = d; best = k; }
       }
       return best;
@@ -12288,6 +12288,9 @@
         '#wmap .wm-me::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:2px solid rgba(63,169,255,.7);animation:wmPulse 1.8s ease-out infinite}',
         '@keyframes wmPulse{0%{transform:scale(.35);opacity:.95}100%{transform:scale(1.5);opacity:0}}',
         '.wm-osm-tiles{filter:saturate(.86) contrast(1.05) brightness(.93) sepia(.1)}',
+        '#wmap .leaflet-control-layers{box-shadow:0 1px 5px rgba(0,0,0,.4)}',
+        '#wmap .leaflet-control-layers-toggle{background-image:none!important;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:20px}',
+        '#wmap .leaflet-control-layers-toggle::before{content:"🗺"}',
         '@media (max-height:460px){#wmap .wm-top{height:42px;gap:6px}#wmap .wm-top b{font-size:14px}#wmap .wm-top button{padding:5px 9px;font-size:12px}#wmap .leaflet-top.leaflet-right{top:46px}#wmap .leaflet-top.leaflet-left{top:46px}#wmapEl{top:42px}#wmap .wm-sheet{bottom:10px;padding:9px 11px;font-size:12px;max-height:calc(100% - 104px)}#wmap .wm-sheet h3{font-size:14px}}'
       ].join('\n');
       document.head.appendChild(s2);
@@ -12421,7 +12424,7 @@
         h += '<div style="color:#ffb36b;margin-top:4px">지금 계신 곳 15km 안에는 약탈지가 없어요. 약탈지는 내 거점 반경 6km 안에 생깁니다.</div>';
       }
       const far = !!(G && B && wmDist(B, G) > 3);
-      h += '<div class="wm-row">' + (B ? '<button class="pri" data-w="home">🏠 거점으로</button>' : '') + (far ? '<button data-w="geoBase">🏠 여기를 새 거점으로 🪙30,000</button>' : '') + '<button data-w="close">닫기</button></div>';
+      h += '<div class="wm-row">' + (B ? '<button class="pri" data-w="home">🏠 거점으로</button>' : '') + (far ? '<button data-w="geoBase"' + (gold < 30000 ? ' disabled' : '') + '>🏠 여기를 새 거점으로 🪙30,000</button>' : '') + '<button data-w="close">닫기</button></div>';
       return h;
     }
     const wmSite = (id) => WM.st.sites.find((s) => s.id === id);
@@ -12436,7 +12439,11 @@
     function wmRender() {
       if (!WM.map || !WM.L) return;
       const L = WM.L, B = WM.st.base, top = WM.el.querySelector('.wm-top');
-      top.innerHTML = '<b>🗺 점령 지도</b><span>🪙 ' + gold + '</span><span>❤ ' + Math.round(STATS.hp) + '/' + STATS.maxHp + '</span><span class="sp"></span><button data-w="geo"' + (WM.geoBusy ? ' disabled' : '') + '>' + (WM.geoBusy ? '📡 찾는 중…' : '📍 현재 위치') + '</button>' + (B ? '<button data-w="mates">👥 동료</button><button data-w="rec">📜 기록</button><button data-w="home">🏠 거점으로</button>' : '') + '<button data-w="close">✕ 닫기</button>';
+      const topHtml = '<b>🗺 점령 지도</b><span class="wm-gold"></span><span class="wm-hp"></span><span class="sp"></span><button data-w="geo"' + (WM.geoBusy ? ' disabled' : '') + '>' + (WM.geoBusy ? '📡 찾는 중…' : '📍 현재 위치') + '</button>' + (B ? '<button data-w="mates">👥 동료</button><button data-w="rec">📜 기록</button><button data-w="home">🏠 거점으로</button>' : '') + '<button data-w="close">✕ 닫기</button>';
+      if (WM.topHtml !== topHtml) { WM.topHtml = topHtml; top.innerHTML = topHtml; }   // 250ms마다 다시 그리지 않게 (버튼 포커스·접근성 유지)
+      const tG = top.querySelector('.wm-gold'), tH = top.querySelector('.wm-hp');
+      if (tG) tG.textContent = '🪙 ' + gold;
+      if (tH) tH.textContent = '❤ ' + Math.round(STATS.hp) + '/' + STATS.maxHp;
       if (B) {
         if (!WM.baseMk) { WM.baseMk = L.marker([B.lat, B.lng], { icon: L.divIcon({ className: '', html: '<div class="wm-mk" style="font-size:30px">🏠</div>', iconSize: [30, 30], iconAnchor: [15, 15] }), zIndexOffset: 500 }).addTo(WM.map); WM.circ = L.circle([B.lat, B.lng], { radius: 6000, color: '#ff9a3c', weight: 1, fillOpacity: 0.04, dashArray: '6 6', interactive: false }).addTo(WM.map); }
         WM.st.sites.forEach((s) => {
