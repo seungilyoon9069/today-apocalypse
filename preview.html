@@ -64,8 +64,8 @@
             }, 500);
           }
           if (st === 'fight' || st === 'rooffight') {
-            const keep = () => { try { g.startFight(); g.doAttack && g.doAttack(); } catch (e) {} };
-            keep(); setInterval(keep, 700);
+            // 몬스터가 걸어 들어와 진짜 전투가 시작되게 둡니다 (강제 startFight 는 금방 풀림)
+            setInterval(() => { try { g.doAttack && g.doAttack(); } catch (e) {} }, 800);
           }
         }, st === 'rooffight' ? 1500 : 500);
       }
