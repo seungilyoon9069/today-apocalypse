@@ -12402,6 +12402,7 @@
       if (!B) { WM.pend = { lat: lat, lng: lng }; wmPendMk(); }
       WM.sel = null; WM.view = B ? 'near' : null; WM.msg = '';
       WM.map.setView([lat, lng], Math.max(WM.map.getZoom(), 16));
+      if (window.innerHeight < 520) WM.map.panBy([0, 70], { animate: false });   // 모바일: 아래 안내판에 가리지 않게 내 위치를 위로
       wmRender();
     }
     function wmGeoBase() {
