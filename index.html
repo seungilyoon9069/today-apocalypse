@@ -1763,12 +1763,23 @@
       } catch (e) { return false; }
     }
     function profClearAll() { PROF_KEYS.forEach((k) => { try { localStorage.removeItem(k); } catch (e) {} }); }
+    // 새로고침 직전에 게임이 자동 저장을 해서 방금 바꾼 슬롯을 덮어쓰지 않도록,
+    //   슬롯을 바꾼 뒤부터는 localStorage 쓰기를 잠급니다 (곧 새로고침되므로 안전)
+    let _lsSetItem = null;
+    function profLockWrites() {
+      try {
+        if (_lsSetItem) return;
+        _lsSetItem = Storage.prototype.setItem;
+        Storage.prototype.setItem = function () {};
+      } catch (e) {}
+    }
     function charSwitch(c) {                        // 이어서 키우기 / 새로 시작
       const from = curCharId();
       if (from === c) { closeCharSel(); return; }
       profSnapshot(from);
       if (!profRestore(c)) { profClearAll(); try { localStorage.removeItem(PROF_OF(c)); } catch (e) {} }
       try { localStorage.setItem('petChar', c + '.png'); } catch (e) {}
+      profLockWrites();
       location.reload();
     }
     function charCreate(c) {
@@ -1778,6 +1789,7 @@
       profClearAll();
       try { localStorage.removeItem(PROF_OF(c)); } catch (e) {}
       try { localStorage.setItem('petChar', c + '.png'); } catch (e) {}
+      profLockWrites();
       location.reload();
     }
     const fmtGold = (n) => (n >= 10000 ? (n / 10000 >= 100 ? Math.round(n / 10000) + '만' : (n / 10000).toFixed(1).replace(/\.0$/, '') + '만') : (n || 0).toLocaleString());
