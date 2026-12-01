@@ -12401,8 +12401,8 @@
       else WM.geoCirc = L.circle([lat, lng], { radius: rad, color: '#3fa9ff', weight: 1, fillColor: '#3fa9ff', fillOpacity: 0.12, interactive: false }).addTo(WM.map);
       if (!B) { WM.pend = { lat: lat, lng: lng }; wmPendMk(); }
       WM.sel = null; WM.view = B ? 'near' : null; WM.msg = '';
-      WM.map.setView([lat, lng], Math.max(WM.map.getZoom(), 16));
-      if (window.innerHeight < 520) WM.map.panBy([0, 70], { animate: false });   // 모바일: 아래 안내판에 가리지 않게 내 위치를 위로
+      WM.map.setView([lat, lng], Math.max(WM.map.getZoom(), 16), { animate: false });
+      if (window.innerHeight < 520) WM.map.panBy([0, 70], { animate: false });   // 모바일: 아래 안내판에 가리지 않게 내 위치를 화면 위쪽으로
       wmRender();
     }
     function wmGeoBase() {
