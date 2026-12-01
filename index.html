@@ -12296,7 +12296,7 @@
         '#wmap .leaflet-control-layers{box-shadow:0 1px 5px rgba(0,0,0,.4)}',
         '#wmap .leaflet-control-layers-toggle{background-image:none!important;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:20px}',
         '#wmap .leaflet-control-layers-toggle::before{content:"🗺"}',
-        '@media (max-height:460px){#wmap .wm-top{height:42px;gap:6px}#wmap .wm-top b{font-size:14px}#wmap .wm-top button{padding:5px 9px;font-size:12px}#wmap .leaflet-top.leaflet-right{top:46px}#wmap .leaflet-top.leaflet-left{top:46px}#wmapEl{top:42px}#wmap .wm-sheet{bottom:10px;padding:9px 11px;font-size:12px;max-height:calc(100% - 104px)}#wmap .wm-sheet h3{font-size:14px}}'
+        '@media (max-height:460px){#wmap .wm-top{height:42px;gap:6px}#wmap .wm-top b{font-size:14px}#wmap .wm-top button{padding:5px 9px;font-size:12px}#wmap .leaflet-top.leaflet-right{top:46px}#wmap .leaflet-top.leaflet-left{top:46px}#wmapEl{top:42px}#wmap .wm-sheet{bottom:10px;padding:9px 11px;font-size:12px;max-height:52%}#wmap .wm-sheet h3{font-size:14px}}'
       ].join('\n');
       document.head.appendChild(s2);
     }
@@ -12490,8 +12490,8 @@
         }
         if (WM.msg) h += '<div style="margin-top:6px;color:#ffd23f">' + WM.msg + '</div>';
       } else {
-        const rd = WM.st.sites.filter(wmReady).length, own = WM.st.sites.filter((s) => s.own).length;
-        h = '<h3>🏠 내 거점</h3>약탈 가능한 곳 ' + rd + '곳 · 점령한 야영지 ' + own + '곳. 마커를 눌러 약탈 계획을 세우세요. 🤖 라이벌 봇도 약탈하러 다녀요!' + (wmDef() > 0 ? '<br>🧱 바리케이드 방어 +' + Math.round(wmDef() * 100) + '% (남아 있는 동안 유지)' : '') + (WM.msg ? '<div style="margin-top:6px;color:#ffd23f">' + WM.msg + '</div>' : '') + (WM.log.length ? '<div class="wm-log">' + WM.log.slice(-5).join('<br>') + '</div>' : '') + '<div class="wm-row"><button data-w="move"' + (gold < 30000 ? ' disabled' : '') + '>거점 옮기기 🪙30,000</button></div>';
+        const rd = WM.st.sites.filter((s) => s.type !== 'rival' && wmReady(s)).length, own = WM.st.sites.filter((s) => s.own).length, rv = WM.st.sites.filter((s) => s.type === 'rival').length;
+        h = '<h3>🏠 내 거점</h3>약탈 가능한 곳 ' + rd + '곳 · 점령한 야영지 ' + own + '곳 · 라이벌 거점 ' + rv + '곳. 마커를 눌러 약탈 계획을 세우세요. 🤖 라이벌 봇도 약탈하러 다녀요!' + (wmDef() > 0 ? '<br>🧱 바리케이드 방어 +' + Math.round(wmDef() * 100) + '% (남아 있는 동안 유지)' : '') + (WM.msg ? '<div style="margin-top:6px;color:#ffd23f">' + WM.msg + '</div>' : '') + (WM.log.length ? '<div class="wm-log">' + WM.log.slice(-5).join('<br>') + '</div>' : '') + '<div class="wm-row"><button data-w="move"' + (gold < 30000 ? ' disabled' : '') + '>거점 옮기기 🪙30,000</button></div>';
       }
       if (WM.geoMsg && !WM.trip) h += '<div style="margin-top:6px;color:#ffd23f">' + WM.geoMsg + '</div>';
       if (sh.dataset.h !== h) { sh.dataset.h = h; sh.innerHTML = h; }
