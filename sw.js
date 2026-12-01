@@ -3,7 +3,7 @@
  * - 설치 가능 조건(오프라인에서도 껍데기가 뜨는 수준)만 채웁니다.
  * - 게임 그림은 수백 장이라 처음에 다 받아 두지 않고, 한 번 쓴 것만 조금씩 저장합니다.
  */
-const CACHE = 'ta-mobile-v6';   // 2026-12-01: 메카닉 무기 손 장착·설치형 개편 + version.json 자동 업데이트
+const CACHE = 'ta-mobile-v7';   // 2026-12-01: 2D 관절 리깅·신규 캐릭터·거점 옥상
 const CORE = [
   './',
   './index.html',
@@ -11,7 +11,8 @@ const CORE = [
   './version.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './lib/three.min.js'
+  './lib/three.min.js',
+  './char-rig.js'
 ];
 const RUNTIME_MAX = 260;                 // 저장해 둘 그림/파일 개수 상한 (용량 보호)
 

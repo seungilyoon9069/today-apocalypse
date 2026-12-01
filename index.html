@@ -46,6 +46,21 @@
     #shelterBar button { padding: 6px 12px; border-radius: 8px; border: 1px solid #8fd; background: #1f3a2a; color: #fff; cursor: pointer; font-size: 14px; }
     #apocBase .hs { position: absolute; transform: translateX(-50%); pointer-events: auto; cursor: pointer; white-space: nowrap; font-weight: 800; color: #fff; background: rgba(120,20,20,.88); border: 2px solid #ffd23f; border-radius: 14px; padding: 2px 10px; font-family: 'Malgun Gothic', sans-serif; }
     #apocBase .hs:hover { background: #b02a2a; }
+    /* 🪜 옥상 사다리 (누르면 올라갑니다) */
+    #apocBase .hlad { position: absolute; width: 14px; pointer-events: auto; cursor: pointer; z-index: 6900; opacity: .46; transition: filter .15s, opacity .15s; }
+    #apocBase .hlad i { position: absolute; left: 3px; right: 3px; top: 0; bottom: 0; border-radius: 2px;
+      border-left: 1.5px solid rgba(26,28,34,.9); border-right: 1.5px solid rgba(26,28,34,.9);
+      background: repeating-linear-gradient(to bottom, rgba(150,158,176,.75) 0 1.6px, rgba(0,0,0,0) 1.6px 11px);
+      box-shadow: 0 0 5px rgba(0,0,0,.5); }
+    #apocBase .hlad b { position: absolute; left: 50%; bottom: -17px; transform: translateX(-50%); font-size: 12px; opacity: .9; filter: drop-shadow(0 1px 2px #000); }
+    #apocBase .hlad:hover { filter: brightness(1.4) drop-shadow(0 0 8px #ffd23f); opacity: 1; }
+    #apocBase .hlad.near { opacity: 1; filter: drop-shadow(0 0 7px rgba(255,210,63,.9)); }
+    #apocBase .hlad.near b { animation: ladBounce 1.1s ease-in-out infinite; }
+    @keyframes ladBounce { 50% { transform: translate(-50%, -4px); } }
+    /* 옥상에서 내려가기 버튼 */
+    #roofDown { position: fixed; z-index: 9600; pointer-events: auto; display: none; font: 800 12px 'Malgun Gothic',sans-serif; color: #0b1018; background: linear-gradient(#ffe9a6, #ffc94a);
+      border: 1px solid #8a6a12; border-radius: 999px; padding: 5px 11px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.5); transform: translateX(-50%); }
+    #roofDown.on { display: block; }
     #apocRoad { position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none; }
     #apocBase svg { display: block; overflow: visible; pointer-events: none; font-family: 'Malgun Gothic', sans-serif; }
     #apocBase .apx { pointer-events: auto; cursor: pointer; transition: filter .15s; }
@@ -886,7 +901,7 @@
       #skBar .skb { width: 34px; height: 34px; }
       /* 탄약 표시는 왼쪽 위로 비켜 거점 버튼(대피소·낚시·데드존)을 가리지 않게 */
       #w30ammo { left: calc(10px + env(safe-area-inset-left)) !important; right: auto !important;
-        bottom: calc(176px + env(safe-area-inset-bottom)) !important; display: inline-flex !important; max-width: 154px; }
+        bottom: calc(176px + env(safe-area-inset-bottom)) !important; max-width: 154px; }
     }
     body.apoc #skBar { display: flex; }
     body.mOff #skBar { display: none; }
@@ -1264,8 +1279,9 @@
     <button id="codexBtn">📚 통합 도감 (무기·몬스터·펫)</button>
     <button id="mapBtn">🗺 점령 지도</button>
     <button id="huntBtn">☣ 데드존 진입</button>
-    <div class="title">캐릭터 선택</div>
+    <div class="title">🧬 캐릭터 (캐릭터마다 따로 육성)</div>
     <div class="chars" id="chars"></div>
+    <button id="charSelBtn">🧬 캐릭터 선택 · 새 캐릭터 만들기</button>
     <div class="title">동작 미리보기</div>
     <div class="acts">
       <button data-act="attack">⚔ 공격</button>
@@ -1297,6 +1313,7 @@
     <button id="quitBtn">종료하기</button>
   </div>
 
+  <script src="char-rig.js?v=20261201a"></script>
   <script>
     // ---- Electron 이 있으면 그대로 쓰고, 브라우저면 가짜 객체로 대신합니다 ----
     // (예전엔 늘 가짜 객체를 썼는데, 그 탓에 start.bat(Electron)에서도 창 투과 신호가
@@ -1320,7 +1337,7 @@
     }
     // 예전 fs.readdirSync(폴더) 대신 쓰는 내장 파일 목록입니다. (원본 zip 파일 목록에서 뽑음)
     // 그림을 추가/삭제했을 때는 아래 목록에도 이름을 넣어 주세요.
-    const ASSET_MANIFEST = {"backpacks":["bag_01_c.png","bag_02_b.png","bag_03_a.png","bag_04_s.png","bag_05_ss.png","bag_06_sss.png"],"buildings":["bldg_01_gas_station.png","bldg_02_gacha_shop.png","bldg_03_pharmacy.png","bldg_04_hq.png","bldg_05_shop.png","bldg_06_vending.png","bldg_07_tower.png","bldg_08_gamble.png","bldg_09_shelter.png"],"buildings/hub2":["gacha.png","gamble.png","gas.png","hq.png","pharmacy.png","shelter.png","shop.png","tower.png","vend.png"],"characters":["char1.png","char1_1h_attack_1.png","char1_1h_attack_2.png","char1_1h_attack_3.png","char1_1h_idle_1.png","char1_1h_idle_2.png","char1_1h_walk_1.png","char1_1h_walk_2.png","char1_1h_walk_3.png","char1_1h_walk_4.png","char1_attack_1.png","char1_attack_2.png","char1_attack_3.png","char1_big_attack_1.png","char1_big_attack_2.png","char1_big_attack_3.png","char1_big_idle_1.png","char1_big_idle_2.png","char1_big_walk_1.png","char1_big_walk_2.png","char1_big_walk_3.png","char1_big_walk_4.png","char1_chainsaw_attack_1.png","char1_chainsaw_attack_2.png","char1_chainsaw_idle_1.png","char1_chainsaw_idle_2.png","char1_chainsaw_walk_1.png","char1_chainsaw_walk_2.png","char1_chainsaw_walk_3.png","char1_chainsaw_walk_4.png","char1_hurt_1.png","char1_idle_1.png","char1_idle_2.png","char1_pistol_attack_1.png","char1_pistol_attack_2.png","char1_pistol_idle_1.png","char1_pistol_idle_2.png","char1_pistol_walk_1.png","char1_pistol_walk_2.png","char1_pistol_walk_3.png","char1_pistol_walk_4.png","char1_rifle_attack_1.png","char1_rifle_attack_1_arm.png","char1_rifle_attack_1_hand.png","char1_rifle_attack_2.png","char1_rifle_attack_2_arm.png","char1_rifle_attack_2_hand.png","char1_rifle_idle_1.png","char1_rifle_idle_1_arm.png","char1_rifle_idle_1_hand.png","char1_rifle_idle_2.png","char1_rifle_idle_2_arm.png","char1_rifle_idle_2_hand.png","char1_rifle_walk_1.png","char1_rifle_walk_1_arm.png","char1_rifle_walk_1_hand.png","char1_rifle_walk_2.png","char1_rifle_walk_2_arm.png","char1_rifle_walk_2_hand.png","char1_rifle_walk_3.png","char1_rifle_walk_3_arm.png","char1_rifle_walk_3_hand.png","char1_rifle_walk_4.png","char1_rifle_walk_4_arm.png","char1_rifle_walk_4_hand.png","char1_victory_1.png","char1_victory_2.png","char1_walk_1.png","char1_walk_2.png","char1_walk_3.png","char1_walk_4.png","char2.png","char2_1h_attack_1.png","char2_1h_attack_2.png","char2_1h_attack_3.png","char2_1h_idle_1.png","char2_1h_idle_2.png","char2_1h_walk_1.png","char2_1h_walk_2.png","char2_1h_walk_3.png","char2_1h_walk_4.png","char2_attack_1.png","char2_attack_2.png","char2_attack_3.png","char2_big_attack_1.png","char2_big_attack_2.png","char2_big_attack_3.png","char2_big_idle_1.png","char2_big_idle_2.png","char2_big_walk_1.png","char2_big_walk_2.png","char2_big_walk_3.png","char2_big_walk_4.png","char2_chainsaw_attack_1.png","char2_chainsaw_attack_2.png","char2_chainsaw_idle_1.png","char2_chainsaw_idle_2.png","char2_chainsaw_walk_1.png","char2_chainsaw_walk_2.png","char2_chainsaw_walk_3.png","char2_chainsaw_walk_4.png","char2_hurt_1.png","char2_idle_1.png","char2_idle_2.png","char2_pistol_attack_1.png","char2_pistol_attack_2.png","char2_pistol_idle_1.png","char2_pistol_idle_2.png","char2_pistol_walk_1.png","char2_pistol_walk_2.png","char2_pistol_walk_3.png","char2_pistol_walk_4.png","char2_rifle_attack_1.png","char2_rifle_attack_1_arm.png","char2_rifle_attack_1_hand.png","char2_rifle_attack_2.png","char2_rifle_attack_2_arm.png","char2_rifle_attack_2_hand.png","char2_rifle_idle_1.png","char2_rifle_idle_1_arm.png","char2_rifle_idle_1_hand.png","char2_rifle_idle_2.png","char2_rifle_idle_2_arm.png","char2_rifle_idle_2_hand.png","char2_rifle_walk_1.png","char2_rifle_walk_1_arm.png","char2_rifle_walk_1_hand.png","char2_rifle_walk_2.png","char2_rifle_walk_2_arm.png","char2_rifle_walk_2_hand.png","char2_rifle_walk_3.png","char2_rifle_walk_3_arm.png","char2_rifle_walk_3_hand.png","char2_rifle_walk_4.png","char2_rifle_walk_4_arm.png","char2_rifle_walk_4_hand.png","char2_victory_1.png","char2_victory_2.png","char2_walk_1.png","char2_walk_2.png","char2_walk_3.png","char2_walk_4.png","char3.png","char3_1h_attack_1.png","char3_1h_attack_2.png","char3_1h_attack_3.png","char3_1h_idle_1.png","char3_1h_idle_2.png","char3_1h_walk_1.png","char3_1h_walk_2.png","char3_1h_walk_3.png","char3_1h_walk_4.png","char3_attack_1.png","char3_attack_2.png","char3_attack_3.png","char3_big_attack_1.png","char3_big_attack_2.png","char3_big_attack_3.png","char3_big_idle_1.png","char3_big_idle_2.png","char3_big_walk_1.png","char3_big_walk_2.png","char3_big_walk_3.png","char3_big_walk_4.png","char3_chainsaw_attack_1.png","char3_chainsaw_attack_2.png","char3_chainsaw_idle_1.png","char3_chainsaw_idle_2.png","char3_chainsaw_walk_1.png","char3_chainsaw_walk_2.png","char3_chainsaw_walk_3.png","char3_chainsaw_walk_4.png","char3_hurt_1.png","char3_idle_1.png","char3_idle_2.png","char3_pistol_attack_1.png","char3_pistol_attack_2.png","char3_pistol_idle_1.png","char3_pistol_idle_2.png","char3_pistol_walk_1.png","char3_pistol_walk_2.png","char3_pistol_walk_3.png","char3_pistol_walk_4.png","char3_rifle_attack_1.png","char3_rifle_attack_1_arm.png","char3_rifle_attack_1_hand.png","char3_rifle_attack_2.png","char3_rifle_attack_2_arm.png","char3_rifle_attack_2_hand.png","char3_rifle_idle_1.png","char3_rifle_idle_1_arm.png","char3_rifle_idle_1_hand.png","char3_rifle_idle_2.png","char3_rifle_idle_2_arm.png","char3_rifle_idle_2_hand.png","char3_rifle_walk_1.png","char3_rifle_walk_1_arm.png","char3_rifle_walk_1_hand.png","char3_rifle_walk_2.png","char3_rifle_walk_2_arm.png","char3_rifle_walk_2_hand.png","char3_rifle_walk_3.png","char3_rifle_walk_3_arm.png","char3_rifle_walk_3_hand.png","char3_rifle_walk_4.png","char3_rifle_walk_4_arm.png","char3_rifle_walk_4_hand.png","char3_victory_1.png","char3_victory_2.png","char3_walk_1.png","char3_walk_2.png","char3_walk_3.png","char3_walk_4.png","char4.png","char4_1h_attack_1.png","char4_1h_attack_2.png","char4_1h_attack_3.png","char4_1h_idle_1.png","char4_1h_idle_2.png","char4_1h_walk_1.png","char4_1h_walk_2.png","char4_1h_walk_3.png","char4_1h_walk_4.png","char4_attack_1.png","char4_attack_2.png","char4_attack_3.png","char4_big_attack_1.png","char4_big_attack_2.png","char4_big_attack_3.png","char4_big_idle_1.png","char4_big_idle_2.png","char4_big_walk_1.png","char4_big_walk_2.png","char4_big_walk_3.png","char4_big_walk_4.png","char4_chainsaw_attack_1.png","char4_chainsaw_attack_2.png","char4_chainsaw_idle_1.png","char4_chainsaw_idle_2.png","char4_chainsaw_walk_1.png","char4_chainsaw_walk_2.png","char4_chainsaw_walk_3.png","char4_chainsaw_walk_4.png","char4_hurt_1.png","char4_idle_1.png","char4_idle_2.png","char4_pistol_attack_1.png","char4_pistol_attack_2.png","char4_pistol_idle_1.png","char4_pistol_idle_2.png","char4_pistol_walk_1.png","char4_pistol_walk_2.png","char4_pistol_walk_3.png","char4_pistol_walk_4.png","char4_rifle_attack_1.png","char4_rifle_attack_1_arm.png","char4_rifle_attack_1_hand.png","char4_rifle_attack_2.png","char4_rifle_attack_2_arm.png","char4_rifle_attack_2_hand.png","char4_rifle_idle_1.png","char4_rifle_idle_1_arm.png","char4_rifle_idle_1_hand.png","char4_rifle_idle_2.png","char4_rifle_idle_2_arm.png","char4_rifle_idle_2_hand.png","char4_rifle_walk_1.png","char4_rifle_walk_1_arm.png","char4_rifle_walk_1_hand.png","char4_rifle_walk_2.png","char4_rifle_walk_2_arm.png","char4_rifle_walk_2_hand.png","char4_rifle_walk_3.png","char4_rifle_walk_3_arm.png","char4_rifle_walk_3_hand.png","char4_rifle_walk_4.png","char4_rifle_walk_4_arm.png","char4_rifle_walk_4_hand.png","char4_victory_1.png","char4_victory_2.png","char4_walk_1.png","char4_walk_2.png","char4_walk_3.png","char4_walk_4.png","char5.png","char5_1h_attack_1.png","char5_1h_attack_2.png","char5_1h_attack_3.png","char5_1h_idle_1.png","char5_1h_idle_2.png","char5_1h_walk_1.png","char5_1h_walk_2.png","char5_1h_walk_3.png","char5_1h_walk_4.png","char5_attack_1.png","char5_attack_2.png","char5_attack_3.png","char5_big_attack_1.png","char5_big_attack_2.png","char5_big_attack_3.png","char5_big_idle_1.png","char5_big_idle_2.png","char5_big_walk_1.png","char5_big_walk_2.png","char5_big_walk_3.png","char5_big_walk_4.png","char5_chainsaw_attack_1.png","char5_chainsaw_attack_2.png","char5_chainsaw_idle_1.png","char5_chainsaw_idle_2.png","char5_chainsaw_walk_1.png","char5_chainsaw_walk_2.png","char5_chainsaw_walk_3.png","char5_chainsaw_walk_4.png","char5_hurt_1.png","char5_idle_1.png","char5_idle_2.png","char5_pistol_attack_1.png","char5_pistol_attack_2.png","char5_pistol_idle_1.png","char5_pistol_idle_2.png","char5_pistol_walk_1.png","char5_pistol_walk_2.png","char5_pistol_walk_3.png","char5_pistol_walk_4.png","char5_rifle_attack_1.png","char5_rifle_attack_1_arm.png","char5_rifle_attack_1_hand.png","char5_rifle_attack_2.png","char5_rifle_attack_2_arm.png","char5_rifle_attack_2_hand.png","char5_rifle_idle_1.png","char5_rifle_idle_1_arm.png","char5_rifle_idle_1_hand.png","char5_rifle_idle_2.png","char5_rifle_idle_2_arm.png","char5_rifle_idle_2_hand.png","char5_rifle_walk_1.png","char5_rifle_walk_1_arm.png","char5_rifle_walk_1_hand.png","char5_rifle_walk_2.png","char5_rifle_walk_2_arm.png","char5_rifle_walk_2_hand.png","char5_rifle_walk_3.png","char5_rifle_walk_3_arm.png","char5_rifle_walk_3_hand.png","char5_rifle_walk_4.png","char5_rifle_walk_4_arm.png","char5_rifle_walk_4_hand.png","char5_victory_1.png","char5_victory_2.png","char5_walk_1.png","char5_walk_2.png","char5_walk_3.png","char5_walk_4.png"],"items":["ammo_handgun.png","ammo_rifle.png","ammo_shell.png","ammo_snipe.png","bacchus.png","bandage.png","barbed.png","barricade.png","barricade_broken.png","beartrap.png","bolt.png","canned.png","choco.png","crate_closed.png","crate_open.png","drill.png","energy.png","gas.png","gear.png","gunpowder.png","hammer.png","jack.png","med_01_bandage.png","med_02_painkiller.png","med_03_antiseptic.png","med_04_firstaid_kit.png","med_05_adrenaline.png","med_06_antibiotic.png","med_07_blood_pack.png","med_08_military_medkit.png","medkit.png","mine.png","modparts.png","nails.png","nut.png","pawk.png","petfood.png","petrevive.png","petsnack.png","plate.png","protect.png","protein.png","rbomb.png","rubber.png","screw.png","skilld.png","titanium.png","vita.png","water.png","wawk.png","wire.png","wood.png","wrench.png"],"items/fish":["cook_grill.png","cook_stew.png","f01.png","f02.png","f03.png","f04.png","f05.png","f06.png","f07.png","f08.png","f09.png","f10.png","f11.png","f12.png","f13.png","f14.png","f15.png","f16.png","f17.png","f18.png","f19.png","f20.png","f21.png","f22.png","f23.png","f24.png","f25.png","f26.png","f27.png","f28.png","f29.png","f30.png","f31.png","f32.png","f33.png","f34.png","f35.png","f36.png","f37.png","f38.png","f39.png","f40.png","f41.png","f42.png","f43.png","f44.png","f45.png","f46.png","f47.png","f48.png","f49.png","f50.png","f51.png","f52.png","f53.png","f54.png","f55.png","f56.png","f57.png","f58.png","f59.png","f60.png","f61.png","f62.png","f63.png","f64.png","f65.png","f66.png","f67.png","f68.png","f69.png","f70.png","f71.png","f72.png","f73.png","f74.png","f75.png","f76.png","f77.png","f78.png","f79.png","f80.png","l01.png","l02.png","l03.png","l04.png","l05.png","l06.png","l07.png","l08.png","l09.png","l10.png","l11.png","l12.png","l13.png","l14.png","l15.png","r01.png","r02.png","r03.png","r04.png","r05.png"],"lib":["cannon.js","leaflet.css","leaflet.js","three.min.js"],"monsters":["crawler.png","crawler_attack_1.png","crawler_attack_2.png","crawler_attack_3.png","crawler_die_1.png","crawler_die_2.png","crawler_hurt_1.png","crawler_idle_1.png","crawler_idle_2.png","crawler_walk_1.png","crawler_walk_2.png","crawler_walk_3.png","crawler_walk_4.png","crow.png","crow_attack_1.png","crow_attack_2.png","crow_attack_3.png","crow_die_1.png","crow_die_2.png","crow_hurt_1.png","crow_idle_1.png","crow_idle_2.png","crow_walk_1.png","crow_walk_2.png","crow_walk_3.png","crow_walk_4.png","hazmat.png","hazmat_attack_1.png","hazmat_attack_2.png","hazmat_attack_3.png","hazmat_die_1.png","hazmat_die_2.png","hazmat_hurt_1.png","hazmat_idle_1.png","hazmat_idle_2.png","hazmat_walk_1.png","hazmat_walk_2.png","hazmat_walk_3.png","hazmat_walk_4.png","m01_office_worker_attack_1.png","m01_office_worker_attack_2.png","m01_office_worker_attack_3.png","m01_office_worker_die_1.png","m01_office_worker_die_2.png","m01_office_worker_hurt_1.png","m01_office_worker_idle_1.png","m01_office_worker_idle_2.png","m01_office_worker_walk_1.png","m01_office_worker_walk_2.png","m01_office_worker_walk_3.png","m01_office_worker_walk_4.png","m02_student_attack_1.png","m02_student_attack_2.png","m02_student_attack_3.png","m02_student_die_1.png","m02_student_die_2.png","m02_student_hurt_1.png","m02_student_idle_1.png","m02_student_idle_2.png","m02_student_walk_1.png","m02_student_walk_2.png","m02_student_walk_3.png","m02_student_walk_4.png","m03_delivery_rider_attack_1.png","m03_delivery_rider_attack_2.png","m03_delivery_rider_attack_3.png","m03_delivery_rider_die_1.png","m03_delivery_rider_die_2.png","m03_delivery_rider_hurt_1.png","m03_delivery_rider_idle_1.png","m03_delivery_rider_idle_2.png","m03_delivery_rider_walk_1.png","m03_delivery_rider_walk_2.png","m03_delivery_rider_walk_3.png","m03_delivery_rider_walk_4.png","m04_nurse_attack_1.png","m04_nurse_attack_2.png","m04_nurse_attack_3.png","m04_nurse_die_1.png","m04_nurse_die_2.png","m04_nurse_hurt_1.png","m04_nurse_idle_1.png","m04_nurse_idle_2.png","m04_nurse_walk_1.png","m04_nurse_walk_2.png","m04_nurse_walk_3.png","m04_nurse_walk_4.png","m05_doctor_attack_1.png","m05_doctor_attack_2.png","m05_doctor_attack_3.png","m05_doctor_die_1.png","m05_doctor_die_2.png","m05_doctor_hurt_1.png","m05_doctor_idle_1.png","m05_doctor_idle_2.png","m05_doctor_walk_1.png","m05_doctor_walk_2.png","m05_doctor_walk_3.png","m05_doctor_walk_4.png","m06_chef_attack_1.png","m06_chef_attack_2.png","m06_chef_attack_3.png","m06_chef_die_1.png","m06_chef_die_2.png","m06_chef_hurt_1.png","m06_chef_idle_1.png","m06_chef_idle_2.png","m06_chef_walk_1.png","m06_chef_walk_2.png","m06_chef_walk_3.png","m06_chef_walk_4.png","m07_janitor_attack_1.png","m07_janitor_attack_2.png","m07_janitor_attack_3.png","m07_janitor_die_1.png","m07_janitor_die_2.png","m07_janitor_hurt_1.png","m07_janitor_idle_1.png","m07_janitor_idle_2.png","m07_janitor_walk_1.png","m07_janitor_walk_2.png","m07_janitor_walk_3.png","m07_janitor_walk_4.png","m08_security_guard_attack_1.png","m08_security_guard_attack_2.png","m08_security_guard_attack_3.png","m08_security_guard_die_1.png","m08_security_guard_die_2.png","m08_security_guard_hurt_1.png","m08_security_guard_idle_1.png","m08_security_guard_idle_2.png","m08_security_guard_walk_1.png","m08_security_guard_walk_2.png","m08_security_guard_walk_3.png","m08_security_guard_walk_4.png","m09_hiker_attack_1.png","m09_hiker_attack_2.png","m09_hiker_attack_3.png","m09_hiker_die_1.png","m09_hiker_die_2.png","m09_hiker_hurt_1.png","m09_hiker_idle_1.png","m09_hiker_idle_2.png","m09_hiker_walk_1.png","m09_hiker_walk_2.png","m09_hiker_walk_3.png","m09_hiker_walk_4.png","m10_infected_rat_attack_1.png","m10_infected_rat_attack_2.png","m10_infected_rat_attack_3.png","m10_infected_rat_die_1.png","m10_infected_rat_die_2.png","m10_infected_rat_hurt_1.png","m10_infected_rat_idle_1.png","m10_infected_rat_idle_2.png","m10_infected_rat_walk_1.png","m10_infected_rat_walk_2.png","m10_infected_rat_walk_3.png","m10_infected_rat_walk_4.png","m11_riot_police_attack_1.png","m11_riot_police_attack_2.png","m11_riot_police_attack_3.png","m11_riot_police_die_1.png","m11_riot_police_die_2.png","m11_riot_police_hurt_1.png","m11_riot_police_idle_1.png","m11_riot_police_idle_2.png","m11_riot_police_walk_1.png","m11_riot_police_walk_2.png","m11_riot_police_walk_3.png","m11_riot_police_walk_4.png","m12_firefighter_attack_1.png","m12_firefighter_attack_2.png","m12_firefighter_attack_3.png","m12_firefighter_die_1.png","m12_firefighter_die_2.png","m12_firefighter_hurt_1.png","m12_firefighter_idle_1.png","m12_firefighter_idle_2.png","m12_firefighter_walk_1.png","m12_firefighter_walk_2.png","m12_firefighter_walk_3.png","m12_firefighter_walk_4.png","m13_soldier_attack_1.png","m13_soldier_attack_2.png","m13_soldier_attack_3.png","m13_soldier_die_1.png","m13_soldier_die_2.png","m13_soldier_hurt_1.png","m13_soldier_idle_1.png","m13_soldier_idle_2.png","m13_soldier_walk_1.png","m13_soldier_walk_2.png","m13_soldier_walk_3.png","m13_soldier_walk_4.png","m14_athlete_attack_1.png","m14_athlete_attack_2.png","m14_athlete_attack_3.png","m14_athlete_die_1.png","m14_athlete_die_2.png","m14_athlete_hurt_1.png","m14_athlete_idle_1.png","m14_athlete_idle_2.png","m14_athlete_walk_1.png","m14_athlete_walk_2.png","m14_athlete_walk_3.png","m14_athlete_walk_4.png","m15_welder_attack_1.png","m15_welder_attack_2.png","m15_welder_attack_3.png","m15_welder_die_1.png","m15_welder_die_2.png","m15_welder_hurt_1.png","m15_welder_idle_1.png","m15_welder_idle_2.png","m15_welder_walk_1.png","m15_welder_walk_2.png","m15_welder_walk_3.png","m15_welder_walk_4.png","m16_infected_boar_attack_1.png","m16_infected_boar_attack_2.png","m16_infected_boar_attack_3.png","m16_infected_boar_die_1.png","m16_infected_boar_die_2.png","m16_infected_boar_hurt_1.png","m16_infected_boar_idle_1.png","m16_infected_boar_idle_2.png","m16_infected_boar_walk_1.png","m16_infected_boar_walk_2.png","m16_infected_boar_walk_3.png","m16_infected_boar_walk_4.png","m17_boss_riot_juggernaut_attack_1.png","m17_boss_riot_juggernaut_attack_2.png","m17_boss_riot_juggernaut_attack_3.png","m17_boss_riot_juggernaut_die_1.png","m17_boss_riot_juggernaut_die_2.png","m17_boss_riot_juggernaut_hurt_1.png","m17_boss_riot_juggernaut_idle_1.png","m17_boss_riot_juggernaut_idle_2.png","m17_boss_riot_juggernaut_walk_1.png","m17_boss_riot_juggernaut_walk_2.png","m17_boss_riot_juggernaut_walk_3.png","m17_boss_riot_juggernaut_walk_4.png","m18_boss_hospital_mutant_attack_1.png","m18_boss_hospital_mutant_attack_2.png","m18_boss_hospital_mutant_attack_3.png","m18_boss_hospital_mutant_die_1.png","m18_boss_hospital_mutant_die_2.png","m18_boss_hospital_mutant_hurt_1.png","m18_boss_hospital_mutant_idle_1.png","m18_boss_hospital_mutant_idle_2.png","m18_boss_hospital_mutant_walk_1.png","m18_boss_hospital_mutant_walk_2.png","m18_boss_hospital_mutant_walk_3.png","m18_boss_hospital_mutant_walk_4.png","m19_boss_hazmat_tank_attack_1.png","m19_boss_hazmat_tank_attack_2.png","m19_boss_hazmat_tank_attack_3.png","m19_boss_hazmat_tank_die_1.png","m19_boss_hazmat_tank_die_2.png","m19_boss_hazmat_tank_hurt_1.png","m19_boss_hazmat_tank_idle_1.png","m19_boss_hazmat_tank_idle_2.png","m19_boss_hazmat_tank_walk_1.png","m19_boss_hazmat_tank_walk_2.png","m19_boss_hazmat_tank_walk_3.png","m19_boss_hazmat_tank_walk_4.png","m20_boss_bear_attack_1.png","m20_boss_bear_attack_2.png","m20_boss_bear_attack_3.png","m20_boss_bear_die_1.png","m20_boss_bear_die_2.png","m20_boss_bear_hurt_1.png","m20_boss_bear_idle_1.png","m20_boss_bear_idle_2.png","m20_boss_bear_walk_1.png","m20_boss_bear_walk_2.png","m20_boss_bear_walk_3.png","m20_boss_bear_walk_4.png","m21_special_zombie_attack_1.png","m21_special_zombie_attack_2.png","m21_special_zombie_attack_3.png","m21_special_zombie_die_1.png","m21_special_zombie_die_2.png","m21_special_zombie_hurt_1.png","m21_special_zombie_idle_1.png","m21_special_zombie_idle_2.png","m21_special_zombie_walk_1.png","m21_special_zombie_walk_2.png","m21_special_zombie_walk_3.png","m21_special_zombie_walk_4.png","m22_bus_driver_attack_1.png","m22_bus_driver_attack_2.png","m22_bus_driver_attack_3.png","m22_bus_driver_die_1.png","m22_bus_driver_die_2.png","m22_bus_driver_hurt_1.png","m22_bus_driver_idle_1.png","m22_bus_driver_idle_2.png","m22_bus_driver_walk_1.png","m22_bus_driver_walk_2.png","m22_bus_driver_walk_3.png","m22_bus_driver_walk_4.png","m23_parcel_courier_attack_1.png","m23_parcel_courier_attack_2.png","m23_parcel_courier_attack_3.png","m23_parcel_courier_die_1.png","m23_parcel_courier_die_2.png","m23_parcel_courier_hurt_1.png","m23_parcel_courier_idle_1.png","m23_parcel_courier_idle_2.png","m23_parcel_courier_walk_1.png","m23_parcel_courier_walk_2.png","m23_parcel_courier_walk_3.png","m23_parcel_courier_walk_4.png","m24_barista_attack_1.png","m24_barista_attack_2.png","m24_barista_attack_3.png","m24_barista_die_1.png","m24_barista_die_2.png","m24_barista_hurt_1.png","m24_barista_idle_1.png","m24_barista_idle_2.png","m24_barista_walk_1.png","m24_barista_walk_2.png","m24_barista_walk_3.png","m24_barista_walk_4.png","m25_fisherman_attack_1.png","m25_fisherman_attack_2.png","m25_fisherman_attack_3.png","m25_fisherman_die_1.png","m25_fisherman_die_2.png","m25_fisherman_hurt_1.png","m25_fisherman_idle_1.png","m25_fisherman_idle_2.png","m25_fisherman_walk_1.png","m25_fisherman_walk_2.png","m25_fisherman_walk_3.png","m25_fisherman_walk_4.png","m26_construction_attack_1.png","m26_construction_attack_2.png","m26_construction_attack_3.png","m26_construction_die_1.png","m26_construction_die_2.png","m26_construction_hurt_1.png","m26_construction_idle_1.png","m26_construction_idle_2.png","m26_construction_walk_1.png","m26_construction_walk_2.png","m26_construction_walk_3.png","m26_construction_walk_4.png","m27_gas_soldier_attack_1.png","m27_gas_soldier_attack_2.png","m27_gas_soldier_attack_3.png","m27_gas_soldier_die_1.png","m27_gas_soldier_die_2.png","m27_gas_soldier_hurt_1.png","m27_gas_soldier_idle_1.png","m27_gas_soldier_idle_2.png","m27_gas_soldier_walk_1.png","m27_gas_soldier_walk_2.png","m27_gas_soldier_walk_3.png","m27_gas_soldier_walk_4.png","m28_postman_attack_1.png","m28_postman_attack_2.png","m28_postman_attack_3.png","m28_postman_die_1.png","m28_postman_die_2.png","m28_postman_hurt_1.png","m28_postman_idle_1.png","m28_postman_idle_2.png","m28_postman_walk_1.png","m28_postman_walk_2.png","m28_postman_walk_3.png","m28_postman_walk_4.png","m29_mechanic_attack_1.png","m29_mechanic_attack_2.png","m29_mechanic_attack_3.png","m29_mechanic_die_1.png","m29_mechanic_die_2.png","m29_mechanic_hurt_1.png","m29_mechanic_idle_1.png","m29_mechanic_idle_2.png","m29_mechanic_walk_1.png","m29_mechanic_walk_2.png","m29_mechanic_walk_3.png","m29_mechanic_walk_4.png","m30_farmhand_attack_1.png","m30_farmhand_attack_2.png","m30_farmhand_attack_3.png","m30_farmhand_die_1.png","m30_farmhand_die_2.png","m30_farmhand_hurt_1.png","m30_farmhand_idle_1.png","m30_farmhand_idle_2.png","m30_farmhand_walk_1.png","m30_farmhand_walk_2.png","m30_farmhand_walk_3.png","m30_farmhand_walk_4.png","m31_bartender_attack_1.png","m31_bartender_attack_2.png","m31_bartender_attack_3.png","m31_bartender_die_1.png","m31_bartender_die_2.png","m31_bartender_hurt_1.png","m31_bartender_idle_1.png","m31_bartender_idle_2.png","m31_bartender_walk_1.png","m31_bartender_walk_2.png","m31_bartender_walk_3.png","m31_bartender_walk_4.png","m32_elite_swat_attack_1.png","m32_elite_swat_attack_2.png","m32_elite_swat_attack_3.png","m32_elite_swat_die_1.png","m32_elite_swat_die_2.png","m32_elite_swat_hurt_1.png","m32_elite_swat_idle_1.png","m32_elite_swat_idle_2.png","m32_elite_swat_walk_1.png","m32_elite_swat_walk_2.png","m32_elite_swat_walk_3.png","m32_elite_swat_walk_4.png","m33_elite_lab_subject_attack_1.png","m33_elite_lab_subject_attack_2.png","m33_elite_lab_subject_attack_3.png","m33_elite_lab_subject_die_1.png","m33_elite_lab_subject_die_2.png","m33_elite_lab_subject_hurt_1.png","m33_elite_lab_subject_idle_1.png","m33_elite_lab_subject_idle_2.png","m33_elite_lab_subject_walk_1.png","m33_elite_lab_subject_walk_2.png","m33_elite_lab_subject_walk_3.png","m33_elite_lab_subject_walk_4.png","m34_elite_rampage_chef_attack_1.png","m34_elite_rampage_chef_attack_2.png","m34_elite_rampage_chef_attack_3.png","m34_elite_rampage_chef_die_1.png","m34_elite_rampage_chef_die_2.png","m34_elite_rampage_chef_hurt_1.png","m34_elite_rampage_chef_idle_1.png","m34_elite_rampage_chef_idle_2.png","m34_elite_rampage_chef_walk_1.png","m34_elite_rampage_chef_walk_2.png","m34_elite_rampage_chef_walk_3.png","m34_elite_rampage_chef_walk_4.png","m35_elite_miner_attack_1.png","m35_elite_miner_attack_2.png","m35_elite_miner_attack_3.png","m35_elite_miner_die_1.png","m35_elite_miner_die_2.png","m35_elite_miner_hurt_1.png","m35_elite_miner_idle_1.png","m35_elite_miner_idle_2.png","m35_elite_miner_walk_1.png","m35_elite_miner_walk_2.png","m35_elite_miner_walk_3.png","m35_elite_miner_walk_4.png","m36_elite_sapper_attack_1.png","m36_elite_sapper_attack_2.png","m36_elite_sapper_attack_3.png","m36_elite_sapper_die_1.png","m36_elite_sapper_die_2.png","m36_elite_sapper_hurt_1.png","m36_elite_sapper_idle_1.png","m36_elite_sapper_idle_2.png","m36_elite_sapper_walk_1.png","m36_elite_sapper_walk_2.png","m36_elite_sapper_walk_3.png","m36_elite_sapper_walk_4.png","m37_boss_crimson_titan_attack_1.png","m37_boss_crimson_titan_attack_2.png","m37_boss_crimson_titan_attack_3.png","m37_boss_crimson_titan_die_1.png","m37_boss_crimson_titan_die_2.png","m37_boss_crimson_titan_hurt_1.png","m37_boss_crimson_titan_idle_1.png","m37_boss_crimson_titan_idle_2.png","m37_boss_crimson_titan_walk_1.png","m37_boss_crimson_titan_walk_2.png","m37_boss_crimson_titan_walk_3.png","m37_boss_crimson_titan_walk_4.png","m38_boss_mech_lord_attack_1.png","m38_boss_mech_lord_attack_2.png","m38_boss_mech_lord_attack_3.png","m38_boss_mech_lord_die_1.png","m38_boss_mech_lord_die_2.png","m38_boss_mech_lord_hurt_1.png","m38_boss_mech_lord_idle_1.png","m38_boss_mech_lord_idle_2.png","m38_boss_mech_lord_walk_1.png","m38_boss_mech_lord_walk_2.png","m38_boss_mech_lord_walk_3.png","m38_boss_mech_lord_walk_4.png","monsters_balance.json","worker.png","worker_attack_1.png","worker_attack_2.png","worker_attack_3.png","worker_die_1.png","worker_die_2.png","worker_hurt_1.png","worker_idle_1.png","worker_idle_2.png","worker_walk_1.png","worker_walk_2.png","worker_walk_3.png","worker_walk_4.png"],"pets":["pet_01_jindo_attack_1.png","pet_01_jindo_attack_2.png","pet_01_jindo_attack_3.png","pet_01_jindo_idle_1.png","pet_01_jindo_idle_2.png","pet_01_jindo_walk_1.png","pet_01_jindo_walk_2.png","pet_01_jindo_walk_3.png","pet_01_jindo_walk_4.png","pet_02_shepherd_attack_1.png","pet_02_shepherd_attack_2.png","pet_02_shepherd_attack_3.png","pet_02_shepherd_idle_1.png","pet_02_shepherd_idle_2.png","pet_02_shepherd_walk_1.png","pet_02_shepherd_walk_2.png","pet_02_shepherd_walk_3.png","pet_02_shepherd_walk_4.png","pet_03_corgi_attack_1.png","pet_03_corgi_attack_2.png","pet_03_corgi_attack_3.png","pet_03_corgi_idle_1.png","pet_03_corgi_idle_2.png","pet_03_corgi_walk_1.png","pet_03_corgi_walk_2.png","pet_03_corgi_walk_3.png","pet_03_corgi_walk_4.png","pet_04_calico_cat_attack_1.png","pet_04_calico_cat_attack_2.png","pet_04_calico_cat_attack_3.png","pet_04_calico_cat_idle_1.png","pet_04_calico_cat_idle_2.png","pet_04_calico_cat_walk_1.png","pet_04_calico_cat_walk_2.png","pet_04_calico_cat_walk_3.png","pet_04_calico_cat_walk_4.png","pet_05_black_cat_attack_1.png","pet_05_black_cat_attack_2.png","pet_05_black_cat_attack_3.png","pet_05_black_cat_idle_1.png","pet_05_black_cat_idle_2.png","pet_05_black_cat_walk_1.png","pet_05_black_cat_walk_2.png","pet_05_black_cat_walk_3.png","pet_05_black_cat_walk_4.png","pet_06_falcon_attack_1.png","pet_06_falcon_attack_2.png","pet_06_falcon_attack_3.png","pet_06_falcon_idle_1.png","pet_06_falcon_idle_2.png","pet_06_falcon_walk_1.png","pet_06_falcon_walk_2.png","pet_06_falcon_walk_3.png","pet_06_falcon_walk_4.png","pet_07_husky_attack_1.png","pet_07_husky_attack_2.png","pet_07_husky_attack_3.png","pet_07_husky_idle_1.png","pet_07_husky_idle_2.png","pet_07_husky_walk_1.png","pet_07_husky_walk_2.png","pet_07_husky_walk_3.png","pet_07_husky_walk_4.png","pet_08_doberman_attack_1.png","pet_08_doberman_attack_2.png","pet_08_doberman_attack_3.png","pet_08_doberman_idle_1.png","pet_08_doberman_idle_2.png","pet_08_doberman_walk_1.png","pet_08_doberman_walk_2.png","pet_08_doberman_walk_3.png","pet_08_doberman_walk_4.png","pet_09_raven_attack_1.png","pet_09_raven_attack_2.png","pet_09_raven_attack_3.png","pet_09_raven_idle_1.png","pet_09_raven_idle_2.png","pet_09_raven_walk_1.png","pet_09_raven_walk_2.png","pet_09_raven_walk_3.png","pet_09_raven_walk_4.png","pet_10_wolf_cub_attack_1.png","pet_10_wolf_cub_attack_2.png","pet_10_wolf_cub_attack_3.png","pet_10_wolf_cub_idle_1.png","pet_10_wolf_cub_idle_2.png","pet_10_wolf_cub_walk_1.png","pet_10_wolf_cub_walk_2.png","pet_10_wolf_cub_walk_3.png","pet_10_wolf_cub_walk_4.png","pet_11_shiba_attack_1.png","pet_11_shiba_attack_2.png","pet_11_shiba_attack_3.png","pet_11_shiba_idle_1.png","pet_11_shiba_idle_2.png","pet_11_shiba_walk_1.png","pet_11_shiba_walk_2.png","pet_11_shiba_walk_3.png","pet_11_shiba_walk_4.png","pet_12_tiger_attack_1.png","pet_12_tiger_attack_2.png","pet_12_tiger_attack_3.png","pet_12_tiger_idle_1.png","pet_12_tiger_idle_2.png","pet_12_tiger_walk_1.png","pet_12_tiger_walk_2.png","pet_12_tiger_walk_3.png","pet_12_tiger_walk_4.png","pet_13_python_attack_1.png","pet_13_python_attack_2.png","pet_13_python_attack_3.png","pet_13_python_idle_1.png","pet_13_python_idle_2.png","pet_13_python_walk_1.png","pet_13_python_walk_2.png","pet_13_python_walk_3.png","pet_13_python_walk_4.png","pet_14_boar_attack_1.png","pet_14_boar_attack_2.png","pet_14_boar_attack_3.png","pet_14_boar_idle_1.png","pet_14_boar_idle_2.png","pet_14_boar_walk_1.png","pet_14_boar_walk_2.png","pet_14_boar_walk_3.png","pet_14_boar_walk_4.png","pet_15_turtle_attack_1.png","pet_15_turtle_attack_2.png","pet_15_turtle_attack_3.png","pet_15_turtle_idle_1.png","pet_15_turtle_idle_2.png","pet_15_turtle_walk_1.png","pet_15_turtle_walk_2.png","pet_15_turtle_walk_3.png","pet_15_turtle_walk_4.png","pet_16_fox_attack_1.png","pet_16_fox_attack_2.png","pet_16_fox_attack_3.png","pet_16_fox_idle_1.png","pet_16_fox_idle_2.png","pet_16_fox_walk_1.png","pet_16_fox_walk_2.png","pet_16_fox_walk_3.png","pet_16_fox_walk_4.png","pet_17_lynx_attack_1.png","pet_17_lynx_attack_2.png","pet_17_lynx_attack_3.png","pet_17_lynx_idle_1.png","pet_17_lynx_idle_2.png","pet_17_lynx_walk_1.png","pet_17_lynx_walk_2.png","pet_17_lynx_walk_3.png","pet_17_lynx_walk_4.png","pet_18_pposik_sss_attack_1.png","pet_18_pposik_sss_attack_2.png","pet_18_pposik_sss_attack_3.png","pet_18_pposik_sss_idle_1.png","pet_18_pposik_sss_idle_2.png","pet_18_pposik_sss_walk_1.png","pet_18_pposik_sss_walk_2.png","pet_18_pposik_sss_walk_3.png","pet_18_pposik_sss_walk_4.png","pet_19_white_tiger_attack_1.png","pet_19_white_tiger_attack_2.png","pet_19_white_tiger_attack_3.png","pet_19_white_tiger_idle_1.png","pet_19_white_tiger_idle_2.png","pet_19_white_tiger_walk_1.png","pet_19_white_tiger_walk_2.png","pet_19_white_tiger_walk_3.png","pet_19_white_tiger_walk_4.png","pet_20_lumi_attack_1.png","pet_20_lumi_attack_2.png","pet_20_lumi_attack_3.png","pet_20_lumi_idle_1.png","pet_20_lumi_idle_2.png","pet_20_lumi_walk_1.png","pet_20_lumi_walk_2.png","pet_20_lumi_walk_3.png","pet_20_lumi_walk_4.png","pet_20_sangun_attack_1.png","pet_20_sangun_attack_2.png","pet_20_sangun_attack_3.png","pet_20_sangun_attack_4.png","pet_20_sangun_idle_1.png","pet_20_sangun_idle_2.png","pet_20_sangun_walk_1.png","pet_20_sangun_walk_2.png","pet_20_sangun_walk_3.png","pet_20_sangun_walk_4.png","pet_21_polar_bear_attack_1.png","pet_21_polar_bear_attack_2.png","pet_21_polar_bear_attack_3.png","pet_21_polar_bear_idle_1.png","pet_21_polar_bear_idle_2.png","pet_21_polar_bear_walk_1.png","pet_21_polar_bear_walk_2.png","pet_21_polar_bear_walk_3.png","pet_21_polar_bear_walk_4.png","pet_22_owl_attack_1.png","pet_22_owl_attack_2.png","pet_22_owl_attack_3.png","pet_22_owl_idle_1.png","pet_22_owl_idle_2.png","pet_22_owl_walk_1.png","pet_22_owl_walk_2.png","pet_22_owl_walk_3.png","pet_22_owl_walk_4.png","pet_23_mini_drone_attack_1.png","pet_23_mini_drone_attack_2.png","pet_23_mini_drone_attack_3.png","pet_23_mini_drone_idle_1.png","pet_23_mini_drone_idle_2.png","pet_23_mini_drone_walk_1.png","pet_23_mini_drone_walk_2.png","pet_23_mini_drone_walk_3.png","pet_23_mini_drone_walk_4.png","pet_24_raccoon_attack_1.png","pet_24_raccoon_attack_2.png","pet_24_raccoon_attack_3.png","pet_24_raccoon_idle_1.png","pet_24_raccoon_idle_2.png","pet_24_raccoon_walk_1.png","pet_24_raccoon_walk_2.png","pet_24_raccoon_walk_3.png","pet_24_raccoon_walk_4.png","pet_25_panther_attack_1.png","pet_25_panther_attack_2.png","pet_25_panther_attack_3.png","pet_25_panther_idle_1.png","pet_25_panther_idle_2.png","pet_25_panther_walk_1.png","pet_25_panther_walk_2.png","pet_25_panther_walk_3.png","pet_25_panther_walk_4.png","pet_26_cyber_fox_attack_1.png","pet_26_cyber_fox_attack_2.png","pet_26_cyber_fox_attack_3.png","pet_26_cyber_fox_idle_1.png","pet_26_cyber_fox_idle_2.png","pet_26_cyber_fox_walk_1.png","pet_26_cyber_fox_walk_2.png","pet_26_cyber_fox_walk_3.png","pet_26_cyber_fox_walk_4.png","pet_27_gas_raccoon_attack_1.png","pet_27_gas_raccoon_attack_2.png","pet_27_gas_raccoon_attack_3.png","pet_27_gas_raccoon_idle_1.png","pet_27_gas_raccoon_idle_2.png","pet_27_gas_raccoon_walk_1.png","pet_27_gas_raccoon_walk_2.png","pet_27_gas_raccoon_walk_3.png","pet_27_gas_raccoon_walk_4.png","pet_28_armor_mole_attack_1.png","pet_28_armor_mole_attack_2.png","pet_28_armor_mole_attack_3.png","pet_28_armor_mole_idle_1.png","pet_28_armor_mole_idle_2.png","pet_28_armor_mole_walk_1.png","pet_28_armor_mole_walk_2.png","pet_28_armor_mole_walk_3.png","pet_28_armor_mole_walk_4.png","pet_29_flame_lizard_attack_1.png","pet_29_flame_lizard_attack_2.png","pet_29_flame_lizard_attack_3.png","pet_29_flame_lizard_idle_1.png","pet_29_flame_lizard_idle_2.png","pet_29_flame_lizard_walk_1.png","pet_29_flame_lizard_walk_2.png","pet_29_flame_lizard_walk_3.png","pet_29_flame_lizard_walk_4.png","pet_30_mecha_crow_attack_1.png","pet_30_mecha_crow_attack_2.png","pet_30_mecha_crow_attack_3.png","pet_30_mecha_crow_idle_1.png","pet_30_mecha_crow_idle_2.png","pet_30_mecha_crow_walk_1.png","pet_30_mecha_crow_walk_2.png","pet_30_mecha_crow_walk_3.png","pet_30_mecha_crow_walk_4.png","pet_31_steam_penguin_attack_1.png","pet_31_steam_penguin_attack_2.png","pet_31_steam_penguin_attack_3.png","pet_31_steam_penguin_idle_1.png","pet_31_steam_penguin_idle_2.png","pet_31_steam_penguin_walk_1.png","pet_31_steam_penguin_walk_2.png","pet_31_steam_penguin_walk_3.png","pet_31_steam_penguin_walk_4.png","pet_32_rad_cat_attack_1.png","pet_32_rad_cat_attack_2.png","pet_32_rad_cat_attack_3.png","pet_32_rad_cat_idle_1.png","pet_32_rad_cat_idle_2.png","pet_32_rad_cat_walk_1.png","pet_32_rad_cat_walk_2.png","pet_32_rad_cat_walk_3.png","pet_32_rad_cat_walk_4.png","pet_33_tactical_beagle_attack_1.png","pet_33_tactical_beagle_attack_2.png","pet_33_tactical_beagle_attack_3.png","pet_33_tactical_beagle_idle_1.png","pet_33_tactical_beagle_idle_2.png","pet_33_tactical_beagle_walk_1.png","pet_33_tactical_beagle_walk_2.png","pet_33_tactical_beagle_walk_3.png","pet_33_tactical_beagle_walk_4.png","pet_34_crystal_turtle_attack_1.png","pet_34_crystal_turtle_attack_2.png","pet_34_crystal_turtle_attack_3.png","pet_34_crystal_turtle_idle_1.png","pet_34_crystal_turtle_idle_2.png","pet_34_crystal_turtle_walk_1.png","pet_34_crystal_turtle_walk_2.png","pet_34_crystal_turtle_walk_3.png","pet_34_crystal_turtle_walk_4.png","pet_35_neon_jelly_attack_1.png","pet_35_neon_jelly_attack_2.png","pet_35_neon_jelly_attack_3.png","pet_35_neon_jelly_idle_1.png","pet_35_neon_jelly_idle_2.png","pet_35_neon_jelly_walk_1.png","pet_35_neon_jelly_walk_2.png","pet_35_neon_jelly_walk_3.png","pet_35_neon_jelly_walk_4.png","pet_36_desert_scorpion_attack_1.png","pet_36_desert_scorpion_attack_2.png","pet_36_desert_scorpion_attack_3.png","pet_36_desert_scorpion_idle_1.png","pet_36_desert_scorpion_idle_2.png","pet_36_desert_scorpion_walk_1.png","pet_36_desert_scorpion_walk_2.png","pet_36_desert_scorpion_walk_3.png","pet_36_desert_scorpion_walk_4.png","pet_37_thunder_wolf_attack_1.png","pet_37_thunder_wolf_attack_2.png","pet_37_thunder_wolf_attack_3.png","pet_37_thunder_wolf_idle_1.png","pet_37_thunder_wolf_idle_2.png","pet_37_thunder_wolf_walk_1.png","pet_37_thunder_wolf_walk_2.png","pet_37_thunder_wolf_walk_3.png","pet_37_thunder_wolf_walk_4.png","pet_38_stealth_weasel_attack_1.png","pet_38_stealth_weasel_attack_2.png","pet_38_stealth_weasel_attack_3.png","pet_38_stealth_weasel_idle_1.png","pet_38_stealth_weasel_idle_2.png","pet_38_stealth_weasel_walk_1.png","pet_38_stealth_weasel_walk_2.png","pet_38_stealth_weasel_walk_3.png","pet_38_stealth_weasel_walk_4.png","pet_39_ice_alpaca_attack_1.png","pet_39_ice_alpaca_attack_2.png","pet_39_ice_alpaca_attack_3.png","pet_39_ice_alpaca_idle_1.png","pet_39_ice_alpaca_idle_2.png","pet_39_ice_alpaca_walk_1.png","pet_39_ice_alpaca_walk_2.png","pet_39_ice_alpaca_walk_3.png","pet_39_ice_alpaca_walk_4.png","pet_40_omega_dragon_attack_1.png","pet_40_omega_dragon_attack_2.png","pet_40_omega_dragon_attack_3.png","pet_40_omega_dragon_idle_1.png","pet_40_omega_dragon_idle_2.png","pet_40_omega_dragon_walk_1.png","pet_40_omega_dragon_walk_2.png","pet_40_omega_dragon_walk_3.png","pet_40_omega_dragon_walk_4.png"],"vehicles":["heli_1.png","heli_2.png","heli_3.png","heli_4.png","mc_gun_01_pistol.png","mc_gun_02_shotgun.png","mc_gun_03_rifle.png","mc_gun_04_revolver.png","mc_gun_05_smg.png","mc_gun_06_sniper.png","para_canopy.png","para_crate.png","para_full.png","veh_01_jeep_move_1.png","veh_01_jeep_move_2.png","veh_01_jeep_move_3.png","veh_01_jeep_move_4.png","veh_02_pickup_move_1.png","veh_02_pickup_move_2.png","veh_02_pickup_move_3.png","veh_02_pickup_move_4.png","veh_03_motorcycle_move_1.png","veh_03_motorcycle_move_2.png","veh_03_motorcycle_move_3.png","veh_03_motorcycle_move_4.png","veh_03_motorcycle_pistol_attack_1.png","veh_03_motorcycle_pistol_attack_1_hand.png","veh_03_motorcycle_pistol_attack_2.png","veh_03_motorcycle_pistol_attack_2_hand.png","veh_03_motorcycle_pistol_attack_3.png","veh_03_motorcycle_pistol_attack_3_hand.png","veh_03_motorcycle_revolver_attack_1.png","veh_03_motorcycle_revolver_attack_1_hand.png","veh_03_motorcycle_revolver_attack_2.png","veh_03_motorcycle_revolver_attack_2_hand.png","veh_03_motorcycle_revolver_attack_3.png","veh_03_motorcycle_revolver_attack_3_hand.png","veh_03_motorcycle_ride_1.png","veh_03_motorcycle_ride_2.png","veh_03_motorcycle_ride_3.png","veh_03_motorcycle_ride_4.png","veh_03_motorcycle_rifle_attack_1.png","veh_03_motorcycle_rifle_attack_1_hand.png","veh_03_motorcycle_rifle_attack_2.png","veh_03_motorcycle_rifle_attack_2_hand.png","veh_03_motorcycle_rifle_attack_3.png","veh_03_motorcycle_rifle_attack_3_hand.png","veh_03_motorcycle_shotgun_attack_1.png","veh_03_motorcycle_shotgun_attack_1_hand.png","veh_03_motorcycle_shotgun_attack_2.png","veh_03_motorcycle_shotgun_attack_2_hand.png","veh_03_motorcycle_shotgun_attack_3.png","veh_03_motorcycle_shotgun_attack_3_hand.png","veh_03_motorcycle_smg_attack_1.png","veh_03_motorcycle_smg_attack_1_hand.png","veh_03_motorcycle_smg_attack_2.png","veh_03_motorcycle_smg_attack_2_hand.png","veh_03_motorcycle_smg_attack_3.png","veh_03_motorcycle_smg_attack_3_hand.png","veh_03_motorcycle_sniper_attack_1.png","veh_03_motorcycle_sniper_attack_1_hand.png","veh_03_motorcycle_sniper_attack_2.png","veh_03_motorcycle_sniper_attack_2_hand.png","veh_03_motorcycle_sniper_attack_3.png","veh_03_motorcycle_sniper_attack_3_hand.png","veh_04_van_move_1.png","veh_04_van_move_2.png","veh_04_van_move_3.png","veh_04_van_move_4.png","veh_05_armored_truck_move_1.png","veh_05_armored_truck_move_2.png","veh_05_armored_truck_move_3.png","veh_05_armored_truck_move_4.png","veh_06_open_jeep_empty_1.png","veh_06_open_jeep_empty_2.png","veh_06_open_jeep_empty_3.png","veh_06_open_jeep_empty_4.png"],"vehicles/c1":["veh_03_motorcycle_pistol_attack_1.png","veh_03_motorcycle_pistol_attack_2.png","veh_03_motorcycle_pistol_attack_3.png","veh_03_motorcycle_revolver_attack_1.png","veh_03_motorcycle_revolver_attack_2.png","veh_03_motorcycle_revolver_attack_3.png","veh_03_motorcycle_ride_1.png","veh_03_motorcycle_ride_2.png","veh_03_motorcycle_ride_3.png","veh_03_motorcycle_ride_4.png","veh_03_motorcycle_rifle_attack_1.png","veh_03_motorcycle_rifle_attack_2.png","veh_03_motorcycle_rifle_attack_3.png","veh_03_motorcycle_shotgun_attack_1.png","veh_03_motorcycle_shotgun_attack_2.png","veh_03_motorcycle_shotgun_attack_3.png","veh_03_motorcycle_smg_attack_1.png","veh_03_motorcycle_smg_attack_2.png","veh_03_motorcycle_smg_attack_3.png","veh_03_motorcycle_sniper_attack_1.png","veh_03_motorcycle_sniper_attack_2.png","veh_03_motorcycle_sniper_attack_3.png"],"vehicles/c2":["veh_03_motorcycle_pistol_attack_1.png","veh_03_motorcycle_pistol_attack_2.png","veh_03_motorcycle_pistol_attack_3.png","veh_03_motorcycle_revolver_attack_1.png","veh_03_motorcycle_revolver_attack_2.png","veh_03_motorcycle_revolver_attack_3.png","veh_03_motorcycle_ride_1.png","veh_03_motorcycle_ride_2.png","veh_03_motorcycle_ride_3.png","veh_03_motorcycle_ride_4.png","veh_03_motorcycle_rifle_attack_1.png","veh_03_motorcycle_rifle_attack_2.png","veh_03_motorcycle_rifle_attack_3.png","veh_03_motorcycle_shotgun_attack_1.png","veh_03_motorcycle_shotgun_attack_2.png","veh_03_motorcycle_shotgun_attack_3.png","veh_03_motorcycle_smg_attack_1.png","veh_03_motorcycle_smg_attack_2.png","veh_03_motorcycle_smg_attack_3.png","veh_03_motorcycle_sniper_attack_1.png","veh_03_motorcycle_sniper_attack_2.png","veh_03_motorcycle_sniper_attack_3.png"],"vehicles/c3":["veh_03_motorcycle_pistol_attack_1.png","veh_03_motorcycle_pistol_attack_1_hand.png","veh_03_motorcycle_pistol_attack_2.png","veh_03_motorcycle_pistol_attack_2_hand.png","veh_03_motorcycle_pistol_attack_3.png","veh_03_motorcycle_pistol_attack_3_hand.png","veh_03_motorcycle_revolver_attack_1.png","veh_03_motorcycle_revolver_attack_2.png","veh_03_motorcycle_revolver_attack_3.png","veh_03_motorcycle_ride_1.png","veh_03_motorcycle_ride_2.png","veh_03_motorcycle_ride_3.png","veh_03_motorcycle_ride_4.png","veh_03_motorcycle_rifle_attack_1.png","veh_03_motorcycle_rifle_attack_2.png","veh_03_motorcycle_rifle_attack_3.png","veh_03_motorcycle_shotgun_attack_1.png","veh_03_motorcycle_shotgun_attack_2.png","veh_03_motorcycle_shotgun_attack_3.png","veh_03_motorcycle_smg_attack_1.png","veh_03_motorcycle_smg_attack_2.png","veh_03_motorcycle_smg_attack_3.png","veh_03_motorcycle_sniper_attack_1.png","veh_03_motorcycle_sniper_attack_2.png","veh_03_motorcycle_sniper_attack_3.png"],"vehicles/c4":["veh_03_motorcycle_pistol_attack_1.png","veh_03_motorcycle_pistol_attack_2.png","veh_03_motorcycle_pistol_attack_3.png","veh_03_motorcycle_revolver_attack_1.png","veh_03_motorcycle_revolver_attack_2.png","veh_03_motorcycle_revolver_attack_3.png","veh_03_motorcycle_ride_1.png","veh_03_motorcycle_ride_2.png","veh_03_motorcycle_ride_3.png","veh_03_motorcycle_ride_4.png","veh_03_motorcycle_rifle_attack_1.png","veh_03_motorcycle_rifle_attack_2.png","veh_03_motorcycle_rifle_attack_3.png","veh_03_motorcycle_shotgun_attack_1.png","veh_03_motorcycle_shotgun_attack_2.png","veh_03_motorcycle_shotgun_attack_3.png","veh_03_motorcycle_smg_attack_1.png","veh_03_motorcycle_smg_attack_2.png","veh_03_motorcycle_smg_attack_3.png","veh_03_motorcycle_sniper_attack_1.png","veh_03_motorcycle_sniper_attack_2.png","veh_03_motorcycle_sniper_attack_3.png","veh_03_motorcycle_sniper_attack_3_hand.png"],"vehicles/c5":["veh_03_motorcycle_pistol_attack_1.png","veh_03_motorcycle_pistol_attack_2.png","veh_03_motorcycle_pistol_attack_3.png","veh_03_motorcycle_revolver_attack_1.png","veh_03_motorcycle_revolver_attack_2.png","veh_03_motorcycle_revolver_attack_3.png","veh_03_motorcycle_ride_1.png","veh_03_motorcycle_ride_2.png","veh_03_motorcycle_ride_3.png","veh_03_motorcycle_ride_4.png","veh_03_motorcycle_rifle_attack_1.png","veh_03_motorcycle_rifle_attack_2.png","veh_03_motorcycle_rifle_attack_3.png","veh_03_motorcycle_shotgun_attack_1.png","veh_03_motorcycle_shotgun_attack_2.png","veh_03_motorcycle_shotgun_attack_3.png","veh_03_motorcycle_smg_attack_1.png","veh_03_motorcycle_smg_attack_2.png","veh_03_motorcycle_smg_attack_3.png","veh_03_motorcycle_sniper_attack_1.png","veh_03_motorcycle_sniper_attack_2.png","veh_03_motorcycle_sniper_attack_3.png"],"weapons":["01_pistol.png","01_pistol_hold.png","01_wooden_plank.png","02_aluminum_bat.png","02_shotgun.png","02_shotgun_hold.png","03_crowbar.png","03_rifle.png","03_rifle_hold.png","04_pipe_wrench.png","04_revolver.png","04_revolver_hold.png","05_kitchen_knife.png","05_smg.png","05_smg_hold.png","06_fire_axe.png","06_sniper.png","06_sniper_hold.png","07_golf_club.png","08_frying_pan.png","09_hammer.png","10_machete.png","11_police_baton.png","12_bolt_cutter.png","13_shovel.png","14_chainsaw.png","15_pickaxe.png","16_hockey_stick.png","17_tactical_flashlight.png","18_steel_pipe.png","19_fire_extinguisher.png","20_sledgehammer.png","a01_katana.png","a02_serrated.png","b01_wooden.png","b02_steel.png","mech_01_nail_bomb.png","mech_02_pipe_bomb.png","mech_03_emp_grenade.png","mech_04_remote_c4.png","mech_05_nail_gun.png","mech_06_mini_turret.png","mech_07_arc_welder.png","mech_08_ctrl_s.png","mech_08_drone_s.png","mech_09_ctrl_ss.png","mech_09_drone_ss.png","mech_10_ctrl_sss.png","mech_10_drone_sss.png","mech_11_spark_baton.png","mech_12_gas_torch.png","mech_13_smart_mine.png","mech_14_mini_gatling.png","mech_15_rocket_turret.png","mech_ctrl_box.png","mech_16_rail_cannon.png","mech_17_bolt_launcher.png","mech_18_rivet_gun.png","mech_19_shock_net_gun.png","mech_20_spider_bot.png","mech_21_tesla_tower.png","mech_22_power_gauntlet.png","s01_chain.png","ss01_plasma.png","sss01_furnace.png","sss02_holy.png","sw_a01_katana.png","sw_a02_serrated.png","sw_b01_wooden.png","sw_b02_steel.png","sw_s01_chain.png","sw_ss01_plasma.png","sw_sss01_furnace.png","sw_sss02_holy.png","weapons_balance.json"]};
+    const ASSET_MANIFEST = {"backpacks":["bag_01_c.png","bag_02_b.png","bag_03_a.png","bag_04_s.png","bag_05_ss.png","bag_06_sss.png"],"buildings":["bldg_01_gas_station.png","bldg_02_gacha_shop.png","bldg_03_pharmacy.png","bldg_04_hq.png","bldg_05_shop.png","bldg_06_vending.png","bldg_07_tower.png","bldg_08_gamble.png","bldg_09_shelter.png"],"buildings/hub2":["gacha.png","gamble.png","gas.png","hq.png","pharmacy.png","shelter.png","shop.png","tower.png","vend.png"],"characters":["char1.png","char1_1h_attack_1.png","char1_1h_attack_2.png","char1_1h_attack_3.png","char1_1h_idle_1.png","char1_1h_idle_2.png","char1_1h_walk_1.png","char1_1h_walk_2.png","char1_1h_walk_3.png","char1_1h_walk_4.png","char1_attack_1.png","char1_attack_2.png","char1_attack_3.png","char1_big_attack_1.png","char1_big_attack_2.png","char1_big_attack_3.png","char1_big_idle_1.png","char1_big_idle_2.png","char1_big_walk_1.png","char1_big_walk_2.png","char1_big_walk_3.png","char1_big_walk_4.png","char1_chainsaw_attack_1.png","char1_chainsaw_attack_2.png","char1_chainsaw_idle_1.png","char1_chainsaw_idle_2.png","char1_chainsaw_walk_1.png","char1_chainsaw_walk_2.png","char1_chainsaw_walk_3.png","char1_chainsaw_walk_4.png","char1_hurt_1.png","char1_idle_1.png","char1_idle_2.png","char1_pistol_attack_1.png","char1_pistol_attack_2.png","char1_pistol_idle_1.png","char1_pistol_idle_2.png","char1_pistol_walk_1.png","char1_pistol_walk_2.png","char1_pistol_walk_3.png","char1_pistol_walk_4.png","char1_rifle_attack_1.png","char1_rifle_attack_1_arm.png","char1_rifle_attack_1_hand.png","char1_rifle_attack_2.png","char1_rifle_attack_2_arm.png","char1_rifle_attack_2_hand.png","char1_rifle_idle_1.png","char1_rifle_idle_1_arm.png","char1_rifle_idle_1_hand.png","char1_rifle_idle_2.png","char1_rifle_idle_2_arm.png","char1_rifle_idle_2_hand.png","char1_rifle_walk_1.png","char1_rifle_walk_1_arm.png","char1_rifle_walk_1_hand.png","char1_rifle_walk_2.png","char1_rifle_walk_2_arm.png","char1_rifle_walk_2_hand.png","char1_rifle_walk_3.png","char1_rifle_walk_3_arm.png","char1_rifle_walk_3_hand.png","char1_rifle_walk_4.png","char1_rifle_walk_4_arm.png","char1_rifle_walk_4_hand.png","char1_victory_1.png","char1_victory_2.png","char1_walk_1.png","char1_walk_2.png","char1_walk_3.png","char1_walk_4.png","char2.png","char2_1h_attack_1.png","char2_1h_attack_2.png","char2_1h_attack_3.png","char2_1h_idle_1.png","char2_1h_idle_2.png","char2_1h_walk_1.png","char2_1h_walk_2.png","char2_1h_walk_3.png","char2_1h_walk_4.png","char2_attack_1.png","char2_attack_2.png","char2_attack_3.png","char2_big_attack_1.png","char2_big_attack_2.png","char2_big_attack_3.png","char2_big_idle_1.png","char2_big_idle_2.png","char2_big_walk_1.png","char2_big_walk_2.png","char2_big_walk_3.png","char2_big_walk_4.png","char2_chainsaw_attack_1.png","char2_chainsaw_attack_2.png","char2_chainsaw_idle_1.png","char2_chainsaw_idle_2.png","char2_chainsaw_walk_1.png","char2_chainsaw_walk_2.png","char2_chainsaw_walk_3.png","char2_chainsaw_walk_4.png","char2_hurt_1.png","char2_idle_1.png","char2_idle_2.png","char2_pistol_attack_1.png","char2_pistol_attack_2.png","char2_pistol_idle_1.png","char2_pistol_idle_2.png","char2_pistol_walk_1.png","char2_pistol_walk_2.png","char2_pistol_walk_3.png","char2_pistol_walk_4.png","char2_rifle_attack_1.png","char2_rifle_attack_1_arm.png","char2_rifle_attack_1_hand.png","char2_rifle_attack_2.png","char2_rifle_attack_2_arm.png","char2_rifle_attack_2_hand.png","char2_rifle_idle_1.png","char2_rifle_idle_1_arm.png","char2_rifle_idle_1_hand.png","char2_rifle_idle_2.png","char2_rifle_idle_2_arm.png","char2_rifle_idle_2_hand.png","char2_rifle_walk_1.png","char2_rifle_walk_1_arm.png","char2_rifle_walk_1_hand.png","char2_rifle_walk_2.png","char2_rifle_walk_2_arm.png","char2_rifle_walk_2_hand.png","char2_rifle_walk_3.png","char2_rifle_walk_3_arm.png","char2_rifle_walk_3_hand.png","char2_rifle_walk_4.png","char2_rifle_walk_4_arm.png","char2_rifle_walk_4_hand.png","char2_victory_1.png","char2_victory_2.png","char2_walk_1.png","char2_walk_2.png","char2_walk_3.png","char2_walk_4.png","char3.png","char3_1h_attack_1.png","char3_1h_attack_2.png","char3_1h_attack_3.png","char3_1h_idle_1.png","char3_1h_idle_2.png","char3_1h_walk_1.png","char3_1h_walk_2.png","char3_1h_walk_3.png","char3_1h_walk_4.png","char3_attack_1.png","char3_attack_2.png","char3_attack_3.png","char3_big_attack_1.png","char3_big_attack_2.png","char3_big_attack_3.png","char3_big_idle_1.png","char3_big_idle_2.png","char3_big_walk_1.png","char3_big_walk_2.png","char3_big_walk_3.png","char3_big_walk_4.png","char3_chainsaw_attack_1.png","char3_chainsaw_attack_2.png","char3_chainsaw_idle_1.png","char3_chainsaw_idle_2.png","char3_chainsaw_walk_1.png","char3_chainsaw_walk_2.png","char3_chainsaw_walk_3.png","char3_chainsaw_walk_4.png","char3_hurt_1.png","char3_idle_1.png","char3_idle_2.png","char3_pistol_attack_1.png","char3_pistol_attack_2.png","char3_pistol_idle_1.png","char3_pistol_idle_2.png","char3_pistol_walk_1.png","char3_pistol_walk_2.png","char3_pistol_walk_3.png","char3_pistol_walk_4.png","char3_rifle_attack_1.png","char3_rifle_attack_1_arm.png","char3_rifle_attack_1_hand.png","char3_rifle_attack_2.png","char3_rifle_attack_2_arm.png","char3_rifle_attack_2_hand.png","char3_rifle_idle_1.png","char3_rifle_idle_1_arm.png","char3_rifle_idle_1_hand.png","char3_rifle_idle_2.png","char3_rifle_idle_2_arm.png","char3_rifle_idle_2_hand.png","char3_rifle_walk_1.png","char3_rifle_walk_1_arm.png","char3_rifle_walk_1_hand.png","char3_rifle_walk_2.png","char3_rifle_walk_2_arm.png","char3_rifle_walk_2_hand.png","char3_rifle_walk_3.png","char3_rifle_walk_3_arm.png","char3_rifle_walk_3_hand.png","char3_rifle_walk_4.png","char3_rifle_walk_4_arm.png","char3_rifle_walk_4_hand.png","char3_victory_1.png","char3_victory_2.png","char3_walk_1.png","char3_walk_2.png","char3_walk_3.png","char3_walk_4.png","char4.png","char4_1h_attack_1.png","char4_1h_attack_2.png","char4_1h_attack_3.png","char4_1h_idle_1.png","char4_1h_idle_2.png","char4_1h_walk_1.png","char4_1h_walk_2.png","char4_1h_walk_3.png","char4_1h_walk_4.png","char4_attack_1.png","char4_attack_2.png","char4_attack_3.png","char4_big_attack_1.png","char4_big_attack_2.png","char4_big_attack_3.png","char4_big_idle_1.png","char4_big_idle_2.png","char4_big_walk_1.png","char4_big_walk_2.png","char4_big_walk_3.png","char4_big_walk_4.png","char4_chainsaw_attack_1.png","char4_chainsaw_attack_2.png","char4_chainsaw_idle_1.png","char4_chainsaw_idle_2.png","char4_chainsaw_walk_1.png","char4_chainsaw_walk_2.png","char4_chainsaw_walk_3.png","char4_chainsaw_walk_4.png","char4_hurt_1.png","char4_idle_1.png","char4_idle_2.png","char4_pistol_attack_1.png","char4_pistol_attack_2.png","char4_pistol_idle_1.png","char4_pistol_idle_2.png","char4_pistol_walk_1.png","char4_pistol_walk_2.png","char4_pistol_walk_3.png","char4_pistol_walk_4.png","char4_rifle_attack_1.png","char4_rifle_attack_1_arm.png","char4_rifle_attack_1_hand.png","char4_rifle_attack_2.png","char4_rifle_attack_2_arm.png","char4_rifle_attack_2_hand.png","char4_rifle_idle_1.png","char4_rifle_idle_1_arm.png","char4_rifle_idle_1_hand.png","char4_rifle_idle_2.png","char4_rifle_idle_2_arm.png","char4_rifle_idle_2_hand.png","char4_rifle_walk_1.png","char4_rifle_walk_1_arm.png","char4_rifle_walk_1_hand.png","char4_rifle_walk_2.png","char4_rifle_walk_2_arm.png","char4_rifle_walk_2_hand.png","char4_rifle_walk_3.png","char4_rifle_walk_3_arm.png","char4_rifle_walk_3_hand.png","char4_rifle_walk_4.png","char4_rifle_walk_4_arm.png","char4_rifle_walk_4_hand.png","char4_victory_1.png","char4_victory_2.png","char4_walk_1.png","char4_walk_2.png","char4_walk_3.png","char4_walk_4.png","char5.png","char5_1h_attack_1.png","char5_1h_attack_2.png","char5_1h_attack_3.png","char5_1h_idle_1.png","char5_1h_idle_2.png","char5_1h_walk_1.png","char5_1h_walk_2.png","char5_1h_walk_3.png","char5_1h_walk_4.png","char5_attack_1.png","char5_attack_2.png","char5_attack_3.png","char5_big_attack_1.png","char5_big_attack_2.png","char5_big_attack_3.png","char5_big_idle_1.png","char5_big_idle_2.png","char5_big_walk_1.png","char5_big_walk_2.png","char5_big_walk_3.png","char5_big_walk_4.png","char5_chainsaw_attack_1.png","char5_chainsaw_attack_2.png","char5_chainsaw_idle_1.png","char5_chainsaw_idle_2.png","char5_chainsaw_walk_1.png","char5_chainsaw_walk_2.png","char5_chainsaw_walk_3.png","char5_chainsaw_walk_4.png","char5_hurt_1.png","char5_idle_1.png","char5_idle_2.png","char5_pistol_attack_1.png","char5_pistol_attack_2.png","char5_pistol_idle_1.png","char5_pistol_idle_2.png","char5_pistol_walk_1.png","char5_pistol_walk_2.png","char5_pistol_walk_3.png","char5_pistol_walk_4.png","char5_rifle_attack_1.png","char5_rifle_attack_1_arm.png","char5_rifle_attack_1_hand.png","char5_rifle_attack_2.png","char5_rifle_attack_2_arm.png","char5_rifle_attack_2_hand.png","char5_rifle_idle_1.png","char5_rifle_idle_1_arm.png","char5_rifle_idle_1_hand.png","char5_rifle_idle_2.png","char5_rifle_idle_2_arm.png","char5_rifle_idle_2_hand.png","char5_rifle_walk_1.png","char5_rifle_walk_1_arm.png","char5_rifle_walk_1_hand.png","char5_rifle_walk_2.png","char5_rifle_walk_2_arm.png","char5_rifle_walk_2_hand.png","char5_rifle_walk_3.png","char5_rifle_walk_3_arm.png","char5_rifle_walk_3_hand.png","char5_rifle_walk_4.png","char5_rifle_walk_4_arm.png","char5_rifle_walk_4_hand.png","char5_victory_1.png","char5_victory_2.png","char5_walk_1.png","char5_walk_2.png","char5_walk_3.png","char5_walk_4.png","char6.png","char7.png","char8.png"],"items":["ammo_handgun.png","ammo_rifle.png","ammo_shell.png","ammo_snipe.png","bacchus.png","bandage.png","barbed.png","barricade.png","barricade_broken.png","beartrap.png","bolt.png","canned.png","choco.png","crate_closed.png","crate_open.png","drill.png","energy.png","gas.png","gear.png","gunpowder.png","hammer.png","jack.png","med_01_bandage.png","med_02_painkiller.png","med_03_antiseptic.png","med_04_firstaid_kit.png","med_05_adrenaline.png","med_06_antibiotic.png","med_07_blood_pack.png","med_08_military_medkit.png","medkit.png","mine.png","modparts.png","nails.png","nut.png","pawk.png","petfood.png","petrevive.png","petsnack.png","plate.png","protect.png","protein.png","rbomb.png","rubber.png","screw.png","skilld.png","titanium.png","vita.png","water.png","wawk.png","wire.png","wood.png","wrench.png"],"items/fish":["cook_grill.png","cook_stew.png","f01.png","f02.png","f03.png","f04.png","f05.png","f06.png","f07.png","f08.png","f09.png","f10.png","f11.png","f12.png","f13.png","f14.png","f15.png","f16.png","f17.png","f18.png","f19.png","f20.png","f21.png","f22.png","f23.png","f24.png","f25.png","f26.png","f27.png","f28.png","f29.png","f30.png","f31.png","f32.png","f33.png","f34.png","f35.png","f36.png","f37.png","f38.png","f39.png","f40.png","f41.png","f42.png","f43.png","f44.png","f45.png","f46.png","f47.png","f48.png","f49.png","f50.png","f51.png","f52.png","f53.png","f54.png","f55.png","f56.png","f57.png","f58.png","f59.png","f60.png","f61.png","f62.png","f63.png","f64.png","f65.png","f66.png","f67.png","f68.png","f69.png","f70.png","f71.png","f72.png","f73.png","f74.png","f75.png","f76.png","f77.png","f78.png","f79.png","f80.png","l01.png","l02.png","l03.png","l04.png","l05.png","l06.png","l07.png","l08.png","l09.png","l10.png","l11.png","l12.png","l13.png","l14.png","l15.png","r01.png","r02.png","r03.png","r04.png","r05.png"],"lib":["cannon.js","leaflet.css","leaflet.js","three.min.js"],"monsters":["crawler.png","crawler_attack_1.png","crawler_attack_2.png","crawler_attack_3.png","crawler_die_1.png","crawler_die_2.png","crawler_hurt_1.png","crawler_idle_1.png","crawler_idle_2.png","crawler_walk_1.png","crawler_walk_2.png","crawler_walk_3.png","crawler_walk_4.png","crow.png","crow_attack_1.png","crow_attack_2.png","crow_attack_3.png","crow_die_1.png","crow_die_2.png","crow_hurt_1.png","crow_idle_1.png","crow_idle_2.png","crow_walk_1.png","crow_walk_2.png","crow_walk_3.png","crow_walk_4.png","hazmat.png","hazmat_attack_1.png","hazmat_attack_2.png","hazmat_attack_3.png","hazmat_die_1.png","hazmat_die_2.png","hazmat_hurt_1.png","hazmat_idle_1.png","hazmat_idle_2.png","hazmat_walk_1.png","hazmat_walk_2.png","hazmat_walk_3.png","hazmat_walk_4.png","m01_office_worker_attack_1.png","m01_office_worker_attack_2.png","m01_office_worker_attack_3.png","m01_office_worker_die_1.png","m01_office_worker_die_2.png","m01_office_worker_hurt_1.png","m01_office_worker_idle_1.png","m01_office_worker_idle_2.png","m01_office_worker_walk_1.png","m01_office_worker_walk_2.png","m01_office_worker_walk_3.png","m01_office_worker_walk_4.png","m02_student_attack_1.png","m02_student_attack_2.png","m02_student_attack_3.png","m02_student_die_1.png","m02_student_die_2.png","m02_student_hurt_1.png","m02_student_idle_1.png","m02_student_idle_2.png","m02_student_walk_1.png","m02_student_walk_2.png","m02_student_walk_3.png","m02_student_walk_4.png","m03_delivery_rider_attack_1.png","m03_delivery_rider_attack_2.png","m03_delivery_rider_attack_3.png","m03_delivery_rider_die_1.png","m03_delivery_rider_die_2.png","m03_delivery_rider_hurt_1.png","m03_delivery_rider_idle_1.png","m03_delivery_rider_idle_2.png","m03_delivery_rider_walk_1.png","m03_delivery_rider_walk_2.png","m03_delivery_rider_walk_3.png","m03_delivery_rider_walk_4.png","m04_nurse_attack_1.png","m04_nurse_attack_2.png","m04_nurse_attack_3.png","m04_nurse_die_1.png","m04_nurse_die_2.png","m04_nurse_hurt_1.png","m04_nurse_idle_1.png","m04_nurse_idle_2.png","m04_nurse_walk_1.png","m04_nurse_walk_2.png","m04_nurse_walk_3.png","m04_nurse_walk_4.png","m05_doctor_attack_1.png","m05_doctor_attack_2.png","m05_doctor_attack_3.png","m05_doctor_die_1.png","m05_doctor_die_2.png","m05_doctor_hurt_1.png","m05_doctor_idle_1.png","m05_doctor_idle_2.png","m05_doctor_walk_1.png","m05_doctor_walk_2.png","m05_doctor_walk_3.png","m05_doctor_walk_4.png","m06_chef_attack_1.png","m06_chef_attack_2.png","m06_chef_attack_3.png","m06_chef_die_1.png","m06_chef_die_2.png","m06_chef_hurt_1.png","m06_chef_idle_1.png","m06_chef_idle_2.png","m06_chef_walk_1.png","m06_chef_walk_2.png","m06_chef_walk_3.png","m06_chef_walk_4.png","m07_janitor_attack_1.png","m07_janitor_attack_2.png","m07_janitor_attack_3.png","m07_janitor_die_1.png","m07_janitor_die_2.png","m07_janitor_hurt_1.png","m07_janitor_idle_1.png","m07_janitor_idle_2.png","m07_janitor_walk_1.png","m07_janitor_walk_2.png","m07_janitor_walk_3.png","m07_janitor_walk_4.png","m08_security_guard_attack_1.png","m08_security_guard_attack_2.png","m08_security_guard_attack_3.png","m08_security_guard_die_1.png","m08_security_guard_die_2.png","m08_security_guard_hurt_1.png","m08_security_guard_idle_1.png","m08_security_guard_idle_2.png","m08_security_guard_walk_1.png","m08_security_guard_walk_2.png","m08_security_guard_walk_3.png","m08_security_guard_walk_4.png","m09_hiker_attack_1.png","m09_hiker_attack_2.png","m09_hiker_attack_3.png","m09_hiker_die_1.png","m09_hiker_die_2.png","m09_hiker_hurt_1.png","m09_hiker_idle_1.png","m09_hiker_idle_2.png","m09_hiker_walk_1.png","m09_hiker_walk_2.png","m09_hiker_walk_3.png","m09_hiker_walk_4.png","m10_infected_rat_attack_1.png","m10_infected_rat_attack_2.png","m10_infected_rat_attack_3.png","m10_infected_rat_die_1.png","m10_infected_rat_die_2.png","m10_infected_rat_hurt_1.png","m10_infected_rat_idle_1.png","m10_infected_rat_idle_2.png","m10_infected_rat_walk_1.png","m10_infected_rat_walk_2.png","m10_infected_rat_walk_3.png","m10_infected_rat_walk_4.png","m11_riot_police_attack_1.png","m11_riot_police_attack_2.png","m11_riot_police_attack_3.png","m11_riot_police_die_1.png","m11_riot_police_die_2.png","m11_riot_police_hurt_1.png","m11_riot_police_idle_1.png","m11_riot_police_idle_2.png","m11_riot_police_walk_1.png","m11_riot_police_walk_2.png","m11_riot_police_walk_3.png","m11_riot_police_walk_4.png","m12_firefighter_attack_1.png","m12_firefighter_attack_2.png","m12_firefighter_attack_3.png","m12_firefighter_die_1.png","m12_firefighter_die_2.png","m12_firefighter_hurt_1.png","m12_firefighter_idle_1.png","m12_firefighter_idle_2.png","m12_firefighter_walk_1.png","m12_firefighter_walk_2.png","m12_firefighter_walk_3.png","m12_firefighter_walk_4.png","m13_soldier_attack_1.png","m13_soldier_attack_2.png","m13_soldier_attack_3.png","m13_soldier_die_1.png","m13_soldier_die_2.png","m13_soldier_hurt_1.png","m13_soldier_idle_1.png","m13_soldier_idle_2.png","m13_soldier_walk_1.png","m13_soldier_walk_2.png","m13_soldier_walk_3.png","m13_soldier_walk_4.png","m14_athlete_attack_1.png","m14_athlete_attack_2.png","m14_athlete_attack_3.png","m14_athlete_die_1.png","m14_athlete_die_2.png","m14_athlete_hurt_1.png","m14_athlete_idle_1.png","m14_athlete_idle_2.png","m14_athlete_walk_1.png","m14_athlete_walk_2.png","m14_athlete_walk_3.png","m14_athlete_walk_4.png","m15_welder_attack_1.png","m15_welder_attack_2.png","m15_welder_attack_3.png","m15_welder_die_1.png","m15_welder_die_2.png","m15_welder_hurt_1.png","m15_welder_idle_1.png","m15_welder_idle_2.png","m15_welder_walk_1.png","m15_welder_walk_2.png","m15_welder_walk_3.png","m15_welder_walk_4.png","m16_infected_boar_attack_1.png","m16_infected_boar_attack_2.png","m16_infected_boar_attack_3.png","m16_infected_boar_die_1.png","m16_infected_boar_die_2.png","m16_infected_boar_hurt_1.png","m16_infected_boar_idle_1.png","m16_infected_boar_idle_2.png","m16_infected_boar_walk_1.png","m16_infected_boar_walk_2.png","m16_infected_boar_walk_3.png","m16_infected_boar_walk_4.png","m17_boss_riot_juggernaut_attack_1.png","m17_boss_riot_juggernaut_attack_2.png","m17_boss_riot_juggernaut_attack_3.png","m17_boss_riot_juggernaut_die_1.png","m17_boss_riot_juggernaut_die_2.png","m17_boss_riot_juggernaut_hurt_1.png","m17_boss_riot_juggernaut_idle_1.png","m17_boss_riot_juggernaut_idle_2.png","m17_boss_riot_juggernaut_walk_1.png","m17_boss_riot_juggernaut_walk_2.png","m17_boss_riot_juggernaut_walk_3.png","m17_boss_riot_juggernaut_walk_4.png","m18_boss_hospital_mutant_attack_1.png","m18_boss_hospital_mutant_attack_2.png","m18_boss_hospital_mutant_attack_3.png","m18_boss_hospital_mutant_die_1.png","m18_boss_hospital_mutant_die_2.png","m18_boss_hospital_mutant_hurt_1.png","m18_boss_hospital_mutant_idle_1.png","m18_boss_hospital_mutant_idle_2.png","m18_boss_hospital_mutant_walk_1.png","m18_boss_hospital_mutant_walk_2.png","m18_boss_hospital_mutant_walk_3.png","m18_boss_hospital_mutant_walk_4.png","m19_boss_hazmat_tank_attack_1.png","m19_boss_hazmat_tank_attack_2.png","m19_boss_hazmat_tank_attack_3.png","m19_boss_hazmat_tank_die_1.png","m19_boss_hazmat_tank_die_2.png","m19_boss_hazmat_tank_hurt_1.png","m19_boss_hazmat_tank_idle_1.png","m19_boss_hazmat_tank_idle_2.png","m19_boss_hazmat_tank_walk_1.png","m19_boss_hazmat_tank_walk_2.png","m19_boss_hazmat_tank_walk_3.png","m19_boss_hazmat_tank_walk_4.png","m20_boss_bear_attack_1.png","m20_boss_bear_attack_2.png","m20_boss_bear_attack_3.png","m20_boss_bear_die_1.png","m20_boss_bear_die_2.png","m20_boss_bear_hurt_1.png","m20_boss_bear_idle_1.png","m20_boss_bear_idle_2.png","m20_boss_bear_walk_1.png","m20_boss_bear_walk_2.png","m20_boss_bear_walk_3.png","m20_boss_bear_walk_4.png","m21_special_zombie_attack_1.png","m21_special_zombie_attack_2.png","m21_special_zombie_attack_3.png","m21_special_zombie_die_1.png","m21_special_zombie_die_2.png","m21_special_zombie_hurt_1.png","m21_special_zombie_idle_1.png","m21_special_zombie_idle_2.png","m21_special_zombie_walk_1.png","m21_special_zombie_walk_2.png","m21_special_zombie_walk_3.png","m21_special_zombie_walk_4.png","m22_bus_driver_attack_1.png","m22_bus_driver_attack_2.png","m22_bus_driver_attack_3.png","m22_bus_driver_die_1.png","m22_bus_driver_die_2.png","m22_bus_driver_hurt_1.png","m22_bus_driver_idle_1.png","m22_bus_driver_idle_2.png","m22_bus_driver_walk_1.png","m22_bus_driver_walk_2.png","m22_bus_driver_walk_3.png","m22_bus_driver_walk_4.png","m23_parcel_courier_attack_1.png","m23_parcel_courier_attack_2.png","m23_parcel_courier_attack_3.png","m23_parcel_courier_die_1.png","m23_parcel_courier_die_2.png","m23_parcel_courier_hurt_1.png","m23_parcel_courier_idle_1.png","m23_parcel_courier_idle_2.png","m23_parcel_courier_walk_1.png","m23_parcel_courier_walk_2.png","m23_parcel_courier_walk_3.png","m23_parcel_courier_walk_4.png","m24_barista_attack_1.png","m24_barista_attack_2.png","m24_barista_attack_3.png","m24_barista_die_1.png","m24_barista_die_2.png","m24_barista_hurt_1.png","m24_barista_idle_1.png","m24_barista_idle_2.png","m24_barista_walk_1.png","m24_barista_walk_2.png","m24_barista_walk_3.png","m24_barista_walk_4.png","m25_fisherman_attack_1.png","m25_fisherman_attack_2.png","m25_fisherman_attack_3.png","m25_fisherman_die_1.png","m25_fisherman_die_2.png","m25_fisherman_hurt_1.png","m25_fisherman_idle_1.png","m25_fisherman_idle_2.png","m25_fisherman_walk_1.png","m25_fisherman_walk_2.png","m25_fisherman_walk_3.png","m25_fisherman_walk_4.png","m26_construction_attack_1.png","m26_construction_attack_2.png","m26_construction_attack_3.png","m26_construction_die_1.png","m26_construction_die_2.png","m26_construction_hurt_1.png","m26_construction_idle_1.png","m26_construction_idle_2.png","m26_construction_walk_1.png","m26_construction_walk_2.png","m26_construction_walk_3.png","m26_construction_walk_4.png","m27_gas_soldier_attack_1.png","m27_gas_soldier_attack_2.png","m27_gas_soldier_attack_3.png","m27_gas_soldier_die_1.png","m27_gas_soldier_die_2.png","m27_gas_soldier_hurt_1.png","m27_gas_soldier_idle_1.png","m27_gas_soldier_idle_2.png","m27_gas_soldier_walk_1.png","m27_gas_soldier_walk_2.png","m27_gas_soldier_walk_3.png","m27_gas_soldier_walk_4.png","m28_postman_attack_1.png","m28_postman_attack_2.png","m28_postman_attack_3.png","m28_postman_die_1.png","m28_postman_die_2.png","m28_postman_hurt_1.png","m28_postman_idle_1.png","m28_postman_idle_2.png","m28_postman_walk_1.png","m28_postman_walk_2.png","m28_postman_walk_3.png","m28_postman_walk_4.png","m29_mechanic_attack_1.png","m29_mechanic_attack_2.png","m29_mechanic_attack_3.png","m29_mechanic_die_1.png","m29_mechanic_die_2.png","m29_mechanic_hurt_1.png","m29_mechanic_idle_1.png","m29_mechanic_idle_2.png","m29_mechanic_walk_1.png","m29_mechanic_walk_2.png","m29_mechanic_walk_3.png","m29_mechanic_walk_4.png","m30_farmhand_attack_1.png","m30_farmhand_attack_2.png","m30_farmhand_attack_3.png","m30_farmhand_die_1.png","m30_farmhand_die_2.png","m30_farmhand_hurt_1.png","m30_farmhand_idle_1.png","m30_farmhand_idle_2.png","m30_farmhand_walk_1.png","m30_farmhand_walk_2.png","m30_farmhand_walk_3.png","m30_farmhand_walk_4.png","m31_bartender_attack_1.png","m31_bartender_attack_2.png","m31_bartender_attack_3.png","m31_bartender_die_1.png","m31_bartender_die_2.png","m31_bartender_hurt_1.png","m31_bartender_idle_1.png","m31_bartender_idle_2.png","m31_bartender_walk_1.png","m31_bartender_walk_2.png","m31_bartender_walk_3.png","m31_bartender_walk_4.png","m32_elite_swat_attack_1.png","m32_elite_swat_attack_2.png","m32_elite_swat_attack_3.png","m32_elite_swat_die_1.png","m32_elite_swat_die_2.png","m32_elite_swat_hurt_1.png","m32_elite_swat_idle_1.png","m32_elite_swat_idle_2.png","m32_elite_swat_walk_1.png","m32_elite_swat_walk_2.png","m32_elite_swat_walk_3.png","m32_elite_swat_walk_4.png","m33_elite_lab_subject_attack_1.png","m33_elite_lab_subject_attack_2.png","m33_elite_lab_subject_attack_3.png","m33_elite_lab_subject_die_1.png","m33_elite_lab_subject_die_2.png","m33_elite_lab_subject_hurt_1.png","m33_elite_lab_subject_idle_1.png","m33_elite_lab_subject_idle_2.png","m33_elite_lab_subject_walk_1.png","m33_elite_lab_subject_walk_2.png","m33_elite_lab_subject_walk_3.png","m33_elite_lab_subject_walk_4.png","m34_elite_rampage_chef_attack_1.png","m34_elite_rampage_chef_attack_2.png","m34_elite_rampage_chef_attack_3.png","m34_elite_rampage_chef_die_1.png","m34_elite_rampage_chef_die_2.png","m34_elite_rampage_chef_hurt_1.png","m34_elite_rampage_chef_idle_1.png","m34_elite_rampage_chef_idle_2.png","m34_elite_rampage_chef_walk_1.png","m34_elite_rampage_chef_walk_2.png","m34_elite_rampage_chef_walk_3.png","m34_elite_rampage_chef_walk_4.png","m35_elite_miner_attack_1.png","m35_elite_miner_attack_2.png","m35_elite_miner_attack_3.png","m35_elite_miner_die_1.png","m35_elite_miner_die_2.png","m35_elite_miner_hurt_1.png","m35_elite_miner_idle_1.png","m35_elite_miner_idle_2.png","m35_elite_miner_walk_1.png","m35_elite_miner_walk_2.png","m35_elite_miner_walk_3.png","m35_elite_miner_walk_4.png","m36_elite_sapper_attack_1.png","m36_elite_sapper_attack_2.png","m36_elite_sapper_attack_3.png","m36_elite_sapper_die_1.png","m36_elite_sapper_die_2.png","m36_elite_sapper_hurt_1.png","m36_elite_sapper_idle_1.png","m36_elite_sapper_idle_2.png","m36_elite_sapper_walk_1.png","m36_elite_sapper_walk_2.png","m36_elite_sapper_walk_3.png","m36_elite_sapper_walk_4.png","m37_boss_crimson_titan_attack_1.png","m37_boss_crimson_titan_attack_2.png","m37_boss_crimson_titan_attack_3.png","m37_boss_crimson_titan_die_1.png","m37_boss_crimson_titan_die_2.png","m37_boss_crimson_titan_hurt_1.png","m37_boss_crimson_titan_idle_1.png","m37_boss_crimson_titan_idle_2.png","m37_boss_crimson_titan_walk_1.png","m37_boss_crimson_titan_walk_2.png","m37_boss_crimson_titan_walk_3.png","m37_boss_crimson_titan_walk_4.png","m38_boss_mech_lord_attack_1.png","m38_boss_mech_lord_attack_2.png","m38_boss_mech_lord_attack_3.png","m38_boss_mech_lord_die_1.png","m38_boss_mech_lord_die_2.png","m38_boss_mech_lord_hurt_1.png","m38_boss_mech_lord_idle_1.png","m38_boss_mech_lord_idle_2.png","m38_boss_mech_lord_walk_1.png","m38_boss_mech_lord_walk_2.png","m38_boss_mech_lord_walk_3.png","m38_boss_mech_lord_walk_4.png","monsters_balance.json","worker.png","worker_attack_1.png","worker_attack_2.png","worker_attack_3.png","worker_die_1.png","worker_die_2.png","worker_hurt_1.png","worker_idle_1.png","worker_idle_2.png","worker_walk_1.png","worker_walk_2.png","worker_walk_3.png","worker_walk_4.png"],"pets":["pet_01_jindo_attack_1.png","pet_01_jindo_attack_2.png","pet_01_jindo_attack_3.png","pet_01_jindo_idle_1.png","pet_01_jindo_idle_2.png","pet_01_jindo_walk_1.png","pet_01_jindo_walk_2.png","pet_01_jindo_walk_3.png","pet_01_jindo_walk_4.png","pet_02_shepherd_attack_1.png","pet_02_shepherd_attack_2.png","pet_02_shepherd_attack_3.png","pet_02_shepherd_idle_1.png","pet_02_shepherd_idle_2.png","pet_02_shepherd_walk_1.png","pet_02_shepherd_walk_2.png","pet_02_shepherd_walk_3.png","pet_02_shepherd_walk_4.png","pet_03_corgi_attack_1.png","pet_03_corgi_attack_2.png","pet_03_corgi_attack_3.png","pet_03_corgi_idle_1.png","pet_03_corgi_idle_2.png","pet_03_corgi_walk_1.png","pet_03_corgi_walk_2.png","pet_03_corgi_walk_3.png","pet_03_corgi_walk_4.png","pet_04_calico_cat_attack_1.png","pet_04_calico_cat_attack_2.png","pet_04_calico_cat_attack_3.png","pet_04_calico_cat_idle_1.png","pet_04_calico_cat_idle_2.png","pet_04_calico_cat_walk_1.png","pet_04_calico_cat_walk_2.png","pet_04_calico_cat_walk_3.png","pet_04_calico_cat_walk_4.png","pet_05_black_cat_attack_1.png","pet_05_black_cat_attack_2.png","pet_05_black_cat_attack_3.png","pet_05_black_cat_idle_1.png","pet_05_black_cat_idle_2.png","pet_05_black_cat_walk_1.png","pet_05_black_cat_walk_2.png","pet_05_black_cat_walk_3.png","pet_05_black_cat_walk_4.png","pet_06_falcon_attack_1.png","pet_06_falcon_attack_2.png","pet_06_falcon_attack_3.png","pet_06_falcon_idle_1.png","pet_06_falcon_idle_2.png","pet_06_falcon_walk_1.png","pet_06_falcon_walk_2.png","pet_06_falcon_walk_3.png","pet_06_falcon_walk_4.png","pet_07_husky_attack_1.png","pet_07_husky_attack_2.png","pet_07_husky_attack_3.png","pet_07_husky_idle_1.png","pet_07_husky_idle_2.png","pet_07_husky_walk_1.png","pet_07_husky_walk_2.png","pet_07_husky_walk_3.png","pet_07_husky_walk_4.png","pet_08_doberman_attack_1.png","pet_08_doberman_attack_2.png","pet_08_doberman_attack_3.png","pet_08_doberman_idle_1.png","pet_08_doberman_idle_2.png","pet_08_doberman_walk_1.png","pet_08_doberman_walk_2.png","pet_08_doberman_walk_3.png","pet_08_doberman_walk_4.png","pet_09_raven_attack_1.png","pet_09_raven_attack_2.png","pet_09_raven_attack_3.png","pet_09_raven_idle_1.png","pet_09_raven_idle_2.png","pet_09_raven_walk_1.png","pet_09_raven_walk_2.png","pet_09_raven_walk_3.png","pet_09_raven_walk_4.png","pet_10_wolf_cub_attack_1.png","pet_10_wolf_cub_attack_2.png","pet_10_wolf_cub_attack_3.png","pet_10_wolf_cub_idle_1.png","pet_10_wolf_cub_idle_2.png","pet_10_wolf_cub_walk_1.png","pet_10_wolf_cub_walk_2.png","pet_10_wolf_cub_walk_3.png","pet_10_wolf_cub_walk_4.png","pet_11_shiba_attack_1.png","pet_11_shiba_attack_2.png","pet_11_shiba_attack_3.png","pet_11_shiba_idle_1.png","pet_11_shiba_idle_2.png","pet_11_shiba_walk_1.png","pet_11_shiba_walk_2.png","pet_11_shiba_walk_3.png","pet_11_shiba_walk_4.png","pet_12_tiger_attack_1.png","pet_12_tiger_attack_2.png","pet_12_tiger_attack_3.png","pet_12_tiger_idle_1.png","pet_12_tiger_idle_2.png","pet_12_tiger_walk_1.png","pet_12_tiger_walk_2.png","pet_12_tiger_walk_3.png","pet_12_tiger_walk_4.png","pet_13_python_attack_1.png","pet_13_python_attack_2.png","pet_13_python_attack_3.png","pet_13_python_idle_1.png","pet_13_python_idle_2.png","pet_13_python_walk_1.png","pet_13_python_walk_2.png","pet_13_python_walk_3.png","pet_13_python_walk_4.png","pet_14_boar_attack_1.png","pet_14_boar_attack_2.png","pet_14_boar_attack_3.png","pet_14_boar_idle_1.png","pet_14_boar_idle_2.png","pet_14_boar_walk_1.png","pet_14_boar_walk_2.png","pet_14_boar_walk_3.png","pet_14_boar_walk_4.png","pet_15_turtle_attack_1.png","pet_15_turtle_attack_2.png","pet_15_turtle_attack_3.png","pet_15_turtle_idle_1.png","pet_15_turtle_idle_2.png","pet_15_turtle_walk_1.png","pet_15_turtle_walk_2.png","pet_15_turtle_walk_3.png","pet_15_turtle_walk_4.png","pet_16_fox_attack_1.png","pet_16_fox_attack_2.png","pet_16_fox_attack_3.png","pet_16_fox_idle_1.png","pet_16_fox_idle_2.png","pet_16_fox_walk_1.png","pet_16_fox_walk_2.png","pet_16_fox_walk_3.png","pet_16_fox_walk_4.png","pet_17_lynx_attack_1.png","pet_17_lynx_attack_2.png","pet_17_lynx_attack_3.png","pet_17_lynx_idle_1.png","pet_17_lynx_idle_2.png","pet_17_lynx_walk_1.png","pet_17_lynx_walk_2.png","pet_17_lynx_walk_3.png","pet_17_lynx_walk_4.png","pet_18_pposik_sss_attack_1.png","pet_18_pposik_sss_attack_2.png","pet_18_pposik_sss_attack_3.png","pet_18_pposik_sss_idle_1.png","pet_18_pposik_sss_idle_2.png","pet_18_pposik_sss_walk_1.png","pet_18_pposik_sss_walk_2.png","pet_18_pposik_sss_walk_3.png","pet_18_pposik_sss_walk_4.png","pet_19_white_tiger_attack_1.png","pet_19_white_tiger_attack_2.png","pet_19_white_tiger_attack_3.png","pet_19_white_tiger_idle_1.png","pet_19_white_tiger_idle_2.png","pet_19_white_tiger_walk_1.png","pet_19_white_tiger_walk_2.png","pet_19_white_tiger_walk_3.png","pet_19_white_tiger_walk_4.png","pet_20_lumi_attack_1.png","pet_20_lumi_attack_2.png","pet_20_lumi_attack_3.png","pet_20_lumi_idle_1.png","pet_20_lumi_idle_2.png","pet_20_lumi_walk_1.png","pet_20_lumi_walk_2.png","pet_20_lumi_walk_3.png","pet_20_lumi_walk_4.png","pet_20_sangun_attack_1.png","pet_20_sangun_attack_2.png","pet_20_sangun_attack_3.png","pet_20_sangun_attack_4.png","pet_20_sangun_idle_1.png","pet_20_sangun_idle_2.png","pet_20_sangun_walk_1.png","pet_20_sangun_walk_2.png","pet_20_sangun_walk_3.png","pet_20_sangun_walk_4.png","pet_21_polar_bear_attack_1.png","pet_21_polar_bear_attack_2.png","pet_21_polar_bear_attack_3.png","pet_21_polar_bear_idle_1.png","pet_21_polar_bear_idle_2.png","pet_21_polar_bear_walk_1.png","pet_21_polar_bear_walk_2.png","pet_21_polar_bear_walk_3.png","pet_21_polar_bear_walk_4.png","pet_22_owl_attack_1.png","pet_22_owl_attack_2.png","pet_22_owl_attack_3.png","pet_22_owl_idle_1.png","pet_22_owl_idle_2.png","pet_22_owl_walk_1.png","pet_22_owl_walk_2.png","pet_22_owl_walk_3.png","pet_22_owl_walk_4.png","pet_23_mini_drone_attack_1.png","pet_23_mini_drone_attack_2.png","pet_23_mini_drone_attack_3.png","pet_23_mini_drone_idle_1.png","pet_23_mini_drone_idle_2.png","pet_23_mini_drone_walk_1.png","pet_23_mini_drone_walk_2.png","pet_23_mini_drone_walk_3.png","pet_23_mini_drone_walk_4.png","pet_24_raccoon_attack_1.png","pet_24_raccoon_attack_2.png","pet_24_raccoon_attack_3.png","pet_24_raccoon_idle_1.png","pet_24_raccoon_idle_2.png","pet_24_raccoon_walk_1.png","pet_24_raccoon_walk_2.png","pet_24_raccoon_walk_3.png","pet_24_raccoon_walk_4.png","pet_25_panther_attack_1.png","pet_25_panther_attack_2.png","pet_25_panther_attack_3.png","pet_25_panther_idle_1.png","pet_25_panther_idle_2.png","pet_25_panther_walk_1.png","pet_25_panther_walk_2.png","pet_25_panther_walk_3.png","pet_25_panther_walk_4.png","pet_26_cyber_fox_attack_1.png","pet_26_cyber_fox_attack_2.png","pet_26_cyber_fox_attack_3.png","pet_26_cyber_fox_idle_1.png","pet_26_cyber_fox_idle_2.png","pet_26_cyber_fox_walk_1.png","pet_26_cyber_fox_walk_2.png","pet_26_cyber_fox_walk_3.png","pet_26_cyber_fox_walk_4.png","pet_27_gas_raccoon_attack_1.png","pet_27_gas_raccoon_attack_2.png","pet_27_gas_raccoon_attack_3.png","pet_27_gas_raccoon_idle_1.png","pet_27_gas_raccoon_idle_2.png","pet_27_gas_raccoon_walk_1.png","pet_27_gas_raccoon_walk_2.png","pet_27_gas_raccoon_walk_3.png","pet_27_gas_raccoon_walk_4.png","pet_28_armor_mole_attack_1.png","pet_28_armor_mole_attack_2.png","pet_28_armor_mole_attack_3.png","pet_28_armor_mole_idle_1.png","pet_28_armor_mole_idle_2.png","pet_28_armor_mole_walk_1.png","pet_28_armor_mole_walk_2.png","pet_28_armor_mole_walk_3.png","pet_28_armor_mole_walk_4.png","pet_29_flame_lizard_attack_1.png","pet_29_flame_lizard_attack_2.png","pet_29_flame_lizard_attack_3.png","pet_29_flame_lizard_idle_1.png","pet_29_flame_lizard_idle_2.png","pet_29_flame_lizard_walk_1.png","pet_29_flame_lizard_walk_2.png","pet_29_flame_lizard_walk_3.png","pet_29_flame_lizard_walk_4.png","pet_30_mecha_crow_attack_1.png","pet_30_mecha_crow_attack_2.png","pet_30_mecha_crow_attack_3.png","pet_30_mecha_crow_idle_1.png","pet_30_mecha_crow_idle_2.png","pet_30_mecha_crow_walk_1.png","pet_30_mecha_crow_walk_2.png","pet_30_mecha_crow_walk_3.png","pet_30_mecha_crow_walk_4.png","pet_31_steam_penguin_attack_1.png","pet_31_steam_penguin_attack_2.png","pet_31_steam_penguin_attack_3.png","pet_31_steam_penguin_idle_1.png","pet_31_steam_penguin_idle_2.png","pet_31_steam_penguin_walk_1.png","pet_31_steam_penguin_walk_2.png","pet_31_steam_penguin_walk_3.png","pet_31_steam_penguin_walk_4.png","pet_32_rad_cat_attack_1.png","pet_32_rad_cat_attack_2.png","pet_32_rad_cat_attack_3.png","pet_32_rad_cat_idle_1.png","pet_32_rad_cat_idle_2.png","pet_32_rad_cat_walk_1.png","pet_32_rad_cat_walk_2.png","pet_32_rad_cat_walk_3.png","pet_32_rad_cat_walk_4.png","pet_33_tactical_beagle_attack_1.png","pet_33_tactical_beagle_attack_2.png","pet_33_tactical_beagle_attack_3.png","pet_33_tactical_beagle_idle_1.png","pet_33_tactical_beagle_idle_2.png","pet_33_tactical_beagle_walk_1.png","pet_33_tactical_beagle_walk_2.png","pet_33_tactical_beagle_walk_3.png","pet_33_tactical_beagle_walk_4.png","pet_34_crystal_turtle_attack_1.png","pet_34_crystal_turtle_attack_2.png","pet_34_crystal_turtle_attack_3.png","pet_34_crystal_turtle_idle_1.png","pet_34_crystal_turtle_idle_2.png","pet_34_crystal_turtle_walk_1.png","pet_34_crystal_turtle_walk_2.png","pet_34_crystal_turtle_walk_3.png","pet_34_crystal_turtle_walk_4.png","pet_35_neon_jelly_attack_1.png","pet_35_neon_jelly_attack_2.png","pet_35_neon_jelly_attack_3.png","pet_35_neon_jelly_idle_1.png","pet_35_neon_jelly_idle_2.png","pet_35_neon_jelly_walk_1.png","pet_35_neon_jelly_walk_2.png","pet_35_neon_jelly_walk_3.png","pet_35_neon_jelly_walk_4.png","pet_36_desert_scorpion_attack_1.png","pet_36_desert_scorpion_attack_2.png","pet_36_desert_scorpion_attack_3.png","pet_36_desert_scorpion_idle_1.png","pet_36_desert_scorpion_idle_2.png","pet_36_desert_scorpion_walk_1.png","pet_36_desert_scorpion_walk_2.png","pet_36_desert_scorpion_walk_3.png","pet_36_desert_scorpion_walk_4.png","pet_37_thunder_wolf_attack_1.png","pet_37_thunder_wolf_attack_2.png","pet_37_thunder_wolf_attack_3.png","pet_37_thunder_wolf_idle_1.png","pet_37_thunder_wolf_idle_2.png","pet_37_thunder_wolf_walk_1.png","pet_37_thunder_wolf_walk_2.png","pet_37_thunder_wolf_walk_3.png","pet_37_thunder_wolf_walk_4.png","pet_38_stealth_weasel_attack_1.png","pet_38_stealth_weasel_attack_2.png","pet_38_stealth_weasel_attack_3.png","pet_38_stealth_weasel_idle_1.png","pet_38_stealth_weasel_idle_2.png","pet_38_stealth_weasel_walk_1.png","pet_38_stealth_weasel_walk_2.png","pet_38_stealth_weasel_walk_3.png","pet_38_stealth_weasel_walk_4.png","pet_39_ice_alpaca_attack_1.png","pet_39_ice_alpaca_attack_2.png","pet_39_ice_alpaca_attack_3.png","pet_39_ice_alpaca_idle_1.png","pet_39_ice_alpaca_idle_2.png","pet_39_ice_alpaca_walk_1.png","pet_39_ice_alpaca_walk_2.png","pet_39_ice_alpaca_walk_3.png","pet_39_ice_alpaca_walk_4.png","pet_40_omega_dragon_attack_1.png","pet_40_omega_dragon_attack_2.png","pet_40_omega_dragon_attack_3.png","pet_40_omega_dragon_idle_1.png","pet_40_omega_dragon_idle_2.png","pet_40_omega_dragon_walk_1.png","pet_40_omega_dragon_walk_2.png","pet_40_omega_dragon_walk_3.png","pet_40_omega_dragon_walk_4.png"],"vehicles":["heli_1.png","heli_2.png","heli_3.png","heli_4.png","mc_gun_01_pistol.png","mc_gun_02_shotgun.png","mc_gun_03_rifle.png","mc_gun_04_revolver.png","mc_gun_05_smg.png","mc_gun_06_sniper.png","para_canopy.png","para_crate.png","para_full.png","veh_01_jeep_move_1.png","veh_01_jeep_move_2.png","veh_01_jeep_move_3.png","veh_01_jeep_move_4.png","veh_02_pickup_move_1.png","veh_02_pickup_move_2.png","veh_02_pickup_move_3.png","veh_02_pickup_move_4.png","veh_03_motorcycle_move_1.png","veh_03_motorcycle_move_2.png","veh_03_motorcycle_move_3.png","veh_03_motorcycle_move_4.png","veh_03_motorcycle_pistol_attack_1.png","veh_03_motorcycle_pistol_attack_1_hand.png","veh_03_motorcycle_pistol_attack_2.png","veh_03_motorcycle_pistol_attack_2_hand.png","veh_03_motorcycle_pistol_attack_3.png","veh_03_motorcycle_pistol_attack_3_hand.png","veh_03_motorcycle_revolver_attack_1.png","veh_03_motorcycle_revolver_attack_1_hand.png","veh_03_motorcycle_revolver_attack_2.png","veh_03_motorcycle_revolver_attack_2_hand.png","veh_03_motorcycle_revolver_attack_3.png","veh_03_motorcycle_revolver_attack_3_hand.png","veh_03_motorcycle_ride_1.png","veh_03_motorcycle_ride_2.png","veh_03_motorcycle_ride_3.png","veh_03_motorcycle_ride_4.png","veh_03_motorcycle_rifle_attack_1.png","veh_03_motorcycle_rifle_attack_1_hand.png","veh_03_motorcycle_rifle_attack_2.png","veh_03_motorcycle_rifle_attack_2_hand.png","veh_03_motorcycle_rifle_attack_3.png","veh_03_motorcycle_rifle_attack_3_hand.png","veh_03_motorcycle_shotgun_attack_1.png","veh_03_motorcycle_shotgun_attack_1_hand.png","veh_03_motorcycle_shotgun_attack_2.png","veh_03_motorcycle_shotgun_attack_2_hand.png","veh_03_motorcycle_shotgun_attack_3.png","veh_03_motorcycle_shotgun_attack_3_hand.png","veh_03_motorcycle_smg_attack_1.png","veh_03_motorcycle_smg_attack_1_hand.png","veh_03_motorcycle_smg_attack_2.png","veh_03_motorcycle_smg_attack_2_hand.png","veh_03_motorcycle_smg_attack_3.png","veh_03_motorcycle_smg_attack_3_hand.png","veh_03_motorcycle_sniper_attack_1.png","veh_03_motorcycle_sniper_attack_1_hand.png","veh_03_motorcycle_sniper_attack_2.png","veh_03_motorcycle_sniper_attack_2_hand.png","veh_03_motorcycle_sniper_attack_3.png","veh_03_motorcycle_sniper_attack_3_hand.png","veh_04_van_move_1.png","veh_04_van_move_2.png","veh_04_van_move_3.png","veh_04_van_move_4.png","veh_05_armored_truck_move_1.png","veh_05_armored_truck_move_2.png","veh_05_armored_truck_move_3.png","veh_05_armored_truck_move_4.png","veh_06_open_jeep_empty_1.png","veh_06_open_jeep_empty_2.png","veh_06_open_jeep_empty_3.png","veh_06_open_jeep_empty_4.png"],"vehicles/c1":["veh_03_motorcycle_pistol_attack_1.png","veh_03_motorcycle_pistol_attack_2.png","veh_03_motorcycle_pistol_attack_3.png","veh_03_motorcycle_revolver_attack_1.png","veh_03_motorcycle_revolver_attack_2.png","veh_03_motorcycle_revolver_attack_3.png","veh_03_motorcycle_ride_1.png","veh_03_motorcycle_ride_2.png","veh_03_motorcycle_ride_3.png","veh_03_motorcycle_ride_4.png","veh_03_motorcycle_rifle_attack_1.png","veh_03_motorcycle_rifle_attack_2.png","veh_03_motorcycle_rifle_attack_3.png","veh_03_motorcycle_shotgun_attack_1.png","veh_03_motorcycle_shotgun_attack_2.png","veh_03_motorcycle_shotgun_attack_3.png","veh_03_motorcycle_smg_attack_1.png","veh_03_motorcycle_smg_attack_2.png","veh_03_motorcycle_smg_attack_3.png","veh_03_motorcycle_sniper_attack_1.png","veh_03_motorcycle_sniper_attack_2.png","veh_03_motorcycle_sniper_attack_3.png"],"vehicles/c2":["veh_03_motorcycle_pistol_attack_1.png","veh_03_motorcycle_pistol_attack_2.png","veh_03_motorcycle_pistol_attack_3.png","veh_03_motorcycle_revolver_attack_1.png","veh_03_motorcycle_revolver_attack_2.png","veh_03_motorcycle_revolver_attack_3.png","veh_03_motorcycle_ride_1.png","veh_03_motorcycle_ride_2.png","veh_03_motorcycle_ride_3.png","veh_03_motorcycle_ride_4.png","veh_03_motorcycle_rifle_attack_1.png","veh_03_motorcycle_rifle_attack_2.png","veh_03_motorcycle_rifle_attack_3.png","veh_03_motorcycle_shotgun_attack_1.png","veh_03_motorcycle_shotgun_attack_2.png","veh_03_motorcycle_shotgun_attack_3.png","veh_03_motorcycle_smg_attack_1.png","veh_03_motorcycle_smg_attack_2.png","veh_03_motorcycle_smg_attack_3.png","veh_03_motorcycle_sniper_attack_1.png","veh_03_motorcycle_sniper_attack_2.png","veh_03_motorcycle_sniper_attack_3.png"],"vehicles/c3":["veh_03_motorcycle_pistol_attack_1.png","veh_03_motorcycle_pistol_attack_1_hand.png","veh_03_motorcycle_pistol_attack_2.png","veh_03_motorcycle_pistol_attack_2_hand.png","veh_03_motorcycle_pistol_attack_3.png","veh_03_motorcycle_pistol_attack_3_hand.png","veh_03_motorcycle_revolver_attack_1.png","veh_03_motorcycle_revolver_attack_2.png","veh_03_motorcycle_revolver_attack_3.png","veh_03_motorcycle_ride_1.png","veh_03_motorcycle_ride_2.png","veh_03_motorcycle_ride_3.png","veh_03_motorcycle_ride_4.png","veh_03_motorcycle_rifle_attack_1.png","veh_03_motorcycle_rifle_attack_2.png","veh_03_motorcycle_rifle_attack_3.png","veh_03_motorcycle_shotgun_attack_1.png","veh_03_motorcycle_shotgun_attack_2.png","veh_03_motorcycle_shotgun_attack_3.png","veh_03_motorcycle_smg_attack_1.png","veh_03_motorcycle_smg_attack_2.png","veh_03_motorcycle_smg_attack_3.png","veh_03_motorcycle_sniper_attack_1.png","veh_03_motorcycle_sniper_attack_2.png","veh_03_motorcycle_sniper_attack_3.png"],"vehicles/c4":["veh_03_motorcycle_pistol_attack_1.png","veh_03_motorcycle_pistol_attack_2.png","veh_03_motorcycle_pistol_attack_3.png","veh_03_motorcycle_revolver_attack_1.png","veh_03_motorcycle_revolver_attack_2.png","veh_03_motorcycle_revolver_attack_3.png","veh_03_motorcycle_ride_1.png","veh_03_motorcycle_ride_2.png","veh_03_motorcycle_ride_3.png","veh_03_motorcycle_ride_4.png","veh_03_motorcycle_rifle_attack_1.png","veh_03_motorcycle_rifle_attack_2.png","veh_03_motorcycle_rifle_attack_3.png","veh_03_motorcycle_shotgun_attack_1.png","veh_03_motorcycle_shotgun_attack_2.png","veh_03_motorcycle_shotgun_attack_3.png","veh_03_motorcycle_smg_attack_1.png","veh_03_motorcycle_smg_attack_2.png","veh_03_motorcycle_smg_attack_3.png","veh_03_motorcycle_sniper_attack_1.png","veh_03_motorcycle_sniper_attack_2.png","veh_03_motorcycle_sniper_attack_3.png","veh_03_motorcycle_sniper_attack_3_hand.png"],"vehicles/c5":["veh_03_motorcycle_pistol_attack_1.png","veh_03_motorcycle_pistol_attack_2.png","veh_03_motorcycle_pistol_attack_3.png","veh_03_motorcycle_revolver_attack_1.png","veh_03_motorcycle_revolver_attack_2.png","veh_03_motorcycle_revolver_attack_3.png","veh_03_motorcycle_ride_1.png","veh_03_motorcycle_ride_2.png","veh_03_motorcycle_ride_3.png","veh_03_motorcycle_ride_4.png","veh_03_motorcycle_rifle_attack_1.png","veh_03_motorcycle_rifle_attack_2.png","veh_03_motorcycle_rifle_attack_3.png","veh_03_motorcycle_shotgun_attack_1.png","veh_03_motorcycle_shotgun_attack_2.png","veh_03_motorcycle_shotgun_attack_3.png","veh_03_motorcycle_smg_attack_1.png","veh_03_motorcycle_smg_attack_2.png","veh_03_motorcycle_smg_attack_3.png","veh_03_motorcycle_sniper_attack_1.png","veh_03_motorcycle_sniper_attack_2.png","veh_03_motorcycle_sniper_attack_3.png"],"weapons":["01_pistol.png","01_pistol_hold.png","01_wooden_plank.png","02_aluminum_bat.png","02_shotgun.png","02_shotgun_hold.png","03_crowbar.png","03_rifle.png","03_rifle_hold.png","04_pipe_wrench.png","04_revolver.png","04_revolver_hold.png","05_kitchen_knife.png","05_smg.png","05_smg_hold.png","06_fire_axe.png","06_sniper.png","06_sniper_hold.png","07_golf_club.png","08_frying_pan.png","09_hammer.png","10_machete.png","11_police_baton.png","12_bolt_cutter.png","13_shovel.png","14_chainsaw.png","15_pickaxe.png","16_hockey_stick.png","17_tactical_flashlight.png","18_steel_pipe.png","19_fire_extinguisher.png","20_sledgehammer.png","a01_katana.png","a02_serrated.png","b01_wooden.png","b02_steel.png","mech_01_nail_bomb.png","mech_02_pipe_bomb.png","mech_03_emp_grenade.png","mech_04_remote_c4.png","mech_05_nail_gun.png","mech_06_mini_turret.png","mech_07_arc_welder.png","mech_08_ctrl_s.png","mech_08_drone_s.png","mech_09_ctrl_ss.png","mech_09_drone_ss.png","mech_10_ctrl_sss.png","mech_10_drone_sss.png","mech_11_spark_baton.png","mech_12_gas_torch.png","mech_13_smart_mine.png","mech_14_mini_gatling.png","mech_15_rocket_turret.png","mech_ctrl_box.png","mech_16_rail_cannon.png","mech_17_bolt_launcher.png","mech_18_rivet_gun.png","mech_19_shock_net_gun.png","mech_20_spider_bot.png","mech_21_tesla_tower.png","mech_22_power_gauntlet.png","s01_chain.png","ss01_plasma.png","sss01_furnace.png","sss02_holy.png","sw_a01_katana.png","sw_a02_serrated.png","sw_b01_wooden.png","sw_b02_steel.png","sw_s01_chain.png","sw_ss01_plasma.png","sw_sss01_furnace.png","sw_sss02_holy.png","weapons_balance.json"]};
     const vfs = {
       readdirSync(dir) {
         const key = String(dir || '').replace(/\\/g, '/').replace(/\/+$/, '');
@@ -1365,7 +1382,7 @@
     //  캐릭터 목록 / 포즈 이미지
     // ======================================================
     // 새 캐릭터: characters 폴더에 PNG를 넣고 이름만 여기에 추가
-    const CHARACTERS = ['char1.png', 'char2.png', 'char3.png', 'char4.png', 'char5.png'];
+    const CHARACTERS = ['char1.png', 'char2.png', 'char3.png', 'char4.png', 'char5.png', 'char6.png', 'char7.png', 'char8.png'];
 
     // 포즈 이미지 (있으면 자동 사용, 없으면 기본 그림 + 움직임 효과)
     //   char1_walk_1.png, char1_walk_2.png ...   걷기
@@ -1557,11 +1574,13 @@
     const mkCv = () => { const c = document.createElement('canvas'); c.width = c.height = 256; return c; };
     const blCv = mkCv(), hlCv = mkCv(), hsCv = mkCv(), rimCv = mkCv();
     const blCtx = blCv.getContext('2d');
+    // 음영이 입혀진 '한 장 그림'을 담아 두는 캔버스 (여기서 파츠를 잘라 관절로 움직입니다)
+    const shadeCv = mkCv(), shadeCtx = shadeCv.getContext('2d');
     let paintKey = '';
 
     function edgeLayer(cv, tx, ty, col) {
       const x = cv.getContext('2d');
-      x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, 256, 256); x.drawImage(petCv, 0, 0);
+      x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, 256, 256); x.drawImage(shadeCv, 0, 0);
       x.globalCompositeOperation = 'destination-out'; x.drawImage(blCv, tx, ty);
       x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, 256, 256);
     }
@@ -1574,8 +1593,10 @@
       if (!(img.complete && img.naturalWidth)) return;   // 아직 읽는 중이면 다음 프레임에 다시
       paintKey = key;
       const K = FX_K;
-      pctx.globalCompositeOperation = 'source-over'; pctx.globalAlpha = 1; pctx.clearRect(0, 0, 256, 256);
-      pctx.drawImage(img, 0, 0, 256, 256);
+      pctx.globalCompositeOperation = 'source-over'; pctx.globalAlpha = 1;
+      shadeCtx.globalCompositeOperation = 'source-over'; shadeCtx.globalAlpha = 1; shadeCtx.clearRect(0, 0, 256, 256);
+      shadeCtx.drawImage(img, 0, 0, 256, 256);
+      pctx.clearRect(0, 0, 256, 256); pctx.drawImage(shadeCv, 0, 0);
       cctx.globalCompositeOperation = 'source-over'; cctx.clearRect(0, 0, 256, 256);
       if (!use3D) { castCv.style.display = 'none'; return; }
       castCv.style.display = 'block';
@@ -1584,8 +1605,8 @@
       cctx.globalCompositeOperation = 'source-over';
       // 가장자리 빛
       const rx = rimCv.getContext('2d');
-      rx.globalCompositeOperation = 'source-over'; rx.clearRect(0, 0, 256, 256); rx.drawImage(petCv, 0, 0);
-      rx.globalCompositeOperation = 'destination-out'; rx.drawImage(petCv, -4 * side, 3);
+      rx.globalCompositeOperation = 'source-over'; rx.clearRect(0, 0, 256, 256); rx.drawImage(shadeCv, 0, 0);
+      rx.globalCompositeOperation = 'destination-out'; rx.drawImage(shadeCv, -4 * side, 3);
       rx.globalCompositeOperation = 'source-in'; rx.fillStyle = 'rgb(255,246,222)'; rx.fillRect(0, 0, 256, 256);
       if (VOL) {
         blCtx.globalCompositeOperation = 'source-over'; blCtx.clearRect(0, 0, 256, 256);
@@ -1593,22 +1614,76 @@
         edgeLayer(hlCv, -7 * side, 7, 'rgb(255,238,205)');
         edgeLayer(hsCv, 7 * side, -7, 'rgb(28,18,70)');
       }
-      pctx.globalCompositeOperation = 'source-atop';
-      let g = pctx.createLinearGradient(0, 0, 0, 256);
+      shadeCtx.globalCompositeOperation = 'source-atop';
+      let g = shadeCtx.createLinearGradient(0, 0, 0, 256);
       g.addColorStop(0, 'rgba(255,244,222,' + (0.12 * K) + ')');
       g.addColorStop(0.5, 'rgba(0,0,0,0)');
       g.addColorStop(1, 'rgba(28,18,56,' + (0.34 * K) + ')');
-      pctx.fillStyle = g; pctx.fillRect(0, 0, 256, 256);
-      g = pctx.createLinearGradient(side > 0 ? 0 : 256, 0, 128, 0);
+      shadeCtx.fillStyle = g; shadeCtx.fillRect(0, 0, 256, 256);
+      g = shadeCtx.createLinearGradient(side > 0 ? 0 : 256, 0, 128, 0);
       g.addColorStop(0, 'rgba(28,18,56,' + (0.2 * K) + ')');
       g.addColorStop(1, 'rgba(0,0,0,0)');
-      pctx.fillStyle = g; pctx.fillRect(0, 0, 256, 256);
+      shadeCtx.fillStyle = g; shadeCtx.fillRect(0, 0, 256, 256);
       if (VOL) {
-        pctx.globalAlpha = 0.26 * K; pctx.drawImage(hlCv, 0, 0);
-        pctx.globalAlpha = 0.4 * K; pctx.drawImage(hsCv, 0, 0);
+        shadeCtx.globalAlpha = 0.26 * K; shadeCtx.drawImage(hlCv, 0, 0);
+        shadeCtx.globalAlpha = 0.4 * K; shadeCtx.drawImage(hsCv, 0, 0);
       }
-      pctx.globalAlpha = 0.4 * K; pctx.drawImage(rimCv, 0, 0);
+      shadeCtx.globalAlpha = 0.4 * K; shadeCtx.drawImage(rimCv, 0, 0);
+      shadeCtx.globalAlpha = 1; shadeCtx.globalCompositeOperation = 'source-over';
+      // 관절 리깅으로 다시 그리기 (다음 프레임에서 blitRig 가 shadeCv 를 잘라 씁니다)
+      pctx.clearRect(0, 0, 256, 256); pctx.drawImage(shadeCv, 0, 0);
+    }
+
+    // ---------- 2D 관절(본) 리깅 ----------
+    //  음영 처리된 그림(shadeCv)을 머리·몸통·허벅지·정강이로 잘라 뼈대 행렬로 그립니다.
+    //  · 숨쉬기 · 걷기(무릎 굽힘·발 들기) · 공격(어깨 돌리기) · 피격을 뼈대로 만듭니다
+    //  · 무기를 든 손이 그림 속 손과 다를 때만 어깨→팔꿈치→손목 2관절 팔을 그립니다
+    let rigOn = true;
+    try { const v = localStorage.getItem('petrig'); if (v === '0') rigOn = false; } catch (e) {}
+    let rigArmInfo = null, rigHandNeeded = false;
+    const rigBaseCache = {};
+    window.__rig = {
+      on() { rigOn = true; try { localStorage.setItem('petrig', '1'); } catch (e) {} paintKey = ''; return rigOn; },
+      off() { rigOn = false; try { localStorage.setItem('petrig', '0'); } catch (e) {} paintKey = ''; return rigOn; },
+      get: () => rigOn, arm: () => rigArmInfo,
+    };
+    function rigBaseImg(k) {
+      let im = rigBaseCache[k];
+      if (!im) im = rigBaseCache[k] = getImg('characters/' + k + '.png');
+      return im;
+    }
+    function rigStateName() {
+      if (typeof climbing !== 'undefined' && climbing) return 'climb';
+      return state;
+    }
+    function rigPoseInput() {
+      const w = curWeapon();
+      return {
+        state: rigStateName(),
+        time: time,
+        speed: (state === 'walk' && !riding && !isHeld()) ? clamp(curSpeed / WALK_REF, 0, 1) : 0,
+        stride: stridePhase * 1.01,
+        action: action ? { name: action.name, t: action.t, dur: action.dur } : null,
+        ranged: !!(w && w.ranged),
+        land: landStrength,
+      };
+    }
+    function blitRig() {
+      const img = getImg(curSrc);
+      if (!(img.complete && img.naturalWidth)) return;
+      pctx.setTransform(1, 0, 0, 1, 0, 0);
       pctx.globalAlpha = 1; pctx.globalCompositeOperation = 'source-over';
+      const key = curCharKey();
+      const rg = (window.CHAR_RIG && rigOn) ? window.CHAR_RIG.RIGS[key] : null;
+      if (!rg) { pctx.clearRect(0, 0, 256, 256); pctx.drawImage(shadeCv, 0, 0); rigArmInfo = null; return; }
+      const CR = window.CHAR_RIG;
+      const al = CR.alignOf(img, rigBaseImg(key));
+      const p = CR.pose(rg, rigPoseInput());
+      const M = CR.draw(pctx, shadeCv, rg, { align: al, pose: p, sleeve: SLEEVE[key] });
+      rigArmInfo = null;
+      if (rigHandNeeded) {
+        rigArmInfo = CR.drawArm(pctx, rg, { align: al, sleeve: SLEEVE[key] }, M, rg.arm.shoulder, [wp.ax * 2, wp.ay * 2], wp.phi);
+      }
     }
 
     function loadSaved() {
@@ -1620,7 +1695,7 @@
 
     let currentChar = CHARACTERS.includes(loadSaved()) ? loadSaved() : CHARACTERS[0];
 
-    function applyChar(name) {
+    function applyChar(name) {                     // 그림만 바꾸기(내부용)
       currentChar = name;
       baseSrc = 'characters/' + name;
       scanFrames(name);
@@ -1628,19 +1703,176 @@
       getImg(baseSrc);
       setImg(baseSrc);
       save(name);
-      document.querySelectorAll('#chars img').forEach((el) => {
+      document.querySelectorAll('#chars img, #charList .chcard').forEach((el) => {
         el.classList.toggle('selected', el.dataset.name === name);
       });
     }
+
+    // ======================================================
+    //  🧬 캐릭터 슬롯 — 캐릭터마다 따로 키웁니다 (독립 저장)
+    //    · 캐릭터를 고르면 그 캐릭터의 저장본을 불러옵니다 (레벨·능력치·장비·돈 전부)
+    //    · 아직 없는 캐릭터를 고르면 '새 캐릭터'로 레벨 1부터 시작합니다 (확인 후)
+    // ======================================================
+    const CHAR_META = {
+      char1: { name: '검은 후드', desc: '기본 생존자' },
+      char2: { name: '검은 조끼', desc: '터프한 생존자' },
+      char3: { name: '카키 재킷', desc: '현장 요원' },
+      char4: { name: '갈색 재킷', desc: '탐험가' },
+      char5: { name: '파란 셔츠', desc: '정찰병' },
+      char6: { name: '흰 가운', desc: '의무관' },
+      char7: { name: '검은 크롭 점퍼', desc: '정글 부츠 헌터' },
+      char8: { name: '베이지 후드', desc: '생존 가이드' },
+    };
+    // 캐릭터별로 따로 저장하는 진행 키 (설정·사운드 같은 건 공용)
+    const PROF_KEYS = ['petsave', 'petstar', 'petown', 'petdata', 'petdex', 'petveh', 'petmap', 'petfish', 'pettank',
+      'petjob', 'petbarr', 'petbarr_hp2', 'pettraps', 'petcharm', 'pethr', 'petdg', 'petstock', 'petsel', 'petvend',
+      'petbuilt', 'petbuff', 'petqs', 'petseed'];
+    const PROF_OF = (c) => 'petprof:' + c;
+    const curCharId = () => (currentChar || 'char1.png').replace(/\.png$/, '');
+    function profSnapshot(c) {
+      const o = {};
+      PROF_KEYS.forEach((k) => { try { const v = localStorage.getItem(k); if (v != null) o[k] = v; } catch (e) {} });
+      try { localStorage.setItem(PROF_OF(c), JSON.stringify(o)); } catch (e) {}
+    }
+    function profRaw(c) { try { return localStorage.getItem(PROF_OF(c)); } catch (e) { return null; } }
+    function profInfo(c) {                          // 카드에 보여 줄 요약 (레벨·돈)
+      if (c === curCharId()) {                      // 지금 키우는 캐릭터는 실시간 값
+        try { const sv = JSON.parse(localStorage.getItem('petsave') || 'null'); return { level: Math.max(1, (sv && sv.level) | 0 || 1), gold: (sv && sv.gd) | 0, live: true }; }
+        catch (e) { return { level: STATS.level || 1, gold: gold || 0, live: true }; }
+      }
+      const raw = profRaw(c);
+      if (!raw) return null;
+      try {
+        const o = JSON.parse(raw), sv = o.petsave ? JSON.parse(o.petsave) : null;
+        if (!sv) return { level: 1, gold: 0 };
+        return { level: Math.max(1, sv.level | 0), gold: sv.gd | 0 };
+      } catch (e) { return { level: 1, gold: 0 }; }
+    }
+    function profRestore(c) {
+      const raw = profRaw(c);
+      if (!raw) return false;
+      try {
+        const o = JSON.parse(raw);
+        PROF_KEYS.forEach((k) => {
+          try { if (o[k] != null) localStorage.setItem(k, o[k]); else localStorage.removeItem(k); } catch (e) {}
+        });
+        return true;
+      } catch (e) { return false; }
+    }
+    function profClearAll() { PROF_KEYS.forEach((k) => { try { localStorage.removeItem(k); } catch (e) {} }); }
+    function charSwitch(c) {                        // 이어서 키우기 / 새로 시작
+      const from = curCharId();
+      if (from === c) { closeCharSel(); return; }
+      profSnapshot(from);
+      if (!profRestore(c)) { profClearAll(); try { localStorage.removeItem(PROF_OF(c)); } catch (e) {} }
+      try { localStorage.setItem('petChar', c + '.png'); } catch (e) {}
+      location.reload();
+    }
+    function charCreate(c) {
+      const from = curCharId();
+      if (from === c) { closeCharSel(); return; }
+      profSnapshot(from);
+      profClearAll();
+      try { localStorage.removeItem(PROF_OF(c)); } catch (e) {}
+      try { localStorage.setItem('petChar', c + '.png'); } catch (e) {}
+      location.reload();
+    }
+    const fmtGold = (n) => (n >= 10000 ? (n / 10000 >= 100 ? Math.round(n / 10000) + '만' : (n / 10000).toFixed(1).replace(/\.0$/, '') + '만') : (n || 0).toLocaleString());
+
+    function buildCharSel() {
+      if (document.getElementById('charsel')) return;
+      const st = document.createElement('style');
+      st.textContent =
+        '#charsel{position:fixed;inset:0;z-index:96000;display:none;background:radial-gradient(ellipse at 50% 30%,rgba(28,34,52,.97),rgba(6,8,14,.99));font-family:"Malgun Gothic",sans-serif;color:#fff;overflow:auto}' +
+        '#charsel.on{display:block}' +
+        '#charsel .cs-head{display:flex;align-items:center;gap:10px;padding:14px 18px 6px;max-width:900px;margin:0 auto}' +
+        '#charsel .cs-head h2{margin:0;font-size:19px;letter-spacing:-.01em}' +
+        '#charsel .cs-head .sub{font-size:12px;color:#9fb0c8;line-height:1.4}' +
+        '#charsel .cs-close{margin-left:auto;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:9px;padding:7px 13px;font:inherit;font-size:13px;cursor:pointer}' +
+        '#charsel .cs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:8px 18px 26px;max-width:900px;margin:0 auto}' +
+        '#charsel .chcard{position:relative;background:linear-gradient(180deg,rgba(46,54,76,.9),rgba(24,28,40,.95));border:1px solid rgba(120,150,220,.35);border-radius:12px;padding:8px 8px 9px;cursor:pointer;transition:transform .12s,border-color .12s,box-shadow .12s;overflow:hidden}' +
+        '#charsel .chcard:hover{transform:translateY(-2px);border-color:#7aa2ff;box-shadow:0 8px 22px -10px #4a7cff}' +
+        '#charsel .chcard.sel{border-color:#7dffb0;box-shadow:0 0 0 1px #7dffb0 inset}' +
+        '#charsel .chcard img{width:100%;height:118px;object-fit:contain;display:block;filter:drop-shadow(0 4px 6px rgba(0,0,0,.55))}' +
+        '#charsel .chcard b{display:block;font-size:13px;margin-top:3px}' +
+        '#charsel .chcard .d{font-size:11px;color:#93a4bd}' +
+        '#charsel .chcard .m{font-size:11.5px;margin-top:4px;color:#ffd23f}' +
+        '#charsel .chcard .n{font-size:11.5px;margin-top:4px;color:#7dffb0}' +
+        '#charsel .chcard .now{position:absolute;right:6px;top:6px;font-size:10px;font-weight:800;background:#2f6bff;border-radius:6px;padding:2px 6px}' +
+        '#charsel .cs-ask{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:96001;width:min(430px,92vw);background:#1c2130;border:1px solid #54608a;border-radius:14px;padding:16px 16px 12px;box-shadow:0 22px 60px rgba(0,0,0,.65);display:none}' +
+        '#charsel .cs-ask.on{display:block}' +
+        '#charsel .cs-ask h3{margin:0 0 8px;font-size:16px}' +
+        '#charsel .cs-ask p{margin:0 0 12px;font-size:13px;line-height:1.6;color:#c8d4e6}' +
+        '#charsel .cs-ask .row{display:flex;gap:8px;justify-content:flex-end}' +
+        '#charsel .cs-ask button{font:inherit;font-size:13px;border-radius:9px;padding:8px 14px;cursor:pointer;border:1px solid #5a6484;background:#333b52;color:#fff}' +
+        '#charsel .cs-ask button.ok{background:#2f6bff;border-color:#4a7cff;font-weight:700}' +
+        '#charsel .cs-ask button.danger{background:#8c2030;border-color:#c0304a}';
+      document.head.appendChild(st);
+      const el = document.createElement('div');
+      el.id = 'charsel'; el.className = 'interactive';
+      el.innerHTML = '<div class="cs-head"><div><h2>🧬 캐릭터 선택</h2><div class="sub">캐릭터마다 <b>따로 키웁니다</b> — 레벨·능력치·장비·돈이 캐릭터별로 저장됩니다.<br>처음 고르는 캐릭터는 <b>레벨 1</b>부터 새로 시작합니다.</div></div><button class="cs-close">닫기 (Esc)</button></div>'
+        + '<div class="cs-grid" id="charList"></div>'
+        + '<div class="cs-ask" id="csAsk"><h3></h3><p></p><div class="row"><button class="cancel">취소</button><button class="ok">시작하기</button></div></div>';
+      document.body.appendChild(el);
+      el.querySelector('.cs-close').addEventListener('click', closeCharSel);
+      el.querySelector('#csAsk .cancel').addEventListener('click', () => { el.querySelector('#csAsk').classList.remove('on'); });
+      el.addEventListener('click', (e) => { if (e.target === el) closeCharSel(); });
+      renderCharList();
+    }
+    function renderCharList() {
+      const box = document.getElementById('charList');
+      if (!box) return;
+      const cur = curCharId();
+      box.innerHTML = '';
+      CHARACTERS.forEach((f) => {
+        const c = f.replace(/\.png$/, ''), meta = CHAR_META[c] || { name: c, desc: '' }, info = profInfo(c);
+        const d = document.createElement('div');
+        d.className = 'chcard' + (c === cur ? ' sel' : '');
+        d.dataset.name = f;
+        d.innerHTML = '<img src="characters/' + f + '" alt="">'
+          + (c === cur ? '<span class="now">사용 중</span>' : '')
+          + '<b>' + meta.name + '</b><div class="d">' + meta.desc + '</div>'
+          + (info ? '<div class="m">Lv.' + info.level + ' · 🪙 ' + fmtGold(info.gold) + '</div>'
+            : '<div class="n">새 캐릭터 · Lv.1부터</div>');
+        d.addEventListener('click', () => charPick(c, !!info));
+        box.appendChild(d);
+      });
+    }
+    function charPick(c, exists) {
+      const el = document.getElementById('charsel');
+      if (!el) return;
+      if (c === curCharId()) { closeCharSel(); return; }
+      const ask = el.querySelector('#csAsk');
+      ask.querySelector('h3').textContent = (exists ? '이어서 키우기' : '새 캐릭터로 시작') + ' · ' + (CHAR_META[c] ? CHAR_META[c].name : c);
+      if (exists) {
+        const info = profInfo(c);
+        ask.querySelector('p').innerHTML = '이 캐릭터로 <b>이어서</b> 플레이합니다.<br>저장된 진행: <b>Lv.' + info.level + '</b> · 🪙 ' + fmtGold(info.gold) + '<br><span style="color:#9fb0c8">지금 키우던 캐릭터의 진행은 그 캐릭터 슬롯에 그대로 저장됩니다.</span>';
+        const ok = ask.querySelector('.ok');
+        ok.className = 'ok'; ok.textContent = '이어서 하기';
+        ok.onclick = () => charSwitch(c);
+      } else {
+        ask.querySelector('p').innerHTML = '이 캐릭터는 <b>아직 키운 기록이 없습니다.</b><br><b>레벨 1 · 초기 능력치</b>부터 새로 시작합니다.<br><span style="color:#9fb0c8">지금 키우던 캐릭터의 진행은 그 캐릭터 슬롯에 그대로 저장되고, 나중에 다시 고르면 이어서 할 수 있습니다.</span>';
+        const ok = ask.querySelector('.ok');
+        ok.className = 'ok danger'; ok.textContent = '새로 시작 (Lv.1)';
+        ok.onclick = () => charCreate(c);
+      }
+      ask.classList.add('on');
+    }
+    function openCharSel() { buildCharSel(); renderCharList(); document.getElementById('charsel').classList.add('on'); }
+    function closeCharSel() { const el = document.getElementById('charsel'); if (el) el.classList.remove('on'); }
+    window.__charsel = { open: openCharSel, close: closeCharSel, info: (c) => profInfo(c), cur: () => curCharId(), pick: charPick };
 
     const charsBox = document.getElementById('chars');
     CHARACTERS.forEach((name) => {
       const el = document.createElement('img');
       el.src = 'characters/' + name;
       el.dataset.name = name;
-      el.addEventListener('click', () => applyChar(name));
+      el.title = (CHAR_META[name.replace(/\.png$/, '')] || {}).name || name;
+      el.addEventListener('click', () => { try { hideMenu(); } catch (e) {} openCharSel(); });
+      if (name === currentChar) el.classList.add('selected');
       charsBox.appendChild(el);
     });
+    try { const cb = document.getElementById('charSelBtn'); if (cb) cb.addEventListener('click', () => { hideMenu(); openCharSel(); }); } catch (e) {}
 
     // ======================================================
     //  상태
@@ -1926,7 +2158,7 @@
     function update(dt) {
       time += dt * 1000;
       updateRoadDepth(dt);            // 🛣 도로 위/아래(차선) 이동 — 아포칼립스에서만
-      const gY = groundY();
+      const gY = standY();            // 🏢 옥상 위면 옥상 바닥, 아니면 도로
 
       // 방향 전환을 부드럽게 (몸을 돌리는 느낌)
       faceScale += (dir - faceScale) * Math.min(1, dt * 9);
@@ -1947,12 +2179,14 @@
       dragAngle += dragOmega * dt;
       dragVelX *= Math.pow(0.02, dt);
 
-      switch (state) {
+      if (roofStep(dt)) { /* 🪜 사다리 오르내리는 중 — 이동·상태 전환은 roofStep 이 담당 */ }
+      else switch (state) {
         case 'idle':
         case 'walk':
           if (apocOn && state === 'walk' && !fight && !riding) {
             let md = 0; try { md = (window.__stick && window.__stick.get) ? (window.__stick.get().dir || 0) : 0; } catch (e2) { md = 0; }
-            if (!md) { state = 'idle'; stateTimer = 1200; targetSpeed = 0; break; }            // 아포칼립스: 혼자 걷지 않음
+            let mk = false; try { mk = !!(RD.keyL || RD.keyR); } catch (e2) { mk = false; }   // 키보드 ←/→ 걷기도 인정
+            if (!md && !mk) { state = 'idle'; stateTimer = 1200; targetSpeed = 0; break; }      // 아포칼립스: 혼자 걷지 않음
           }
           targetSpeed = state === 'walk' ? (riding ? vehSpeed() : walkSpeed) : 0;
           stateTimer -= dt * 1000;
@@ -2078,6 +2312,15 @@
         accelV += ((curSpeed - before) / Math.max(dt, 1e-3) - accelV) * Math.min(1, dt * 12);
       } else accelV *= 0.9;
 
+      // 🏢 옥상 위: 발판 범위를 벗어나면 아래로 떨어집니다
+      if (!climbing) {
+        const r = roofInfo();
+        if (r) {
+          const cx = x + SIZE / 2;
+          if (cx < r.x0 - 2 || cx > r.x1 + 2) { roofAt = null; state = 'fall'; vy = 0; dragOffsetX = SIZE / 2; dragOffsetY = SIZE / 2; }
+          else { y = r.y - SIZE + 6; vy = 0; }
+        }
+      }
       // 화면 끝
       if (state !== 'drag' && state !== 'fly' && state !== 'wall') {
         if (x < 0) { x = 0; if (state === 'walk') dir = 1; }
@@ -4840,11 +5083,13 @@
       '15_pickaxe': 'shoulder', '13_shovel': 'shoulder', '20_sledgehammer': 'shoulder', '06_fire_axe': 'shoulder', '18_steel_pipe': 'shoulder',
       '03_crowbar': 'shoulder', '14_chainsaw': 'low' };
     const holdOf = (w) => w.ranged ? 'low' : (HOLD[w.id] || 'side');
-    const SLEEVE = { char1: '#24242d', char2: '#161928', char3: '#29261e', char4: '#282422', char5: '#001b57' };
+    const SLEEVE = { char1: '#24242d', char2: '#161928', char3: '#29261e', char4: '#282422', char5: '#001b57',
+      char6: '#e9e6e0', char7: '#17171b', char8: '#d9cbb2' };
     const SH_WALK = {}, SH_IDLE = {}, curCharKey = () => { const m = /char\d+/.exec(baseSrc); return m ? m[0] : ''; };
     const SH = [76, 54];                      // 앞쪽 어깨 위치
     const REST_A = [78, 76], STANCE_A = [82, 68], WIND_A = [72, 54];
-    const HAND = { char1: [100, 76], char2: [104, 71], char3: [105, 77], char4: [102, 69], char5: [100, 70] };  // 주먹 뻗은 위치
+    const HAND = { char1: [100, 76], char2: [104, 71], char3: [105, 77], char4: [102, 69], char5: [100, 70],
+      char6: [86, 92], char7: [77, 93], char8: [77, 97] };  // 주먹(손) 위치 — char6~8은 기본 그림의 손
     const fistPos = () => { const m = /char\d+/.exec(baseSrc); return (m && HAND[m[0]]) || [102, 73]; };
     const wp = { ax: REST_A[0], ay: REST_A[1], phi: -72 };
     let wpRecoil = 0, wpLast = 0, lastP = { ox: 0, oy: 0 };
@@ -4952,7 +5197,9 @@
       const m = /char\d+/.exec(baseSrc);
       if (!m) return false;
       if (handKey === m[0]) return true;
-      const img = getImg('characters/' + m[0] + '_attack_2.png');
+      // 공격 그림이 없는 캐릭터(char6~8)는 기본 그림에서 손을 오려 씁니다
+      const atk = getImg('characters/' + m[0] + '_attack_2.png');
+      const img = (atk.complete && atk.naturalWidth) ? atk : getImg('characters/' + m[0] + '.png');
       if (!(img.complete && img.naturalWidth)) return false;
       const f = fistPos(), c = fistEl.getContext('2d');
       c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, 24, 24);
@@ -5044,15 +5291,24 @@
       st.zIndex = T.back ? '-1' : '0';
       // 어깨 → 손 팔 + 손잡이를 쥔 주먹
       const ownHand = (state === 'walk' && !armedWalk) || (state === 'idle' && (usePose(w) || /attack/.test(curSrc))) || state === 'hop' || state === 'attack' || state === 'victory' || state === 'fly' || state === 'wall' || state === 'down' || (fight && state === 'idle' && (usePose(w) || /attack/.test(curSrc)));
+      rigHandNeeded = false;
       if (!ownHand && prepareHand()) {
-        const SHx = armedWalk ? (usePose(w) ? [60, 48] : SH_WALK[curCharKey()] || [65, 64]) : (state === 'idle' ? (SH_IDLE[curCharKey()] || [67, 62]) : SH);
-        const dx = wp.ax - SHx[0], dy = wp.ay - SHx[1], L = Math.hypot(dx, dy);
-        armEl.style.display = L > 4 ? 'block' : 'none';
-        armEl.style.width = (L + 2) + 'px';
-        armEl.style.left = SHx[0] + 'px'; armEl.style.top = SHx[1] + 'px';
-        armEl.style.transform = 'rotate(' + (Math.atan2(dy, dx) * 57.3) + 'deg)';
-        fistEl.style.display = 'block';
-        fistEl.style.left = (wp.ax - 6.5) + 'px'; fistEl.style.top = (wp.ay - 6.5) + 'px';
+        if (rigOn) {
+          // 🦴 어깨→팔꿈치→손목 관절 팔을 캐릭터 그림 위에 그립니다 (팔 대신)
+          rigHandNeeded = true;
+          armEl.style.display = 'none';
+          fistEl.style.display = 'block';
+          fistEl.style.left = (wp.ax - 6.5) + 'px'; fistEl.style.top = (wp.ay - 6.5) + 'px';
+        } else {
+          const SHx = armedWalk ? (usePose(w) ? [60, 48] : SH_WALK[curCharKey()] || [65, 64]) : (state === 'idle' ? (SH_IDLE[curCharKey()] || [67, 62]) : SH);
+          const dx = wp.ax - SHx[0], dy = wp.ay - SHx[1], L = Math.hypot(dx, dy);
+          armEl.style.display = L > 4 ? 'block' : 'none';
+          armEl.style.width = (L + 2) + 'px';
+          armEl.style.left = SHx[0] + 'px'; armEl.style.top = SHx[1] + 'px';
+          armEl.style.transform = 'rotate(' + (Math.atan2(dy, dx) * 57.3) + 'deg)';
+          fistEl.style.display = 'block';
+          fistEl.style.left = (wp.ax - 6.5) + 'px'; fistEl.style.top = (wp.ay - 6.5) + 'px';
+        }
       } else if (!(usePose(w) && poseHand(usePose(w)))) { armEl.style.display = 'none'; fistEl.style.display = 'none'; if (armOvEl) { armOvEl.style.display = 'none'; handOvEl.style.display = 'none'; } }
       else armEl.style.display = 'none';
     }
@@ -5228,6 +5484,13 @@
       armedWalk = false;
       let list = null;
       let idx = 0;
+      // 🦴 관절 리깅: 대기·걷기는 정지 그림 한 장에 뼈대 움직임(숨쉬기·무릎·발 들기)을 얹습니다
+      if (rigOn && (state === 'walk' || state === 'idle') && !riding && !isHeld() && !fight) {
+        const rw0 = curWeapon();
+        armedWalk = !!(rw0 && state === 'walk');
+        setImg(baseSrc);
+        return true;
+      }
       // 방향을 바꾸는 중에는 정면 그림으로 돌아보기
       if ((state === 'walk' || state === 'idle') && Math.abs(faceScale) < 0.6 && !(curWeapon() && frames.attack && !usePose(curWeapon()))) {
         setImg(baseSrc);
@@ -5334,19 +5597,20 @@
       bodyEl.style.filter = P.filter;
       lastP = P;
       renderWeapon();
+      blitRig();                    // 🦴 뼈대 자세로 다시 그리기 (무기 손 위치가 정해진 뒤)
 
       // 몸 모양 그림자 (바닥에 길게 눕는 그림자)
       if (use3D) {
-        const hh = Math.max(0, groundY() - y - P.oy);
+        const hh = Math.max(0, standY() - y - P.oy);
         let op = 0.32 * Math.max(0, 1 - hh / 380);
         if (state === 'fly' || state === 'wall' || state === 'down') op *= 0.3;
         castCv.style.opacity = String(op);
         castCv.style.transform =
-          'translate(' + (x + P.ox * 0.5) + 'px,' + groundY() + 'px) matrix(1,0,0.6,0.22,0,0) scale(' + (fxs * tf) + ',1)';
+          'translate(' + (x + P.ox * 0.5) + 'px,' + standY() + 'px) matrix(1,0,0.6,0.22,0,0) scale(' + (fxs * tf) + ',1)';
       } else castCv.style.opacity = '0';
 
       // 그림자: 높이 뜰수록 작고 연하게
-      const gY = groundY();
+      const gY = standY();
       const h = Math.max(0, gY - y - P.oy);
       const w = 1 - Math.min(0.55, h / 420);
       shadow.style.transform =
@@ -5368,6 +5632,7 @@
       render();
       rideRender();
       apocParallax();
+      try { hubRoofUi(); } catch (e) {}
     }
 
     // ---------------- 펫 ----------------
@@ -6516,6 +6781,67 @@
       gamble:   [0.790, 0.772, 0.140],
     };
     const HUB2_ON = true, HUB2_IMG = [1672, 941], HUB2_L = {"gas": [35, 414, 299, 233, 315, 414], "gacha": [316, 360, 168, 221, 434, 360], "pharmacy": [490, 381, 167, 185, 586, 381], "hq": [672, 140, 536, 519, 908, 140], "shop": [1079, 399, 322, 283, 1249, 399], "vend": [1316, 553, 94, 137, 1360, 553], "tower": [1392, 68, 157, 534, 1477, 68], "gamble": [486, 271, 161, 103, 570, 271], "shelter": [1494, 521, 175, 147, 1622, 521]};
+    // ============================================================
+    //  🏢 옥상 발판 — 건물 지붕 위에 캐릭터가 올라가 서서 싸울 수 있습니다
+    //   · ROOF_AT[k] = [그림에서 지붕 앞모서리 행, 왼쪽열, 오른쪽열]  (건물 그림 안 좌표)
+    //   · 사다리(🪜)를 누르면 올라가고, 옥상에서 걸어 나가면 아래로 떨어집니다
+    // ============================================================
+    const ROOF_AT = { gas: [16, 24, 298], pharmacy: [6, 32, 158], hq: [173, 73, 528], shop: [36, 61, 299], gamble: [34, 5, 134], shelter: [36, 26, 141] };
+    const LADDER_SIDE = { gas: 1, pharmacy: 0, hq: 0, shop: 0, gamble: 1, shelter: 0 };   // 0=왼쪽, 1=오른쪽
+    let ROOFS = {};                 // 화면 좌표 옥상 정보 { key: {x0,x1,y,lx,ly,lbot,name} }
+    let roofAt = null;              // 지금 올라가 있는 옥상 key
+    let climbing = null;            // 오르내리는 중 {key, t, dur, x0,x1,y0,y1, up }
+    const roofInfo = () => (roofAt && ROOFS[roofAt]) ? ROOFS[roofAt] : null;
+    // 캐릭터가 딛고 서는 바닥 높이 (옥상 위면 옥상, 아니면 도로)
+    function standY() { const r = roofInfo(); return r ? (r.y - SIZE + 6) : groundY(); }
+    function roofKeyAtX(px) {
+      const cx = px + SIZE / 2;
+      for (const k in ROOFS) { const r = ROOFS[k]; if (cx >= r.x0 + 6 && cx <= r.x1 - 6) return k; }
+      return null;
+    }
+    function startClimb(key, up) {
+      const r = ROOFS[key];
+      if (!r || climbing) return;
+      hideMenu();
+      roofAt = null;
+      const y0 = up ? groundY() : (r.y - SIZE + 6), y1 = up ? (r.y - SIZE + 6) : groundY();
+      climbing = { key, up: !!up, t: 0, dur: up ? 1250 : 1050, x0: x, x1: clamp(r.lx - SIZE * 0.5 + 8, 10, window.innerWidth - SIZE - 10), y0, y1 };
+      state = 'climb'; action = null; vy = 0; curSpeed = 0; targetSpeed = 0;
+      spawnPop(up ? '🪜 올라간다!' : '🪜 내려간다', x + SIZE / 2, y - 6, 20, '#ffe9b0');
+      try { SFX.play('equip', {}); } catch (e) {}
+    }
+    function roofStep(dt) {
+      if (!climbing) return false;
+      const c = climbing;
+      c.t += dt * 1000;
+      const q = clamp(c.t / c.dur, 0, 1);
+      if (c.up) {
+        if (q < 0.22) {                       // 사다리 앞으로 이동
+          const e = smooth(q / 0.22);
+          x = lerp(c.x0, c.x1, e); y = c.y0 - 6 * e;
+        } else {
+          const e = smooth(clamp((q - 0.22) / 0.78, 0, 1));
+          x = c.x1; y = lerp(c.y0 - 6, c.y1, e);
+        }
+      } else {
+        if (q < 0.78) {
+          const e = smooth(q / 0.78);
+          x = c.x1; y = lerp(c.y0, c.y1 + 6, e);
+        } else {
+          const e = smooth((q - 0.78) / 0.22);
+          x = lerp(c.x1, c.x0, e); y = c.y1 + 6 * (1 - e);
+        }
+      }
+      if (q >= 1) {
+        climbing = null;
+        state = 'idle'; stateTimer = 600;
+        y = c.up ? (ROOFS[c.key].y - SIZE + 6) : groundY();
+        roofAt = c.up ? c.key : null;
+        if (!c.up) { state = 'land'; action = { name: 'land', t: 0, dur: 260 }; landStrength = 0.5; }
+        curSpeed = 0; targetSpeed = 0;
+      }
+      return true;
+    }
     function layoutApocV3() {
       const W = window.innerWidth, H = window.innerHeight;
       apL.forEach((c) => { c.style.display = 'none'; });
@@ -6529,22 +6855,115 @@
       apocBgLayer('url(apocalypse_hub_bg_sky2.webp) ' + ox + 'px ' + oy + 'px / ' + (_iw * k) + 'px ' + (_ih * k) + 'px no-repeat', oy);
       hubSkyFill(apocEl, ox, oy, W, _iw * k, _ih * k);
       const fs = Math.max(12, Math.round(H * 0.019));
+      const LABEL_GAP = Math.max(15, Math.round(fs * 1.25));     // 지붕에서 라벨까지 띄우는 거리
+      const TOP_MIN = Math.round(fs * 2.9);                      // 위쪽 HUD(날씨·나가기)와 겹치지 않게
       let h = '';
+      ROOFS = {};
+      const labels = [];
       HUB.forEach((b) => {
         const L = HUB2_L[b[7]]; if (!L) return;
         const kk = b[8] && !isBuilt(b[8]) ? 'lot:' + b[8] : b[7];
         const left = ox + L[0] * k, top = oy + L[1] * k, w = L[2] * k, hh = L[3] * k, z = Math.round(top + hh);
         h += '<img class="hb apx interactive' + (kk.indexOf('lot:') === 0 ? ' lot' : '') + '" data-k="' + kk + '" src="buildings/hub2/' + b[7] + '.png" draggable="false" style="z-index:' + z + ';left:' + left + 'px;top:' + top + 'px;width:' + w + 'px;height:' + hh + 'px">';
-        const lx = ox + (b[7] === 'tower' ? L[4] : L[0] + L[2] / 2) * k, ly = b[7] === 'tower' ? oy + (L[1] + L[3] * 0.42) * k : top - fs * (b[7] === 'hq' ? 3.6 : 1.7);
-        h += '<div class="hl" style="z-index:' + (z + 6000) + ';left:' + lx + 'px;top:' + ly + 'px;font-size:' + fs + 'px">' + b[9] + (kk.indexOf('lot:') === 0 ? ' <span style="color:#ffd23f">🔨</span>' : '') + '</div>';
-        if (b[7] === 'gacha') h += '<div class="hs apx interactive" data-k="claw" style="z-index:' + (z + 6001) + ';left:' + lx + 'px;top:' + (oy + (L[1] + L[3] * 0.62) * k) + 'px;font-size:' + fs * 0.85 + 'px;background:rgba(200,40,130,.92)">🧸 인형뽑기</div>';
-        if (b[7] === 'hq') h += '<div class="hs apx interactive" data-k="snipe" style="z-index:' + (z + 6001) + ';left:' + (lx - fs * 4.2) + 'px;top:' + (top - fs * 2.1) + 'px;font-size:' + fs * 0.85 + 'px">🎯 옥상 저격</div><div class="hs apx interactive" data-k="stock" style="z-index:' + (z + 6001) + ';left:' + (lx + fs * 4.2) + 'px;top:' + (top - fs * 2.1) + 'px;font-size:' + fs * 0.85 + 'px;background:rgba(20,60,120,.9)">📈 증권거래소</div>';
+        // 옥상 발판(지붕 앞모서리) — 화면 좌표로 등록
+        const R = ROOF_AT[b[7]];
+        let roofY = top, cx = left + w / 2;
+        if (R) {
+          const rx0 = ox + (L[0] + R[1]) * k, rx1 = ox + (L[0] + R[2]) * k, ry = oy + (L[1] + R[0]) * k;
+          const side = LADDER_SIDE[b[7]] || 0;
+          const lx = side ? (rx1 - Math.max(10, 14 * k)) : (rx0 + Math.max(10, 14 * k));
+          ROOFS[b[7]] = { x0: rx0, x1: rx1, y: ry, lx: lx, lbot: top + hh, name: b[9] };
+          roofY = ry; cx = (rx0 + rx1) / 2;
+        }
+        labels.push({ k: b[7], txt: b[9] + (kk.indexOf('lot:') === 0 ? ' <span style="color:#ffd23f">🔨</span>' : ''),
+          x: b[7] === 'tower' ? ox + L[4] * k : cx, y: (b[7] === 'tower' ? oy + (L[1] + L[3] * 0.40) * k : roofY - LABEL_GAP),
+          z: z + 6000, bw: fs * (b[9].replace(/[^0-9A-Za-z가-힣]/g, '').length * 0.95 + 3) });
       });
+      // 라벨이 서로 겹치면 위로 살짝 올려 정리 (늘 같은 결과가 나오게 위→아래 순서로)
+      labels.sort((a, b) => a.y - b.y);
+      const placed = [];
+      labels.forEach((L) => {
+        let y = Math.max(TOP_MIN, L.y);
+        for (let n = 0; n < 12; n++) {
+          const hit = placed.find((q) => Math.abs(q.y - y) < fs * 1.5 && Math.abs(q.x - L.x) < (q.bw + L.bw) / 2 + 6);
+          if (!hit) break;
+          y = hit.y - fs * 1.55;
+        }
+        y = Math.max(TOP_MIN, y);
+        placed.push({ x: L.x, y: y, bw: L.bw });
+        L._y = y;
+      });
+      labels.forEach((L) => {
+        let x = clamp(L.x, fs * 3.2, W - fs * 3.2);
+        const anchor = x < fs * 3.6 || x > W - fs * 3.6 ? 'left' : 'center';
+        h += '<div class="hl" style="z-index:' + L.z + ';left:' + x + 'px;top:' + L._y + 'px;font-size:' + fs + 'px">' + L.txt + '</div>';
+      });
+      // 옥상 사다리 · 올라가기 버튼
+      Object.keys(ROOFS).forEach((key) => {
+        const r = ROOFS[key];
+        const top = r.y + 2, bot = Math.min(r.lbot - 4, r.y + Math.max(46, (r.lbot - r.y) * 0.42));
+        h += '<div class="hlad apx interactive" data-k="lad:' + key + '" data-roof="' + key + '" title="' + r.name + ' 옥상으로 올라가기" style="left:' + (r.lx - 7) + 'px;top:' + top + 'px;height:' + Math.max(30, bot - top) + 'px"><i></i><b>🪜</b></div>';
+      });
+      // 거점 본부: 옥상 위에 저격·증권거래소 버튼 (지붕 안쪽에 놓아 시인성 확보)
+      const hqR = ROOFS.hq;
+      if (hqR) {
+        const bx = (hqR.x0 + hqR.x1) / 2, by = hqR.y + Math.max(6, 8 * k);
+        const bz = 7000;
+        h += '<div class="hs apx interactive" data-k="snipe" style="z-index:' + bz + ';left:' + (bx - fs * 3.6) + 'px;top:' + by + 'px;font-size:' + fs * 0.85 + 'px">🎯 옥상 저격</div>'
+          + '<div class="hs apx interactive" data-k="stock" style="z-index:' + bz + ';left:' + (bx + fs * 3.6) + 'px;top:' + by + 'px;font-size:' + fs * 0.85 + 'px;background:rgba(20,60,120,.9)">📈 증권거래소</div>';
+      }
+      // 가챠샵 인형뽑기 버튼
+      const gcL = HUB2_L.gacha;
+      if (gcL) h += '<div class="hs apx interactive" data-k="claw" style="z-index:7000;left:' + (ox + (gcL[0] + gcL[2] / 2) * k) + 'px;top:' + (oy + (gcL[1] + gcL[3] * 0.62) * k) + 'px;font-size:' + fs * 0.85 + 'px;background:rgba(200,40,130,.92)">🧸 인형뽑기</div>';
       apocBase.innerHTML = h;
       apocBase.querySelectorAll('.apx').forEach((g) => g.addEventListener('click', () => apocClick(g.dataset.k, g)));
       hubEntryButtons(fs);
+      // 옥상에 서 있는데 화면이 바뀌었으면 바닥을 다시 맞춥니다
+      if (roofAt && ROOFS[roofAt]) { const r = ROOFS[roofAt]; x = clamp(x, r.x0 - 4, r.x1 - SIZE + 4); y = r.y - SIZE + 6; }
+      else if (roofAt) roofAt = null;
       
       awPlaceLamp(W, H, ox + 660 * k, oy + 712 * k, 300 * k); awApply(); if (!AW.lastFetch) awFetch();
+    }
+    // 옥상 HUD: 내려가기 버튼 + 가까운 사다리 강조 (매 프레임 값만 갱신)
+    let roofDownEl = null, nearLadEl = null;
+    function hubRoofUi() {
+      if (!apocOn) {
+        if (roofDownEl) roofDownEl.classList.remove('on');
+        if (nearLadEl) { nearLadEl.classList.remove('near'); nearLadEl = null; }
+        return;
+      }
+      if (!roofDownEl) {
+        roofDownEl = document.createElement('button');
+        roofDownEl.id = 'roofDown'; roofDownEl.className = 'interactive';
+        roofDownEl.textContent = '⬇ 내려가기';
+        roofDownEl.addEventListener('click', (e) => { e.stopPropagation(); if (roofAt) startClimb(roofAt, false); });
+        document.body.appendChild(roofDownEl);
+      }
+      if (roofAt) {
+        roofDownEl.classList.add('on');
+        roofDownEl.style.left = (x + SIZE / 2) + 'px';
+        roofDownEl.style.top = Math.max(6, y - 24) + 'px';
+      } else roofDownEl.classList.remove('on');
+      // 올라가 있는 건물 라벨은 살짝 흐리게 (캐릭터·버튼과 겹쳐 보이지 않게)
+      const rl = ROOFS[roofAt];
+      if (rl) {
+        try {
+          const t = (rl.name || '').replace(/[^0-9A-Za-z가-힣]/g, '');
+          document.querySelectorAll('#apocBase .hl').forEach((el) => {
+            const on = t && String(el.textContent || '').replace(/[^0-9A-Za-z가-힣]/g, '').indexOf(t) >= 0;
+            el.style.opacity = on ? '0.25' : '';
+          });
+        } catch (e) {}
+      }
+      let best = null;
+      if (!roofAt && !climbing) {
+        const cx = x + SIZE / 2;
+        for (const k in ROOFS) { const r = ROOFS[k]; if (cx > r.x0 - 90 && cx < r.x1 + 90) { best = k; break; } }
+      }
+      const el = best ? document.querySelector('#apocBase .hlad[data-roof="' + best + '"]') : null;
+      if (nearLadEl && nearLadEl !== el) nearLadEl.classList.remove('near');
+      if (el) el.classList.add('near');
+      nearLadEl = el;
     }
     function layoutApoc() {
       if (!apocOn) return;
@@ -10739,6 +11158,7 @@
       else if (k.indexOf('lot:') === 0) { const b = BUILDINGS[k.slice(4)]; spawnPop(b.icon + ' ' + b.name + ' — 건설 필요 (🪙' + b.cost + ', 건설 기능은 준비 중)', cx, r.top - 10, 22, '#ffd23f'); }
       else if (k === 'pharmacy') openShop('pharm');
       else if (k === 'tower') openMap();
+      else if (k.indexOf('lad:') === 0) startClimb(k.slice(4), true);
       else if (k === 'hunt') openDg();
       else if (k === 'fish') openFishing();
     }
@@ -14953,6 +15373,7 @@
 
     // 매 프레임: 위/아래 이동 + 좌우 키 이동 + 펫 차선 따라가기
     function updateRoadDepth(dt) {
+      if (typeof climbing !== 'undefined' && (climbing || roofAt)) return;   // 🏢 옥상·사다리 위에서는 차선 이동 없음
       const maxR = roadMaxY();
       const roam = apocOn || mobileRoamOn();        // 📱 모바일은 첫 화면에서도 깊이 이동
       let v = 0;
