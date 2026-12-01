@@ -84,9 +84,8 @@
     p.armR.y = 0;
     return p;
   }
-  // 무릎 굽힘: 정강이를 접고(각) 원근 단축(sy)으로 발이 몸 쪽으로 들리게 한다.
-  // 정강이 회전은 파츠가 무릎 원형 캡을 축으로 돌기 때문에 어떤 각도에서도 이음매가 벌어지지 않는다.
-  const KNEE_A = 0.34, KNEE_SY = 0.15;
+  // 무릎 굽힘은 정강이 '회전'이 아니라 '세로 원근 단축(sy)'으로 처리한다.
+  // 파츠가 무릎 원형 캡을 축으로 돌기 때문에 어떤 각도에서도 이음매는 벌어지지 않는다.
 
   function keyPose(keys, t) {
     let i = 0;
@@ -136,23 +135,26 @@
       label: '걷기 (Walk)',
       pose(t) {
         const w = 6.1, ph = t * w, s = Math.sin(ph), c = Math.cos(ph);
-        // 유각(발이 떨어지는) 구간: 다리가 뒤에서 앞으로 넘어갈 때만 무릎이 꺾인다
+        // 유각(발이 떨어지는) 구간: 다리가 뒤에서 앞으로 넘어갈 때만 들린다
         const swR = Math.max(0, c), swL = Math.max(0, -c);
         const eR = swR * swR * (3 - 2 * swR), eL = swL * swL * (3 - 2 * swL);
         const p = ZERO();
-        // 걸음: 허벅지는 살짝 바깥으로 들고, 무릎은 안쪽으로 접어 발이 몸 아래로 들어오게
-        p.hipR.a = 0.145 * s + 0.10 * eR;
-        p.hipL.a = -0.145 * s - 0.10 * eL;
-        p.hipR.y = -14 * eR;
-        p.hipL.y = -14 * eL;
-        p.kneeR.a = -KNEE_A * eR;
-        p.kneeL.a = KNEE_A * eL;
-        p.kneeR.sy = 1 - KNEE_SY * eR;
-        p.kneeL.sy = 1 - KNEE_SY * eL;
-        p.root.y = -3 - Math.abs(c) * 13;
-        p.root.x = 3.5 * s;
-        p.root.a = 0.022 * s;
-        p.pelvis.a = -0.03 * s;
+        // 정면/반측면 보행: 다리를 좌우로 꺾지 않는다. 세로 원근(sy) + 들어올림(y)만으로 앞으로 내딛는다.
+        // · 허벅지·정강이를 같은 배율로 세로 압축 → 다리가 몸 앞(카메라 쪽)으로 누우며 짧아져 발이 뜬다
+        //   (두 파츠를 같은 변환으로 줄이면 무릎 이음매 윤곽이 어긋나지 않아 팬츠에 이음선이 생기지 않는다)
+        // · 무릎 회전은 쓰지 않는다(정면에서 정강이를 옆으로 꺾으면 다리가 바깥으로 벌어져 보임)
+        // · 뒤쪽(왼) 다리는 원근상 단축·들림을 조금 덜 준다
+        const FAR = 0.9, T_SY = 0.19, LIFT = 8;
+        p.hipR.sy = 1 - T_SY * eR;
+        p.hipL.sy = 1 - T_SY * FAR * eL;
+        p.hipR.sx = 1 + 0.035 * eR;
+        p.hipL.sx = 1 + 0.03 * FAR * eL;
+        p.hipR.y = -LIFT * eR;
+        p.hipL.y = -LIFT * FAR * eL;
+        p.root.y = -3 - Math.abs(c) * 3.5;
+        p.root.x = 2.6 * s;
+        p.root.a = 0.016 * s;
+        p.pelvis.a = -0.012 * s;
         p.torso.a = 0.05 + 0.030 * Math.sin(t * w * 2);
         p.torso.sy = 1 + 0.012 * c;
         p.torso.x = 2.2 * s;
@@ -170,11 +172,11 @@
       label: '공격 (Attack)', dur: 1.15,
       keys: [
         { t: 0.00 },
-        { t: 0.12, root: { y: 3, x: -6 }, torso: { a: -0.04 }, head: { a: -0.02 }, armL: { a: -0.60 }, armR: { a: 0.10 }, hair: { a: -0.03 }, kneeR: { a: -0.10 }, kneeL: { a: 0.06 } },
-        { t: 0.30, root: { y: -6, x: -18, a: -0.012 }, torso: { a: -0.11, x: -4 }, head: { a: -0.04 }, armL: { a: -1.55 }, armR: { a: 0.16 }, hair: { a: -0.08, x: -4 }, hipR: { a: -0.05 }, hipL: { a: 0.06 }, kneeR: { a: -0.24, sy: 0.96 }, kneeL: { a: 0.14, sy: 0.98 } },
-        { t: 0.42, root: { y: -8, x: 48, a: 0.015 }, torso: { a: 0.15, x: 6 }, head: { a: 0.05 }, armL: { a: 0.32 }, armR: { a: 0.02 }, hair: { a: 0.14, x: 8 }, hipR: { a: -0.14 }, hipL: { a: 0.16 }, kneeR: { a: -0.34, sy: 0.94 }, kneeL: { a: 0.08 } },
-        { t: 0.56, root: { y: -4, x: 44, a: 0.01 }, torso: { a: 0.10, x: 4 }, head: { a: 0.03 }, armL: { a: 0.14 }, hair: { a: 0.09, x: 5 }, hipR: { a: -0.10 }, hipL: { a: 0.12 }, kneeR: { a: -0.26, sy: 0.95 }, kneeL: { a: 0.06 } },
-        { t: 0.80, root: { x: 16 }, torso: { a: 0.03 }, armL: { a: -0.02 }, hair: { a: 0.03, x: 2 }, kneeR: { a: -0.10 } },
+        { t: 0.12, root: { y: 3, x: -6 }, torso: { a: -0.04 }, head: { a: -0.02 }, armL: { a: -0.60 }, armR: { a: 0.10 }, hair: { a: -0.03 }, kneeR: { a: -0.05, sy: 0.99 }, kneeL: { a: 0.03 } },
+        { t: 0.30, root: { y: -6, x: -18, a: -0.012 }, torso: { a: -0.11, x: -4 }, head: { a: -0.04 }, armL: { a: -1.55 }, armR: { a: 0.16 }, hair: { a: -0.08, x: -4 }, hipR: { a: -0.025 }, hipL: { a: 0.02 }, kneeR: { a: -0.10, sy: 0.94 }, kneeL: { a: 0.06, sy: 0.98 } },
+        { t: 0.42, root: { y: -8, x: 48, a: 0.015 }, torso: { a: 0.15, x: 6 }, head: { a: 0.05 }, armL: { a: 0.32 }, armR: { a: 0.02 }, hair: { a: 0.14, x: 8 }, hipR: { a: -0.05, sy: 0.98 }, hipL: { a: 0.05, sy: 0.99 }, kneeR: { a: -0.13, sy: 0.90 }, kneeL: { a: 0.04, sy: 0.97 } },
+        { t: 0.56, root: { y: -4, x: 44, a: 0.01 }, torso: { a: 0.10, x: 4 }, head: { a: 0.03 }, armL: { a: 0.14 }, hair: { a: 0.09, x: 5 }, hipR: { a: -0.035, sy: 0.99 }, hipL: { a: 0.04, sy: 0.99 }, kneeR: { a: -0.10, sy: 0.92 }, kneeL: { a: 0.03, sy: 0.98 } },
+        { t: 0.80, root: { x: 16 }, torso: { a: 0.03 }, armL: { a: -0.02 }, hair: { a: 0.03, x: 2 }, kneeR: { a: -0.04, sy: 0.98 } },
         { t: 1.15 },
       ],
       pose(t) { const p = keyPose(this.keys, t); return plantArmR(p, p.armR.a * 0.12); },
@@ -188,14 +190,14 @@
       label: '스킬 (Skill)', dur: 2.05,
       keys: [
         { t: 0.00 },
-        { t: 0.16, root: { y: 5 }, torso: { a: 0.03 }, head: { a: 0.02 }, armR: { a: 0.18 }, armL: { a: -0.18 }, hair: { a: -0.03 }, kneeR: { a: -0.08 }, kneeL: { a: 0.08 } },
-        { t: 0.40, root: { y: 30, sy: 0.98 }, torso: { a: 0.06, sy: 0.97, sx: 1.02 }, head: { a: 0.05 }, armR: { a: 0.50 }, armL: { a: -0.50 }, hipR: { a: -0.07 }, hipL: { a: 0.06 }, hair: { a: 0.06 }, kneeR: { a: -0.18, sy: 0.97 }, kneeL: { a: 0.18, sy: 0.97 } },
-        { t: 0.56, root: { y: -62, sy: 1.02 }, torso: { a: -0.05, sy: 1.03, sx: 0.99 }, head: { a: -0.03 }, armR: { a: 0.95 }, armL: { a: -0.95 }, hipR: { a: -0.16 }, hipL: { a: 0.12 }, hair: { a: -0.16 }, kneeR: { a: -0.30, sy: 0.92 }, kneeL: { a: 0.30, sy: 0.92 } },
-        { t: 0.76, root: { y: -96 }, torso: { a: -0.07, sy: 1.04 }, head: { a: -0.05 }, armR: { a: 1.35 }, armL: { a: -1.35 }, hipR: { a: -0.20 }, hipL: { a: 0.15 }, hair: { a: -0.24 }, kneeR: { a: -0.34, sy: 0.91 }, kneeL: { a: 0.34, sy: 0.91 } },
-        { t: 1.02, root: { y: -92 }, torso: { a: -0.03, sy: 1.03 }, head: { a: -0.02 }, armR: { a: 1.30 }, armL: { a: -1.30 }, hipR: { a: -0.17 }, hipL: { a: 0.13 }, hair: { a: -0.12 }, kneeR: { a: -0.32, sy: 0.91 }, kneeL: { a: 0.32, sy: 0.91 } },
-        { t: 1.24, root: { y: -52 }, torso: { a: 0.01, sy: 1.0 }, head: { a: 0.02 }, armR: { a: 0.75 }, armL: { a: -0.75 }, hipR: { a: -0.09 }, hipL: { a: 0.06 }, hair: { a: 0.12 }, kneeR: { a: -0.22, sy: 0.95 }, kneeL: { a: 0.22, sy: 0.95 } },
-        { t: 1.42, root: { y: 32, sy: 0.96 }, torso: { a: 0.08, sy: 0.95, sx: 1.03 }, head: { a: 0.07 }, armR: { a: 0.42 }, armL: { a: -0.42 }, hipR: { a: -0.10 }, hipL: { a: 0.08 }, hair: { a: 0.18 }, kneeR: { a: -0.26, sy: 0.94 }, kneeL: { a: 0.26, sy: 0.94 } },
-        { t: 1.64, root: { y: 6, sy: 1.01 }, torso: { a: 0.02, sy: 1.01 }, head: { a: 0.02 }, armR: { a: 0.12 }, armL: { a: -0.12 }, hipR: { a: -0.02 }, hipL: { a: 0.02 }, hair: { a: 0.05 }, kneeR: { a: -0.10 }, kneeL: { a: 0.10 } },
+        { t: 0.16, root: { y: 5 }, torso: { a: 0.03 }, head: { a: 0.02 }, armR: { a: 0.18 }, armL: { a: -0.18 }, hair: { a: -0.03 }, kneeR: { a: -0.04, sy: 0.99 }, kneeL: { a: 0.04, sy: 0.99 } },
+        { t: 0.40, root: { y: 30, sy: 0.98 }, torso: { a: 0.06, sy: 0.97, sx: 1.02 }, head: { a: 0.05 }, armR: { a: 0.50 }, armL: { a: -0.50 }, hipR: { a: -0.02, sy: 0.985 }, hipL: { a: 0.02, sy: 0.985 }, hair: { a: 0.06 }, kneeR: { a: -0.07, sy: 0.96 }, kneeL: { a: 0.07, sy: 0.96 } },
+        { t: 0.56, root: { y: -62, sy: 1.02 }, torso: { a: -0.05, sy: 1.03, sx: 0.99 }, head: { a: -0.03 }, armR: { a: 0.95 }, armL: { a: -0.95 }, hipR: { a: -0.035, sy: 0.95 }, hipL: { a: 0.03, sy: 0.95 }, hair: { a: -0.16 }, kneeR: { a: -0.11, sy: 0.90 }, kneeL: { a: 0.11, sy: 0.90 } },
+        { t: 0.76, root: { y: -96 }, torso: { a: -0.07, sy: 1.04 }, head: { a: -0.05 }, armR: { a: 1.35 }, armL: { a: -1.35 }, hipR: { a: -0.04, sy: 0.91 }, hipL: { a: 0.035, sy: 0.91 }, hair: { a: -0.24 }, kneeR: { a: -0.12, sy: 0.88 }, kneeL: { a: 0.12, sy: 0.88 } },
+        { t: 1.02, root: { y: -92 }, torso: { a: -0.03, sy: 1.03 }, head: { a: -0.02 }, armR: { a: 1.30 }, armL: { a: -1.30 }, hipR: { a: -0.035, sy: 0.92 }, hipL: { a: 0.03, sy: 0.92 }, hair: { a: -0.12 }, kneeR: { a: -0.11, sy: 0.89 }, kneeL: { a: 0.11, sy: 0.89 } },
+        { t: 1.24, root: { y: -52 }, torso: { a: 0.01, sy: 1.0 }, head: { a: 0.02 }, armR: { a: 0.75 }, armL: { a: -0.75 }, hipR: { a: -0.02, sy: 0.97 }, hipL: { a: 0.02, sy: 0.97 }, hair: { a: 0.12 }, kneeR: { a: -0.08, sy: 0.94 }, kneeL: { a: 0.08, sy: 0.94 } },
+        { t: 1.42, root: { y: 32, sy: 0.96 }, torso: { a: 0.08, sy: 0.95, sx: 1.03 }, head: { a: 0.07 }, armR: { a: 0.42 }, armL: { a: -0.42 }, hipR: { a: -0.02, sy: 0.99 }, hipL: { a: 0.02, sy: 0.99 }, hair: { a: 0.18 }, kneeR: { a: -0.09, sy: 0.92 }, kneeL: { a: 0.09, sy: 0.92 } },
+        { t: 1.64, root: { y: 6, sy: 1.01 }, torso: { a: 0.02, sy: 1.01 }, head: { a: 0.02 }, armR: { a: 0.12 }, armL: { a: -0.12 }, hipR: { a: -0.01 }, hipL: { a: 0.01 }, hair: { a: 0.05 }, kneeR: { a: -0.04, sy: 0.98 }, kneeL: { a: 0.04, sy: 0.98 } },
         { t: 2.05 },
       ],
       pose(t) { const p = keyPose(this.keys, t); return plantArmR(p, p.armR.a * 0.10); },
@@ -210,9 +212,9 @@
       label: '피격 (Hit)', dur: 0.70,
       keys: [
         { t: 0.00 },
-        { t: 0.05, root: { x: -40, a: -0.025, sy: 0.99 }, torso: { a: -0.19 }, head: { a: -0.10 }, armR: { a: -0.36 }, armL: { a: 0.40 }, hair: { a: 0.20 }, hipR: { a: 0.05 }, hipL: { a: -0.05 }, kneeR: { a: -0.12 }, kneeL: { a: 0.18, sy: 0.97 } },
-        { t: 0.20, root: { x: -52, a: -0.018 }, torso: { a: -0.12 }, head: { a: -0.06 }, armR: { a: -0.18 }, armL: { a: 0.20 }, hair: { a: 0.11 }, hipR: { a: 0.03 }, hipL: { a: -0.03 }, kneeR: { a: -0.16 }, kneeL: { a: 0.22, sy: 0.96 } },
-        { t: 0.42, root: { x: -14, a: -0.005 }, torso: { a: -0.03 }, head: { a: -0.01 }, armR: { a: -0.05 }, armL: { a: 0.06 }, hair: { a: 0.03 }, kneeR: { a: -0.06 }, kneeL: { a: 0.08 } },
+        { t: 0.05, root: { x: -40, a: -0.025, sy: 0.99 }, torso: { a: -0.19 }, head: { a: -0.10 }, armR: { a: -0.36 }, armL: { a: 0.40 }, hair: { a: 0.20 }, hipR: { a: 0.02, sy: 0.99 }, hipL: { a: -0.02, sy: 0.98 }, kneeR: { a: -0.05, sy: 0.98 }, kneeL: { a: 0.07, sy: 0.95 } },
+        { t: 0.20, root: { x: -52, a: -0.018 }, torso: { a: -0.12 }, head: { a: -0.06 }, armR: { a: -0.18 }, armL: { a: 0.20 }, hair: { a: 0.11 }, hipR: { a: 0.015, sy: 0.99 }, hipL: { a: -0.015, sy: 0.97 }, kneeR: { a: -0.06, sy: 0.97 }, kneeL: { a: 0.08, sy: 0.94 } },
+        { t: 0.42, root: { x: -14, a: -0.005 }, torso: { a: -0.03 }, head: { a: -0.01 }, armR: { a: -0.05 }, armL: { a: 0.06 }, hair: { a: 0.03 }, kneeR: { a: -0.03, sy: 0.99 }, kneeL: { a: 0.04, sy: 0.98 } },
         { t: 0.70 },
       ],
       pose(t) { const p = keyPose(this.keys, t); return plantArmR(p, p.armR.a * 0.16); },
