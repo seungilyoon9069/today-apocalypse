@@ -908,7 +908,7 @@
        — 자판기·대피소처럼 눌러야 하는 건물을 가리지 않게 (전투가 시작되면 다시 보입니다) */
     body.apocHub #skBar { display: none !important; }
     /* 🏢 옥상 위에서는 캐릭터를 조금 줄여 건물과의 비율을 맞춥니다 (지붕 위 = 조금 멀리) */
-    body.roofOn #petScale { transform: scale(0.5); }
+    body.roofOn #petScale { transform: scale(0.6); }   /* 옥상에서도 지면과 같은 크기 — 집어 올릴 때 갑자기 작아지지 않게 */
     #skBar .skchip {
       font: 800 11px/1 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; color: #ffd23f;
       padding: 0 8px; height: 38px; display: flex; align-items: center;
@@ -7073,7 +7073,7 @@
       if (roofAt) {
         roofDownEl.classList.add('on');
         roofDownEl.style.left = clamp(x + SIZE / 2, 70, window.innerWidth - 70) + 'px';
-        roofDownEl.style.top = Math.max(6, y - 24) + 'px';
+        roofDownEl.style.top = Math.max(54, y - 24) + 'px';   // 날씨·퀵슬롯 HUD 아래로
       } else roofDownEl.classList.remove('on');
       // 올라가 있는 건물 라벨만 살짝 흐리게 (내려오면 원래대로)
       const rl = ROOFS[roofAt];
@@ -12327,7 +12327,7 @@
     function wmClear() { Object.keys(WM.mk).forEach((k) => { WM.mk[k].remove(); }); WM.mk = {}; if (WM.baseMk) { WM.baseMk.remove(); WM.baseMk = null; } if (WM.circ) { WM.circ.remove(); WM.circ = null; } }
     function wmPendMk() { if (WM.pendMk) { WM.pendMk.remove(); WM.pendMk = null; } if (WM.pend && WM.map) WM.pendMk = WM.L.marker([WM.pend.lat, WM.pend.lng], { icon: WM.L.divIcon({ className: '', html: '<div class="wm-mk">📍</div>', iconSize: [30, 30], iconAnchor: [15, 28] }) }).addTo(WM.map); }
     function openMap() {
-      hideMenu(); wmMigrate(); wmTopUp(); wmUi(); WM.el.style.display = 'block'; WM.open = true;
+      hideMenu(); wmMigrate(); wmTopUp(); wmUi(); WM.el.style.display = 'block'; WM.open = true; WM.geoMsg = '';
       wmLoad((ok) => {
         if (!ok) { document.getElementById('wmSheet').innerHTML = '<h3>🗺 지도를 불러오지 못했어요</h3>지도 파일(lib/leaflet.js)을 찾지 못했어요. 게임 폴더의 lib 폴더를 확인해 주세요.<div class="wm-row"><button data-w="close">닫기</button></div>'; return; }
         const L = WM.L;
@@ -12445,7 +12445,7 @@
       if (tG) tG.textContent = '🪙 ' + gold;
       if (tH) tH.textContent = '❤ ' + Math.round(STATS.hp) + '/' + STATS.maxHp;
       if (B) {
-        if (!WM.baseMk) { WM.baseMk = L.marker([B.lat, B.lng], { icon: L.divIcon({ className: '', html: '<div class="wm-mk" style="font-size:30px">🏠</div>', iconSize: [30, 30], iconAnchor: [15, 15] }), zIndexOffset: 500 }).addTo(WM.map); WM.circ = L.circle([B.lat, B.lng], { radius: 6000, color: '#ff9a3c', weight: 1, fillOpacity: 0.04, dashArray: '6 6', interactive: false }).addTo(WM.map); }
+        if (!WM.baseMk) { WM.baseMk = L.marker([B.lat, B.lng], { icon: L.divIcon({ className: '', html: '<div class="wm-mk" style="font-size:30px">🏠</div>', iconSize: [30, 30], iconAnchor: [15, 15] }), zIndexOffset: 860 }).addTo(WM.map); WM.circ = L.circle([B.lat, B.lng], { radius: 6000, color: '#ff9a3c', weight: 1, fillOpacity: 0.04, dashArray: '6 6', interactive: false }).addTo(WM.map); }
         WM.st.sites.forEach((s) => {
           const t = WM_TYPES[s.type], cls = 'wm-mk' + (s.own ? ' own' : (wmReady(s) ? '' : ' cd')) + (WM.sel === s.id ? ' sel' : '');
           const html = '<div class="' + cls + '">' + t.icon + '</div>';
