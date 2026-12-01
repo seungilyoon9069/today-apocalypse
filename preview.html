@@ -24,6 +24,9 @@
   f.style.width = W + 'px'; f.style.height = H + 'px';
   f.src = 'index.html?v=' + Date.now();   // 서비스 워커 캐시를 피해 항상 새 화면으로
   try { localStorage.setItem('petmpad', q.get('pad') === '0' ? '0' : '1'); } catch (e) {}
+  if (['drone', 'turret', 'emp'].indexOf(st) >= 0) {   // 메카닉 스킬 검수: 직업을 메카닉으로
+    try { localStorage.setItem('petjob', JSON.stringify({ id: 'mech', lv: {}, spent: 0 })); } catch (e) {}
+  }
   let hooked = false;
   function pickMech(g) {                       // 메카닉 직업으로 전직(두 번 눌러 확정)
     try {
@@ -53,7 +56,6 @@
           } catch (e) {}
           if (st === 'torch') { g.__w30.equip('mech_12_gas_torch'); setInterval(() => { try { g.doAttack(); } catch (e) {} }, 900); }
           if (st === 'drone' || st === 'turret' || st === 'emp') {
-            pickMech(g);
             setTimeout(() => {
               try {
                 g.__w30.equip('mech_05_nail_gun');
