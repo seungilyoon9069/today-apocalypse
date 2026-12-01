@@ -22,6 +22,7 @@
   wrap.style.width = W + 'px'; wrap.style.height = H + 'px';
   wrap.style.transform = 'scale(' + S + ')';
   f.style.width = W + 'px'; f.style.height = H + 'px';
+  f.src = 'index.html?v=' + Date.now();   // 서비스 워커 캐시를 피해 항상 새 화면으로
   try { localStorage.setItem('petmpad', q.get('pad') === '0' ? '0' : '1'); } catch (e) {}
   function hook() {
     const g = f.contentWindow;
