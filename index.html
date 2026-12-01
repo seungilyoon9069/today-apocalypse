@@ -6905,6 +6905,11 @@
       }
       return best;
     }
+    // 좁은 지붕(건물 폭 < 캐릭터)에서는 가운데에 서고, 넓은 지붕에서는 집어 놓은 자리에 섭니다
+    function roofStandX(r) {
+      if ((r.x1 - r.x0) < SIZE + 8) return (r.x0 + r.x1) / 2 - SIZE / 2;
+      return clamp(x, r.x0 - 4, r.x1 - SIZE + 4);
+    }
     // 지붕 위에 착지 — 발판 높이에 맞추고, 화면 위쪽이면 배경을 잠깐 내려 캐릭터가 다 보이게
     function landOnRoof(key) {
       const r = ROOFS[key]; if (!r) return;
@@ -6913,7 +6918,7 @@
       roofAt = key;
       const need = Math.max(0, Math.round(SIZE + 16 - r.y));
       if (need > 0 && need > roofShift) { const add = need - roofShift; roofShift = need; for (const kk in ROOFS) ROOFS[kk].y += add; hubCamShift(need); }
-      x = clamp(x, r.x0 - 4, r.x1 - SIZE + 4);
+      x = roofStandX(r);
       y = r.y - SIZE + 6;
       state = 'idle'; stateTimer = 600; action = null; vy = 0; curSpeed = 0; targetSpeed = 0;
       dragOffsetX = SIZE / 2; dragOffsetY = SIZE / 2;
@@ -7050,7 +7055,7 @@
       apocBase.querySelectorAll('.apx').forEach((g) => g.addEventListener('click', () => apocClick(g.dataset.k, g)));
       hubEntryButtons(fs);
       // 옥상에 서 있는데 화면이 바뀌었으면 바닥을 다시 맞춥니다
-      if (roofAt && ROOFS[roofAt]) { const r = ROOFS[roofAt]; x = clamp(x, r.x0 - 4, r.x1 - SIZE + 4); y = r.y - SIZE + 6; }
+      if (roofAt && ROOFS[roofAt]) { const r = ROOFS[roofAt]; x = roofStandX(r); y = r.y - SIZE + 6; }
       else if (roofAt) roofAt = null;
       
       awPlaceLamp(W, H, ox + 660 * k, oy + 712 * k, 300 * k); awApply(); if (!AW.lastFetch) awFetch();
